@@ -60,6 +60,8 @@ jobs:
             echo "Tag $TAG already exists without a release. Inspect it manually."
             exit 1
           fi
-          gh release create "$TAG" --target "$COMMIT_SHA" \
+          (cd custom_components/teddycloud_homeassistant && zip -qr "$RUNNER_TEMP/teddycloud_homeassistant.zip" . -x '*/__pycache__/*' '*.pyc')
+          unzip -t "$RUNNER_TEMP/teddycloud_homeassistant.zip"
+          gh release create "$TAG" "$RUNNER_TEMP/teddycloud_homeassistant.zip" --target "$COMMIT_SHA" \
             --title "TeddyCloud Home Assistant Integration $TAG" \
             --notes-file RELEASE_NOTES.md --latest
