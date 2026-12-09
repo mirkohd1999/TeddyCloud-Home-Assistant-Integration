@@ -439,31 +439,43 @@ class BoxPlayer(MediaPlayerEntity):
     on_figure_artwork_changed = None
     on_figure_title_changed = None
 
-    @property
-    def media_image_url(self):
+    def _media_artwork(self):
+        """Select the cover and its source together, using the existing priority."""
         if self._figure_present is False:
-            return None
-        manual = self._library.custom_metadata(self._values.get('ContentAudioId')) if self._library else {}
-        manual_url = manual.get('image')
-        if manual_url:
-            valid = resolved_picture(manual_url, self.entry.options.get('teddycloud_url', ''))
-            if valid:
-                images = getattr(self._archive, "images", None)
-                return images.private_url(valid) if images else valid
+            return None, 'fallback'
+        audio_id = self._values.get('ContentAudioId')
+        server_url = self.entry.options.get('teddycloud_url', '')
+        images = getattr(self._archive, 'images', None)
+        manual = self._library.custom_metadata(audio_id) if self._library else {}
+        valid = resolved_picture(manual.get('image'), server_url)
+        if valid:
+            return (images.private_url(valid) if images else valid), 'manual_figure'
         custom = self._metadata()
+        detected = self._library.detected_metadata(audio_id) if self._library else {}
         # User-defined figurine photo overrides catalog; exact Audio-ID match
         # preferred over the book/episode cover reported by TeddyCloud.
-        figure = custom.get('figure') or self._local_artwork or (self._archive.lookup(self._values.get('ContentAudioId')) if self._archive else None) or ((self._online_result or {}).get('figure') if self.entry.options.get('online_images', True) else None)
-        url = figure or custom.get('cover') or (self._library.detected_metadata(self._values.get('ContentAudioId')).get('image') if self._library else None) or self._values.get('ContentPicture') or self.entry.options.get(CONF_FALLBACK_COVER, '')
-        result = resolved_picture(url, self.entry.options.get('teddycloud_url', ''))
+        candidates = (
+            (custom.get('figure'), 'manual_figure'),
+            (self._local_artwork or (self._archive.lookup(audio_id) if self._archive else None), 'local_archive'),
+            ((self._online_result or {}).get('figure') if self.entry.options.get('online_images', True) else None, 'online_catalog'),
+            (custom.get('cover'), 'manual_figure'),
+            (detected.get('image'), self._library.detected_image_source(audio_id) if detected.get('image') else None),
+            (self._values.get('ContentPicture'), 'teddycloud_cover'),
+            (self.entry.options.get(CONF_FALLBACK_COVER, ''), 'fallback'),
+        )
+        url, source = next(((url, source) for url, source in candidates if url), (None, 'fallback'))
+        result = resolved_picture(url, server_url)
         if self.figure_present and (
             (result and urlsplit(result).path.endswith("/img_unknown.png"))
             or (not result and (self._known_media_title() or "").strip().casefold()
                 in {"", "unknown", "unbekannt", "unbekannter tonie"})
         ):
-            return "/teddycloud-homeassistant/unknown-tonie.png"
-        images = getattr(self._archive, 'images', None)
-        return images.private_url(result) if images else result
+            return "/teddycloud-homeassistant/unknown-tonie.png", 'fallback'
+        return (images.private_url(result) if images else result), (source if result else 'fallback')
+
+    @property
+    def media_image_url(self):
+        return self._media_artwork()[0]
 
     async def async_get_media_image(self):
         """Support HA's standard media-image proxy without fetching a private URL."""
@@ -476,6 +488,7 @@ class BoxPlayer(MediaPlayerEntity):
 
     @property
     def extra_state_attributes(self):
+        cover_url, image_source = self._media_artwork()
         return {
             'room_lights': self.entry.options.get('room_lights', []),
             'room_light_auto_entity': self._room_light_controller.switch_entity_id if getattr(self, '_room_light_controller', None) else None,
@@ -494,15 +507,12 @@ class BoxPlayer(MediaPlayerEntity):
             'charger': self._values.get('Charger'),
             'tag_valid': self._values.get('TagValid'),
             'last_seen': self._values.get('LastSeen'),
-            'cover_url': self.media_image_url,
+            'cover_url': cover_url,
             'image_generation': getattr(getattr(self._archive, 'images', None), 'generation', None),
             'catalog_match': bool(self._online_result),
             'catalog_status': self._catalog_status,
             'catalog_audio_id': self._online_audio_id,
-            'image_source': ('manual_figure' if self._metadata().get('figure') else
-                             'local_archive' if self._local_artwork else
-                             'online_catalog' if (self._online_result or {}).get('figure') else
-                             'teddycloud_cover' if self._values.get('ContentPicture') else 'fallback'),
+            'image_source': image_source,
             'estimated_playback_started': self._started.isoformat() if self._started else None,
             'progress_is_estimate': True,
             'duration_source': ('manual' if self._metadata().get('duration_seconds') else 'online_catalog' if self.media_duration else None),

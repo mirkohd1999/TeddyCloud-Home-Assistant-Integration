@@ -73,6 +73,74 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.lib.detected_metadata('222')['image'])
         self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
 
+    async def test_custom_tonie_cover_without_title(self):
+        cover = 'https://example.test/cover.png'
+        self.player.entry.options['fallback_cover'] = 'https://example.test/img_custom.png'
+        await self.send(('ContentAudioId', '123456789'), ('ContentTitle', ''),
+                        ('ContentPicture', cover))
+        self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+        self.assertTrue(self.player.extra_state_attributes['media_title_is_fallback'])
+        self.assertEqual(self.lib.detected_metadata('123456789')['image'], cover)
+        self.assertEqual(self.lib.public_entries()[0]['image'], cover)
+        self.assertEqual(self.player.media_image_url, cover)
+        self.assertEqual(self.player.extra_state_attributes['cover_url'], cover)
+        self.assertEqual(self.player.extra_state_attributes['image_source'], 'teddycloud_cover')
+        self.assertEqual(self.player.extra_state_attributes['catalog_status'], 'audio_id_not_found')
+
+        # The stored image survives removal, replacement and a HA restart.
+        await self.send(('TagValid', '-1'))
+        self.assertIsNone(self.player.media_image_url)
+        await self.send(('ContentAudioId', '123456789'))
+        self.assertEqual(self.player.media_image_url, cover)
+        restarted, _, _ = test_availability.TestAvailability().make_player()
+        restarted.hass = self.player.hass
+        restarted._online_catalog = self.player._online_catalog
+        reloaded = test_library.library_module.TonieLibrary(restarted.hass)
+        await reloaded.async_load()
+        restarted._library = reloaded
+        restarted.receive('ContentAudioId', '123456789', retained=True)
+        await self.settle()
+        self.assertEqual(restarted.media_image_url, cover)
+        self.assertEqual(restarted.extra_state_attributes['image_source'], 'teddycloud_cover')
+
+    async def test_title_and_picture_can_arrive_independently(self):
+        cover = 'https://example.test/custom.png'
+        await self.send(('ContentAudioId', '222'), ('ContentTitle', 'Mein Tonie'))
+        self.assertEqual(self.player.media_title, 'Mein Tonie')
+        await self.send(('ContentPicture', cover))
+        self.assertEqual(self.player.media_image_url, cover)
+        await self.send(('TagValid', '-1'), ('ContentPicture', 'https://example.test/333.png'),
+                        ('ContentAudioId', '333'), ('ContentTitle', ''))
+        self.assertEqual(self.player.media_image_url, 'https://example.test/333.png')
+        await self.send(('ContentTitle', 'Späterer Titel'))
+        self.assertEqual(self.player.media_title, 'Späterer Titel')
+        self.assertEqual(self.player.media_image_url, 'https://example.test/333.png')
+
+    async def test_picture_without_title_does_not_copy_previous_figure(self):
+        await self.rocky()
+        await self.send(('TagValid', '-1'), ('ContentAudioId', '222'),
+                        ('ContentTitle', ''), ('ContentPicture', 'https://example.test/rocky.png'))
+        self.assertFalse(self.lib.detected_metadata('222')['image'])
+        self.assertEqual(self.player.extra_state_attributes['image_source'], 'fallback')
+        cover = 'https://example.test/custom.png'
+        await self.send(('ContentPicture', cover))
+        self.assertEqual(self.player.media_image_url, cover)
+        await self.send(('ContentPicture', 'https://example.test/other.png'))
+        self.assertEqual(self.player.media_image_url, cover)
+        manual = 'https://example.test/manual.png'
+        await self.lib.async_edit('222', image=manual)
+        self.assertEqual(self.player.media_image_url, manual)
+        self.assertEqual(self.player.extra_state_attributes['image_source'], 'manual_figure')
+
+    async def test_picture_without_title_never_overrides_catalog(self):
+        figure = 'https://example.test/catalog.png'
+        self.catalog['222'] = {'catalog_title': 'Bibi', 'figure': figure, 'audio_ids': ['222']}
+        await self.send(('ContentAudioId', '222'), ('ContentTitle', ''),
+                        ('ContentPicture', 'https://example.test/mqtt.png'))
+        self.assertEqual(self.lib.detected_metadata('222')['image'], figure)
+        self.assertEqual(self.player.media_image_url, figure)
+        self.assertEqual(self.player.extra_state_attributes['image_source'], 'online_catalog')
+
     async def test_confirmed_duplicate_reuses_known_figure(self):
         await self.rocky()
         await self.send(('TagValid', '-1'), ('ContentAudioId', '222'))

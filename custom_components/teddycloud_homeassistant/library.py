@@ -127,21 +127,29 @@ class TonieLibrary:
             for field in ("title", "image", "duration_seconds")
         }
 
+    def detected_image_source(self, audio_id):
+        """Return the source of the detected image, including linked aliases."""
+        for key in [audio_id, *self._group_ids(audio_id)]:
+            item = self._entries.get(key, {})
+            if item.get('image'):
+                return 'online_catalog' if item.get('metadata_source') == 'catalog' else 'teddycloud_cover'
+        return None
+
     async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None):
-        """Uncorrelated MQTT may fill a blank entry, never rename a known one."""
+        """Uncorrelated MQTT may fill missing fields, never overwrite known ones."""
         async with self._lock:
             if self._removed or (is_current is not None and not is_current()):
                 return
             item = self._entries.get(audio_id)
-            if item is None or item.get('metadata_source') == 'catalog' or not title:
+            if item is None or item.get('metadata_source') == 'catalog' or (not title and not image):
                 return
-            if item.get('title') and item['title'] != title:
+            if title and item.get('title') and item['title'] != title:
                 return
             aliases = set(self._group_ids(audio_id))
             # Replays of another figure's title/image must not create lookalikes.
             for other_id, other in self._entries.items():
                 if other_id not in aliases and (
-                    other.get('title') == title or (image and other.get('image') == image)
+                    (title and other.get('title') == title) or (image and other.get('image') == image)
                 ):
                     return
             dirty = False
