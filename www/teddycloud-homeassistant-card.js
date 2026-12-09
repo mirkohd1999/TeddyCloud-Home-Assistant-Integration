@@ -1,4 +1,4 @@
-const TEDDY_CARD_VERSION = '0.6.9';
+const TEDDY_CARD_VERSION = '0.6.10';
 const TEDDY_UNKNOWN_ART = '/teddycloud-homeassistant/unknown-tonie.png';
 function teddyLanguage(hass) {
   const language = hass?.locale?.language || hass?.language || 'de';
