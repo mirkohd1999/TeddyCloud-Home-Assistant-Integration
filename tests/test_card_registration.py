@@ -51,9 +51,9 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
     async def test_url_includes_installed_content_fingerprint(self):
         body = (ROOT / 'custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js').read_bytes()
         build = sha256(body).hexdigest()[:12]
-        self.assertEqual(self.ns['CARD_VERSION'], '0.6.10')
+        self.assertEqual(self.ns['CARD_VERSION'], '0.6.11')
         await self.register()
-        self.assertEqual(self.hass.data['teddycloud_homeassistant_card_url'], f'/teddycloud-homeassistant/card-v0610.js?v=0.6.10&build={build}')
+        self.assertEqual(self.hass.data['teddycloud_homeassistant_card_url'], f'/teddycloud-homeassistant/card-v0611.js?v=0.6.11&build={build}')
 
     async def test_migrate_old_and_cache_busting_urls_preserving_other_resources(self):
         urls = ['/teddycloud-homeassistant/card.js',
@@ -92,6 +92,7 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any(route.url.endswith('card-v060.js') for route in routes))
         self.assertTrue(any(route.url.endswith('card-v069.js') for route in routes))
         self.assertTrue(any(route.url.endswith('card-v0610.js') for route in routes))
+        self.assertTrue(any(route.url.endswith('card-v0611.js') for route in routes))
         self.assertTrue(all(route.cache is False for route in routes))
 
     async def test_only_our_relative_routes_are_migrated(self):
