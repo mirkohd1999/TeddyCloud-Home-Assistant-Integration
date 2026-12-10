@@ -21,6 +21,7 @@ Zeige Wiedergabestatus, Figurenbilder und Laufzeiten an, verwalte Lautstärkelim
 - [Bilder und Laufzeit](#bilder-und-laufzeit)
 - [Fehlerbehebung](#fehlerbehebung)
 - [Updates und Support](#updates-und-support)
+- [Rechtliche Hinweise / Disclaimer](#rechtliche-hinweise--disclaimer)
 
 ## Funktionen
 
@@ -338,7 +339,19 @@ Persönlich erstellte Dashboard-Konfigurationen und manuelle YAML-Ressourcen wer
 
 **Fragen und Fehler:** [GitHub-Issue öffnen](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/issues). Bitte Home-Assistant-, TeddyCloud- und Integrationsversion sowie relevante Fehlermeldungen nennen. Veröffentliche keine Passwörter oder Tokens.
 
-Inoffizielle Community-Integration, kein offizielles Produkt von tonies® oder TeddyCloud. Die Rechte an Bildern und Katalogdaten liegen bei den jeweiligen Rechteinhabern.
+## Rechtliche Hinweise / Disclaimer
+
+Dieses Projekt ist eine unabhängige, inoffizielle Open-Source-Integration für Home Assistant und TeddyCloud.
+
+Es besteht keine geschäftliche Verbindung zur tonies GmbH oder anderen beteiligten Rechteinhabern. Das Projekt ist kein offizielles Produkt von tonies oder TeddyCloud.
+
+Alle Marken, Produktnamen, Figurenbilder und Hörproben gehören ihren jeweiligen Rechteinhabern.
+
+Die Integration dient der Verwaltung und Visualisierung von Tonieboxen und Tonie-Sammlungen. Sie ist nicht zur Umgehung von Kopierschutzmaßnahmen oder zur unerlaubten Verbreitung urheberrechtlich geschützter Inhalte bestimmt.
+
+Die MIT-Lizenz dieses Projekts erstreckt sich nicht auf fremde Marken, Bilder, Audiodateien oder Katalogdaten.
+
+Rechteinhaber können sich bei Fragen oder Beanstandungen über die Kontaktmöglichkeiten meines GitHub-Profils an mich wenden.
 
 **Lizenz:** [MIT](LICENSE) · **Downloads:** [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 
