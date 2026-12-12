@@ -1,0 +1,49 @@
+name: Lizenz der v0.6.11-Quellcodearchive aktualisieren
+on:
+  push:
+    branches: [update-v0611-source-license-20261212]
+    paths: [.github/workflows/update-v0611-source-license-20261212.yml]
+permissions:
+  contents: write
+jobs:
+  update-tag:
+    if: github.repository == 'mirkohd1999/TeddyCloud-Home-Assistant-Integration' && github.ref == 'refs/heads/update-v0611-source-license-20261212'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Quellcode prüfen und Release-Tag aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo=os.environ["GH_REPO"]
+          old="2430cca220a35312e0f53f521ac7dd22fc222ebe"
+          new="83d254c8fd9f5482568bc6fdad4aae64cefa7ff0"
+          def api(path,*args):
+              return json.loads(subprocess.check_output(["gh","api",*args,f"repos/{repo}/{path}"]))
+          ref=api("git/ref/tags/v0.6.11")
+          assert ref["object"]["sha"] == old and ref["object"]["type"]=="commit", ref
+          c=api(f"git/commits/{new}")
+          assert c["parents"][0]["sha"]==old
+          def tree(sha):
+              return {v["path"]:v["sha"] for v in api(f"git/trees/{sha}?recursive=1")["tree"] if v["type"]=="blob"}
+          original=tree(old)
+          updated=tree(new)
+          changes={p for p in set(original)|set(updated) if original.get(p)!=updated.get(p)}
+          expected={"LICENSE","NOTICE","custom_components/teddycloud_homeassistant/LICENSE","custom_components/teddycloud_homeassistant/NOTICE"}
+          assert changes==expected, changes
+          for p in ("LICENSE","custom_components/teddycloud_homeassistant/LICENSE"):
+              file=api(f"contents/{p}?ref={new}")
+              import base64
+              data=base64.b64decode(file["content"])
+              assert b"GNU GENERAL PUBLIC LICENSE" in data and b"Version 2, June 1991" in data
+          release=api("releases/475061923")
+          assert release["tag_name"]=="v0.6.11"
+          assert len(release["assets"])==1 and release["assets"][0]["name"]=="teddycloud_homeassistant.zip"
+          assert release["assets"][0]["id"]==870367887
+          api("git/refs/tags/v0.6.11","-X","PATCH","-f",f"sha={new}","-F","force=true")
+          assert api("git/ref/tags/v0.6.11")["object"]["sha"]==new
+          assert api("releases/475061923")["assets"][0]["id"]==870367887
+          print("v0.6.11 tag now points to GPL-2.0-only source files; integration code unchanged")
+          PY
