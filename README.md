@@ -349,9 +349,9 @@ Alle Marken, Produktnamen, Figurenbilder und Hörproben gehören ihren jeweilige
 
 Die Integration dient der Verwaltung und Visualisierung von Tonieboxen und Tonie-Sammlungen. Sie ist nicht zur Umgehung von Kopierschutzmaßnahmen oder zur unerlaubten Verbreitung urheberrechtlich geschützter Inhalte bestimmt.
 
-Die MIT-Lizenz dieses Projekts erstreckt sich nicht auf fremde Marken, Bilder, Audiodateien oder Katalogdaten.
+Die GPL-2.0-only-Lizenz dieses Projekts erstreckt sich nicht auf fremde Marken, Bilder, Audiodateien oder Katalogdaten.
 
 Rechteinhaber können sich bei Fragen oder Beanstandungen über die Kontaktmöglichkeiten meines GitHub-Profils an mich wenden.
 
-**Lizenz:** [MIT](LICENSE) · **Downloads:** [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
+**Lizenz:** [GPL-2.0-only](LICENSE) · **Downloads:** [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 
