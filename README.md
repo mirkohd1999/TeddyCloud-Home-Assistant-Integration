@@ -50,16 +50,24 @@ Zeige Wiedergabestatus, Figurenbilder und Laufzeiten an, verwalte Lautstärkelim
 
 ## Installation
 
+> **Hinweis zu Home Assistant:** Seit Version **2026.11** ist HACS als [Marktplatz (Marketplace)](https://www.home-assistant.io/integrations/marketplace/) direkt in Home Assistant integriert. Du findest ihn unter **Einstellungen → Marktplatz**. Bis einschließlich Version 2026.10 gelten die bisherigen HACS-Anleitungen. Bereits über HACS installierte Erweiterungen werden beim Wechsel automatisch übernommen. Der HACS-Button oben funktioniert weiterhin.
+
 ### Voraussetzungen
 
 - Home Assistant mit eingerichteter [MQTT-Integration](https://www.home-assistant.io/integrations/mqtt/)
 - Ein [TeddyCloud-Server](https://github.com/toniebox-reverse-engineering/teddycloud), der Toniebox-Daten an den MQTT-Broker sendet
-- [HACS](https://www.hacs.xyz/) für die empfohlene Installation
+- [Marktplatz](https://www.home-assistant.io/integrations/marketplace/) ab Home Assistant 2026.11 bzw. [HACS](https://www.hacs.xyz/) bei älteren Home-Assistant-Versionen für die empfohlene Installation
 - Internetzugriff, wenn Bilder, Laufzeiten und Hörproben aus dem Online-Katalog geladen werden sollen
 
 Die Integration verwendet die vorhandene MQTT-Anbindung von Home Assistant. Zusätzliche MQTT-Zugangsdaten sind nicht erforderlich. Sie wird als **Integration** installiert, nicht als Add-on.
 
-### Direkt über HACS
+### Direkt über den Marktplatz (ab Home Assistant 2026.11)
+
+1. Öffne **Einstellungen → Marktplatz** oder verwende den HACS-Button oben.
+2. Suche nach **TeddyCloud Home Assistant Integration**, öffne den Treffer und wähle **Installieren**.
+3. Folge dem Einrichtungsdialog. Wähle **Automatisch suchen** oder **Manuell hinzufügen** und lege Boxname und Boxfarbe fest. Falls kein Einrichtungsdialog erscheint, öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen**. Starte Home Assistant neu, falls dies erforderlich ist.
+
+### Direkt über HACS (bis Home Assistant 2026.10)
 
 1. Klicke auf den **Open HACS Repository**-Button oben oder öffne HACS und suche nach **TeddyCloud Home Assistant Integration**.
 2. Öffne den Treffer und lade die neueste veröffentlichte Version herunter.
@@ -72,7 +80,11 @@ Schalte die Toniebox für die automatische Suche ein oder stelle eine Figur auf.
 
 ### Alternative: Benutzerdefiniertes Repository
 
-Falls die Integration in deiner HACS-Suche nicht erscheint:
+Falls die Integration nicht in der Suche erscheint, füge das Repository manuell hinzu.
+
+**Ab Home Assistant 2026.11:** Öffne **Einstellungen → Marktplatz → Über Link hinzufügen** (englisch: Add from link), gib die unten genannte GitHub-Adresse ein und bestätige. Verbinde bei Aufforderung dein GitHub-Konto. Wähle bei Bedarf den Typ **Integration** und installiere anschließend den Eintrag.
+
+**Bis Home Assistant 2026.10:**
 
 1. Öffne **HACS → ⋮ → Benutzerdefinierte Repositories**.
 2. Trage diese Adresse ein:
@@ -85,7 +97,7 @@ Falls die Integration in deiner HACS-Suche nicht erscheint:
 4. Suche in HACS nach **TeddyCloud Home Assistant Integration** und lade die neueste veröffentlichte Version herunter.
 5. Starte Home Assistant neu und richte die Integration unter **Einstellungen → Geräte & Dienste** ein.
 
-### Manuell ohne HACS
+### Manuell ohne Marktplatz oder HACS
 
 1. Lade das offizielle [Installationspaket `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) herunter.
 2. Entpacke den Inhalt des ZIP-Pakets direkt nach `/config/custom_components/teddycloud_homeassistant/`. Erstelle den Ordner bei Bedarf. Die Datei `manifest.json` muss direkt in diesem Ordner liegen.
@@ -348,9 +360,9 @@ Die Regler ändern Lautstärkelimits und LED-Helligkeit. Befehle können erst be
 
 Die jeweils neueste stabile Version findest du unter [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest). Bei einer Rückkehr zu einer älteren Version empfiehlt sich vorher eine Home-Assistant-Sicherung. Bereits installierte ältere Versionen werden durch die Entfernung der Releases nicht automatisch deinstalliert.
 
-**Aktualisieren:** Installiere die angebotene Version über HACS, starte Home Assistant neu und lade das Dashboard auf den verwendeten Geräten neu.
+**Aktualisieren:** Ab Home Assistant 2026.11 findest du Updates unter **Einstellungen → Updates**. Bei älteren Versionen installierst du das Update über HACS. Starte Home Assistant anschließend neu und lade das Dashboard auf den verwendeten Geräten neu.
 
-**Vollständig entfernen:** Entferne als Administrator zuerst die TeddyCloud-Integration unter **Einstellungen → Geräte & Dienste** und deinstalliere sie anschließend in HACS. Beim Entfernen der letzten konfigurierten Box werden Bibliothek, eigene Titel, Uploads, Figurenarchiv, Integrations-Metadaten und automatisch verwaltete TeddyCloud-Kartenressourcen gelöscht. Laufende Hintergrundaufgaben werden vorher beendet. Sind weitere Boxen eingerichtet, bleiben die gemeinsam benötigten Daten bestehen.
+**Vollständig entfernen:** Entferne als Administrator zuerst die TeddyCloud-Integration unter **Einstellungen → Geräte & Dienste** und deinstalliere sie anschließend im Marktplatz (ab 2026.11) beziehungsweise in HACS (bis 2026.10). Beim Entfernen der letzten konfigurierten Box werden Bibliothek, eigene Titel, Uploads, Figurenarchiv, Integrations-Metadaten und automatisch verwaltete TeddyCloud-Kartenressourcen gelöscht. Laufende Hintergrundaufgaben werden vorher beendet. Sind weitere Boxen eingerichtet, bleiben die gemeinsam benötigten Daten bestehen.
 
 Persönlich erstellte Dashboard-Konfigurationen und manuelle YAML-Ressourcen werden nicht automatisch verändert. Fremde Bilder und Ressourcen bleiben erhalten.
 
