@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurera TeddyCloud Home Assistant-integrationen",
+        "menu_options": {
+          "discover": "Hitta Toniebox automatiskt",
+          "manual": "Ange box-ID manuellt"
+        }
+      },
+      "discover": {
+        "title": "Förbered Toniebox för sökning",
+        "description": "**Slå på Toniebox eller ställ en figur på den.** Ange eventuellt ett MQTT-prefix (t.ex. `teddyCloud` eller `myTeddy`). Lämna tomt för att söka bland alla prefix. Tryck OK; sökningen avslutas när en matchande box hittas.",
+        "data": {
+          "search_prefix": "MQTT-prefix (valfritt; tomt = automatisk sökning)"
+        }
+      },
+      "not_found": {
+        "title": "Ingen Toniebox hittad ännu",
+        "description": "Toniebox kanske inte har skickat några MQTT-meddelanden. Väck den och försök igen eller ange box-ID manuellt.",
+        "menu_options": {
+          "discover": "Sök igen",
+          "manual": "Ange box-ID manuellt"
+        }
+      },
+      "manual": {
+        "title": "Lägg till Toniebox manuellt",
+        "description": "Ange box-ID och MQTT-prefix (t.ex. `myTeddy` i stället för `teddyCloud`).",
+        "data": {
+          "box_id": "Box-ID",
+          "box_name": "Tonieboxens namn",
+          "prefix": "MQTT-prefix",
+          "box_color": "Tonieboxens färg"
+        }
+      },
+      "scan_result": {
+        "title": "Välj en hittad Toniebox",
+        "description": "Välj din Toniebox och ge den ett namn.",
+        "data": {
+          "box": "Hittad Toniebox",
+          "name": "Tonieboxens namn",
+          "box_color": "Tonieboxens färg"
+        }
+      },
+      "scan": {
+        "title": "Söker – slå på Toniebox eller ställ en figur på den",
+        "description": "**Slå på Toniebox nu eller ställ en figur på den.** Sökningen avslutas när en box hittas via MQTT, senast efter 25 sekunder."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT-anslutningen är inte tillgänglig",
+      "invalid_box": "Ogiltig Toniebox-konfiguration"
+    },
+    "progress": {
+      "searching_boxes": "Slå på Toniebox eller ställ en figur på den – väntar på MQTT-meddelanden…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud-inställningar",
+        "menu_options": {
+          "settings": "Inställningar för Toniebox och belysning",
+          "connection": "Kontrollera anslutning"
+        }
+      },
+      "settings": {
+        "title": "Toniebox och belysning",
+        "data": {
+          "box_color": "Tonieboxens färg (hex, kan ändras senare)",
+          "fallback_cover": "URL till reservbild",
+          "catalog": "Anpassad JSON-katalog",
+          "teddycloud_url": "TeddyCloud-adress för omslagsbilder",
+          "online_images": "Hitta figurbilder automatiskt online",
+          "offline_timeout": "Offline efter inaktivitet (minuter, 1–120)",
+          "box_model": "Toniebox-modell",
+          "room_lights": "Belysning (valfritt, en eller flera lampor)"
+        },
+        "description": "Välj lampor här. Aktivera automatisk Tonie-belysning med strömbrytaren på enheten eller instrumentpanelen. Den befintliga närvarosensorn släcker lamporna när figuren tas bort eller den beräknade speltiden tar slut. Ljusstyrkan förblir oförändrad vid färgbyten."
+      },
+      "connection": {
+        "title": "Anslutningskontroll",
+        "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Senaste färska meddelande för {box_age} s sedan\n\n**Katalog:** {catalog} · Senaste lyckade hämtning för {catalog_age} s sedan\n\n**Aktuell bild:** {image}\n\n✓ Tillgänglig · ✕ Otillgänglig · ? Obekräftad status / extern bild ej kontrollerad\n\nKontrollera MQTT-integrationen om MQTT är otillgängligt. Om MQTT är anslutet men boxen saknar färsk status, väck boxen eller ställ en figur på den. En sovande box är inte ett brokerfel. Kontrollera internet vid katalogproblem. Kontrollen läser status och sparade bilder; den väcker eller styr inte boxen. Detaljer utan känsliga uppgifter finns under Hämta diagnostik."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Ogiltig JSON-katalog"
+    }
+  }
+}
