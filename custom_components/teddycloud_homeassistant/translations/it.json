@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configura l’integrazione TeddyCloud Home Assistant",
+        "menu_options": {
+          "discover": "Rileva automaticamente la Toniebox",
+          "manual": "Inserisci manualmente l’ID della box"
+        }
+      },
+      "discover": {
+        "title": "Prepara la Toniebox per il rilevamento",
+        "description": "**Accendi la Toniebox o posiziona una statuina.** Inserisci facoltativamente un prefisso MQTT (ad esempio `teddyCloud` o `myTeddy`). Lascia vuoto per cercare tutti i prefissi. Premi OK; la ricerca termina appena viene rilevata una box corrispondente.",
+        "data": {
+          "search_prefix": "Prefisso MQTT (facoltativo; vuoto = rilevamento automatico)"
+        }
+      },
+      "not_found": {
+        "title": "Nessuna Toniebox trovata",
+        "description": "La Toniebox potrebbe non aver inviato messaggi MQTT. Riattivala e riprova oppure inserisci manualmente il suo ID.",
+        "menu_options": {
+          "discover": "Cerca di nuovo",
+          "manual": "Inserisci manualmente l’ID della box"
+        }
+      },
+      "manual": {
+        "title": "Aggiungi una Toniebox manualmente",
+        "description": "Inserisci l’ID della box e il prefisso MQTT (ad esempio `myTeddy` anziché `teddyCloud`).",
+        "data": {
+          "box_id": "ID della box",
+          "box_name": "Nome della Toniebox",
+          "prefix": "Prefisso MQTT",
+          "box_color": "Colore della Toniebox"
+        }
+      },
+      "scan_result": {
+        "title": "Scegli una Toniebox rilevata",
+        "description": "Seleziona la Toniebox e assegnale un nome.",
+        "data": {
+          "box": "Toniebox rilevata",
+          "name": "Nome della Toniebox",
+          "box_color": "Colore della Toniebox"
+        }
+      },
+      "scan": {
+        "title": "Ricerca – accendi la Toniebox o posiziona una statuina",
+        "description": "**Accendi ora la Toniebox o posiziona una statuina.** La ricerca termina appena viene rilevata una box tramite MQTT, o al massimo dopo 25 secondi."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "Connessione MQTT non disponibile",
+      "invalid_box": "Configurazione Toniebox non valida"
+    },
+    "progress": {
+      "searching_boxes": "Accendi la Toniebox o posiziona una statuina – in attesa di messaggi MQTT…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni TeddyCloud",
+        "menu_options": {
+          "settings": "Impostazioni Toniebox e luci",
+          "connection": "Verifica connessione"
+        }
+      },
+      "settings": {
+        "title": "Toniebox e luci",
+        "data": {
+          "box_color": "Colore della Toniebox (hex, modificabile in seguito)",
+          "fallback_cover": "URL della copertina di riserva",
+          "catalog": "Catalogo JSON personalizzato",
+          "teddycloud_url": "Indirizzo TeddyCloud per le copertine",
+          "online_images": "Cerca automaticamente online le immagini delle statuine",
+          "offline_timeout": "Offline dopo inattività (minuti, 1–120)",
+          "box_model": "Modello Toniebox",
+          "room_lights": "Luci (facoltative, una o più)"
+        },
+        "description": "Seleziona qui le luci. Attiva l’illuminazione automatica Tonie mediante l’interruttore del dispositivo o della dashboard. Il sensore di presenza esistente spegne le luci quando la statuina viene rimossa o termina la durata stimata. La luminosità resta invariata durante i cambi di colore."
+      },
+      "connection": {
+        "title": "Verifica della connessione",
+        "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Ultimo messaggio recente {box_age} s fa\n\n**Catalogo:** {catalog} · Ultimo download riuscito {catalog_age} s fa\n\n**Immagine attuale:** {image}\n\n✓ Disponibile · ✕ Non disponibile · ? Stato non confermato / immagine esterna non verificata\n\nSe MQTT non è disponibile, controlla l’integrazione MQTT. Se MQTT è connesso ma manca uno stato recente, riattiva la box o posiziona una statuina. Una box in standby non è un errore del broker. Per problemi di catalogo verifica Internet. Il controllo legge stati e immagini in cache senza riattivare o controllare la box. Le informazioni dettagliate senza dati sensibili sono disponibili tramite Scarica diagnostica."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Catalogo JSON non valido"
+    }
+  }
+}
