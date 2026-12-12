@@ -37,6 +37,16 @@ vm.runInNewContext(
   fs.readFileSync(paths.join(__dirname, '../www/teddycloud-homeassistant-card.js'), 'utf8'),
   context
 );
+// Validate all dashboard dictionaries, including generated section labels and backup errors.
+const translationCoverage = vm.runInContext(
+  "Object.entries(TEDDY_LOCALIZED).map(([lang, dictionary]) => ({lang, missing: [...Object.keys(TEDDY_EN), ...Object.keys(TEDDY_BACKUP_ERRORS)].filter(key => !Object.hasOwn(dictionary, key) || typeof dictionary[key] !== 'string' || !dictionary[key].trim())}))",
+  context
+);
+assert.equal(translationCoverage.length, 12);
+for (const {lang, missing} of translationCoverage) assert.equal(missing.length, 0, lang + ': ' + missing.join(', '));
+assert.equal(vm.runInContext("teddyLanguage({locale:{language:'fr-CA'}})", context), 'fr');
+assert.equal(vm.runInContext("teddyLanguage({locale:{language:'no'}})", context), 'nb');
+assert.equal(vm.runInContext("teddyLanguage({locale:{language:'ja'}})", context), 'en');
 const Card = components.get('teddycloud-homeassistant-card');
 const Editor = components.get('teddycloud-homeassistant-card-editor');
 assert.ok(Card);
@@ -383,9 +393,15 @@ unknownCard.hass = {...enHass,states:{'media_player.test':{state:'idle',attribut
 assert.ok(unknownCard.shadowRoot.innerHTML.includes('Unknown Tonie'));
 unknownCard.hass = {...enHass,states:{'media_player.test':{state:'idle',attributes:{media_title:'Unbekannter Tonie',media_title_is_fallback:false}}}};
 assert.ok(unknownCard.shadowRoot.innerHTML.includes('Unbekannter Tonie'), 'An identical custom title remains untouched');
+// Error handlers render immediately after assigning an error. Japanese and English
+// resolve to the same effective locale, so switching between them need not render.
 englishLibrary._error = 'Titel darf maximal 200 Zeichen haben';
+englishLibrary.render();
+assert.ok(englishLibrary.shadowRoot.innerHTML.includes('Title must not exceed 200 characters'), 'Unsupported locale uses English error text');
 englishLibrary.hass = {...enHass,user:{is_admin:false}};
 assert.ok(englishLibrary.shadowRoot.innerHTML.includes('Title must not exceed 200 characters'));
+englishLibrary.hass = {...enHass,locale:{language:'fr'},user:{is_admin:false}};
+assert.ok(englishLibrary.shadowRoot.innerHTML.includes('Le titre ne doit pas dépasser 200 caractères'));
 englishLibrary.hass = {...enHass,locale:{language:'de'},user:{is_admin:false}};
 assert.ok(englishLibrary.shadowRoot.innerHTML.includes('Titel darf maximal 200 Zeichen haben'));
 const controlsEn = new Card();controlsEn.setConfig({entity:'media_player.test',mode:'settings'});
