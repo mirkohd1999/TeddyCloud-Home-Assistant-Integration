@@ -1,0 +1,50 @@
+name: One-time old version tag cleanup
+
+on:
+  push:
+    branches: [cleanup-old-releases-20261212]
+    paths: [.github/workflows/cleanup-old-tags-20261212.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-old-tags-20261212
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'mirkohd1999/TeddyCloud-Home-Assistant-Integration' && github.ref == 'refs/heads/cleanup-old-releases-20261212'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete only the 25 old version tags, retaining current releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["GH_REPO"]
+          keep = json.loads('{"refs/tags/v0.6.11":"2430cca220a35312e0f53f521ac7dd22fc222ebe","refs/tags/v0.7.0":"222b1f2185647c7a8c280c4269abfbea799f0923"}')
+          remove = json.loads('{"refs/tags/v0.4.0":"9267daf836c4504a75fb8d003c1ca56628bba9e8","refs/tags/v0.4.1":"34d03abc8837205432535747d415b17e9f9104d9","refs/tags/v0.4.2":"2bfa4d5b38cdc68c665d8569e714384672557abb","refs/tags/v0.5.0":"19062ffa80f190dadc0ce910e57771ea0d8755cd","refs/tags/v0.5.1":"6c7d9c7b0dc44bc67fa6aa61bffbcf5ef59a7088","refs/tags/v0.5.10":"f4dd9859f74bd10fba613d741d4bd2de92f9b98d","refs/tags/v0.5.2":"1fd11bfccb513a7fe543f5616409d62bd0d64df3","refs/tags/v0.5.3":"ee79309c7f52758fcd8d774f48a8e35658f38e86","refs/tags/v0.5.4":"9c3d91302b53b4a666b645d9303d506767f64b4d","refs/tags/v0.5.5":"7faa164a4ca656a7704b3e2948d5133362873306","refs/tags/v0.5.6":"8fc880e03bbbe826cf00e78c83d35b451e6ba2de","refs/tags/v0.5.7":"637913e497f11478adc51d4dd4087688c27b7d7f","refs/tags/v0.5.8":"51ef16c8058438378a83f4d4520c4d4c153790c4","refs/tags/v0.5.9":"9ed27733b0da2b0ef7e7f343c922cbc680b4d124","refs/tags/v0.6.0":"9bc0c1e0ce628bdf9582b0d574dcbf09fae48a5d","refs/tags/v0.6.1":"d8979ec9337bd2c5b355eeb3f717299cf987ae82","refs/tags/v0.6.10":"1af4b6f37e125d289e24822b4272ecbbfc71b81c","refs/tags/v0.6.2":"c960dc598af510becc539122b7b155d37d2f15d7","refs/tags/v0.6.3":"e18e15ddbfcb40e56828488839d6e7f10f670f65","refs/tags/v0.6.4":"2a73bc3757ded52e1f27d2f09d753158d121f61f","refs/tags/v0.6.5":"cc0dc37eb518b332b732ef671b0aca5758e05efe","refs/tags/v0.6.6":"d23fe4c8b1fbc2ea033fcc5cb053f92cb1e3ca8d","refs/tags/v0.6.7":"f4d9300aab10af72d13f94f1b377609ccf87634e","refs/tags/v0.6.8":"032e6310326547b9a370ff1295d0dfb18b2ecc6d","refs/tags/v0.6.9":"152452f7ad1cded965d92d2037c3bf539fe47833"}')
+          def read_tags():
+              return {v["ref"]: v["object"]["sha"] for v in json.loads(
+                  subprocess.check_output(["gh", "api", f"repos/{repo}/git/matching-refs/tags"], text=True))}
+          def read_releases():
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases?per_page=100"], text=True))
+          releases = read_releases()
+          assert {v["tag_name"] for v in releases} == {"v0.7.0", "v0.6.11"}
+          assert all(any(a["name"] == "teddycloud_homeassistant.zip" for a in v["assets"]) for v in releases)
+          before = read_tags()
+          assert all(before.get(ref) == sha for ref, sha in keep.items())
+          assert all(ref in keep or remove.get(ref) == sha for ref, sha in before.items()), "Unexpected or changed tag; stop"
+          for ref, sha in remove.items():
+              if ref not in before:
+                  continue
+              print(f"Deleting {ref} ({sha})", flush=True)
+              subprocess.run(["gh", "api", "-X", "DELETE", f"repos/{repo}/git/{ref}"], check=True)
+          assert read_tags() == keep, "Unexpected remaining tags"
+          assert {v["tag_name"] for v in read_releases()} == {"v0.7.0", "v0.6.11"}
+          print("Verified: only two release tags remain, releases preserved.")
+          PY
