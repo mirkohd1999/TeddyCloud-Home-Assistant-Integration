@@ -353,5 +353,7 @@ Die GPL-2.0-only-Lizenz dieses Projekts erstreckt sich nicht auf fremde Marken, 
 
 Rechteinhaber können sich bei Fragen oder Beanstandungen über die Kontaktmöglichkeiten meines GitHub-Profils an mich wenden.
 
-**Lizenz:** [GPL-2.0-only](LICENSE) · **Downloads:** [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
+**Copyright:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
+
+**Lizenz:** [GNU General Public License v2.0 only (GPL-2.0-only)](LICENSE) · [Lizenzhinweise](LICENSE-NOTICE) · **Downloads:** [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 
