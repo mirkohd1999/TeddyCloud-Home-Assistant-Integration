@@ -1,0 +1,110 @@
+name: Lizenzpaket v0.6.11 aktualisieren
+
+on:
+  push:
+    branches: [relicense-v0611-20261212]
+    paths: [.github/workflows/relicense-v0611-20261212.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  replace-package:
+    if: github.repository == 'mirkohd1999/TeddyCloud-Home-Assistant-Integration' && github.ref == 'refs/heads/relicense-v0611-20261212'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Paket prüfen und aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, json, os, pathlib, subprocess, tempfile, zipfile
+          repo = os.environ["GH_REPO"]
+          rid = 475061923
+          old_id = 855014754
+          name = "teddycloud_homeassistant.zip"
+          staging = "teddycloud_homeassistant.gpl-v2.zip"
+          previous = "teddycloud_homeassistant.previous.zip"
+          def gh(*args):
+              return subprocess.check_output(["gh", *args])
+          def api(path, *args):
+              return gh("api", *args, f"repos/{repo}/{path}")
+          def release():
+              return json.loads(api(f"releases/{rid}"))
+          def asset(asset_id):
+              return api(f"releases/assets/{asset_id}", "-H", "Accept: application/octet-stream")
+          def rename(asset_id, target):
+              return api(f"releases/assets/{asset_id}", "-X", "PATCH", "-f", f"name={target}")
+          old = release()
+          assert old["tag_name"] == "v0.6.11" and not old["draft"] and not old.get("immutable")
+          assert len(old["assets"]) == 1
+          assert old["assets"][0]["id"] == old_id and old["assets"][0]["name"] == name
+          new_release = json.loads(api("releases/479502211"))
+          assert new_release["tag_name"] == "v0.7.0"
+          assert any(a["id"] == 870250477 for a in new_release["assets"])
+          license = base64.b64decode(json.loads(api("contents/LICENSE?ref=73325c70aa6b61c4d0687c57c93961bc52cd85da"))["content"])
+          assert b"GNU GENERAL PUBLIC LICENSE" in license and b"Version 2, June 1991" in license
+          original = asset(old_id)
+          assert len(original) == old["assets"][0]["size"]
+          notice = (
+              "TeddyCloud Home Assistant Integration v0.6.11\n"
+              "Copyright (c) 2026 mirkohd1999\n"
+              "SPDX-License-Identifier: GPL-2.0-only\n\n"
+              "This replacement distribution of the project code is offered under the GNU General Public License, version 2 only. See LICENSE.\n"
+              "Previously granted MIT permissions for earlier distributions remain valid. Existing third-party notices and obligations remain applicable; third-party material is not relicensed.\n"
+          ).encode("utf-8")
+          buffer = io.BytesIO()
+          with zipfile.ZipFile(io.BytesIO(original)) as src:
+              assert src.testzip() is None
+              assert json.loads(src.read("manifest.json"))["version"] == "0.6.11"
+              assert len(set(src.namelist())) == len(src.namelist())
+              assert not ({"LICENSE", "NOTICE", "LICENSE-NOTICE"} & set(src.namelist())), "Unexpected existing license files; inspect manually"
+              with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as out:
+                  for entry in src.infolist():
+                      out.writestr(entry, src.read(entry))
+                  out.writestr("LICENSE", license)
+                  out.writestr("NOTICE", notice)
+              data = buffer.getvalue()
+              with zipfile.ZipFile(io.BytesIO(data)) as check:
+                  assert check.testzip() is None
+                  assert set(check.namelist()) == set(src.namelist()) | {"LICENSE", "NOTICE"}
+                  for entry in src.infolist():
+                      assert check.read(entry.filename) == src.read(entry.filename), entry.filename
+                  assert check.read("LICENSE") == license
+                  assert check.read("NOTICE") == notice
+          with tempfile.TemporaryDirectory() as tmp:
+              path = pathlib.Path(tmp) / staging
+              path.write_bytes(data)
+              gh("release", "upload", "v0.6.11", str(path), "--repo", repo)
+          staged = next(a for a in release()["assets"] if a["name"] == staging)
+          new_id = staged["id"]
+          assert staged["size"] == len(data)
+          assert hashlib.sha256(asset(new_id)).digest() == hashlib.sha256(data).digest()
+          current = release()
+          assert {a["id"] for a in current["assets"]} == {old_id, new_id}
+          downloads = next(a["download_count"] for a in current["assets"] if a["id"] == old_id)
+          rename(old_id, previous)
+          try:
+              rename(new_id, name)
+          except Exception:
+              rename(old_id, name)
+              raise
+          assert any(a["id"] == new_id and a["name"] == name for a in release()["assets"])
+          api(f"releases/assets/{old_id}", "-X", "DELETE")
+          body = old.get("body", "").rstrip() + (
+              "\n\n## Lizenzhinweis\n\n"
+              "Das bereitgestellte Installationspaket wurde am 12. Dezember 2026 ausschließlich hinsichtlich der Lizenzdateien aktualisiert. "
+              "Der Programmcode und die Versionsnummer bleiben unverändert. Das neue ZIP-Paket wird unter GPL-2.0-only angeboten "
+              "(Copyright © 2026 mirkohd1999). Bereits gewährte MIT-Rechte bleiben bestehen. "
+              "Die automatisch von GitHub erzeugten Quellcodearchive des ursprünglichen Tags bleiben unverändert.\n\n"
+              f"Vor dem Austausch wurden {downloads} Downloads des ursprünglichen ZIP-Pakets erfasst. Der Zähler des neuen Pakets beginnt neu.\n"
+          )
+          api(f"releases/{rid}", "-X", "PATCH", "-f", f"body={body}")
+          final = release()
+          assert len(final["assets"]) == 1 and final["assets"][0]["id"] == new_id
+          assert final["assets"][0]["name"] == name
+          assert "GPL-2.0-only" in final["body"]
+          assert any(a["id"] == 870250477 for a in json.loads(api("releases/479502211"))["assets"])
+          print(f"ZIP aktualisiert; bisherige Downloads: {downloads}; neuer Asset-ID: {new_id}")
+          PY
