@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TeddyCloud Home Assistant-integratie instellen",
+        "menu_options": {
+          "discover": "Toniebox automatisch zoeken",
+          "manual": "Box-ID handmatig invoeren"
+        }
+      },
+      "discover": {
+        "title": "Toniebox voorbereiden op detectie",
+        "description": "**Zet de Toniebox aan of plaats een figuurtje.** Voer eventueel een MQTT-prefix in (bijvoorbeeld `teddyCloud` of `myTeddy`). Laat leeg om alle prefixen te doorzoeken. Druk op OK; het zoeken stopt zodra een passende box is gevonden.",
+        "data": {
+          "search_prefix": "MQTT-prefix (optioneel; leeg = automatische detectie)"
+        }
+      },
+      "not_found": {
+        "title": "Nog geen Toniebox gevonden",
+        "description": "De Toniebox heeft mogelijk geen MQTT-berichten verzonden. Activeer hem en probeer opnieuw, of voer de box-ID handmatig in.",
+        "menu_options": {
+          "discover": "Opnieuw zoeken",
+          "manual": "Box-ID handmatig invoeren"
+        }
+      },
+      "manual": {
+        "title": "Toniebox handmatig toevoegen",
+        "description": "Voer de box-ID en het MQTT-prefix in (bijvoorbeeld `myTeddy` in plaats van `teddyCloud`).",
+        "data": {
+          "box_id": "Box-ID",
+          "box_name": "Naam van de Toniebox",
+          "prefix": "MQTT-prefix",
+          "box_color": "Kleur van de Toniebox"
+        }
+      },
+      "scan_result": {
+        "title": "Kies een gevonden Toniebox",
+        "description": "Selecteer je Toniebox en geef hem een naam.",
+        "data": {
+          "box": "Gevonden Toniebox",
+          "name": "Naam van de Toniebox",
+          "box_color": "Kleur van de Toniebox"
+        }
+      },
+      "scan": {
+        "title": "Zoeken – zet de Toniebox aan of plaats een figuurtje",
+        "description": "**Zet de Toniebox nu aan of plaats een figuurtje.** Het zoeken stopt zodra een box via MQTT is gevonden, uiterlijk na 25 seconden."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT-verbinding niet beschikbaar",
+      "invalid_box": "Ongeldige Toniebox-configuratie"
+    },
+    "progress": {
+      "searching_boxes": "Zet de Toniebox aan of plaats een figuurtje – wachten op MQTT-berichten…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud-opties",
+        "menu_options": {
+          "settings": "Instellingen voor Toniebox en verlichting",
+          "connection": "Verbinding controleren"
+        }
+      },
+      "settings": {
+        "title": "Toniebox en verlichting",
+        "data": {
+          "box_color": "Toniebox-kleur (hex, later aanpasbaar)",
+          "fallback_cover": "URL van reserveafbeelding",
+          "catalog": "Aangepaste JSON-catalogus",
+          "teddycloud_url": "TeddyCloud-adres voor omslagafbeeldingen",
+          "online_images": "Automatisch online figuurafbeeldingen zoeken",
+          "offline_timeout": "Offline na inactiviteit (minuten, 1–120)",
+          "box_model": "Toniebox-model",
+          "room_lights": "Verlichting (optioneel, een of meer lampen)"
+        },
+        "description": "Selecteer hier lampen. Schakel automatische Tonie-verlichting in via de schakelaar op het apparaat of dashboard. De bestaande aanwezigheidssensor schakelt de lampen uit wanneer het figuurtje wordt verwijderd of de geschatte speelduur eindigt. De helderheid blijft gelijk bij kleurwisselingen."
+      },
+      "connection": {
+        "title": "Verbindingscontrole",
+        "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Laatste recente bericht {box_age} s geleden\n\n**Catalogus:** {catalog} · Laatste geslaagde download {catalog_age} s geleden\n\n**Huidige afbeelding:** {image}\n\n✓ Beschikbaar · ✕ Niet beschikbaar · ? Status onbevestigd / externe afbeelding niet gecontroleerd\n\nControleer de MQTT-integratie als MQTT niet beschikbaar is. Als MQTT verbonden is maar de box geen recente status heeft, activeer de box of plaats een figuurtje. Een slapende box is geen brokerfout. Controleer internet bij catalogusproblemen. Deze controle leest statussen en opgeslagen afbeeldingen; de box wordt niet geactiveerd of bediend. Gedetailleerde informatie zonder gevoelige gegevens is beschikbaar via Diagnostiek downloaden."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Ongeldige JSON-catalogus"
+    }
+  }
+}
