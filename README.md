@@ -10,6 +10,11 @@ Zeige Wiedergabestatus, Figurenbilder und Laufzeiten an, verwalte Lautstärkelim
 
 [![Aktuelle Version](https://img.shields.io/github/v/release/mirkohd1999/TeddyCloud-Home-Assistant-Integration?label=Version)](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 [![Lizenz](https://img.shields.io/github/license/mirkohd1999/TeddyCloud-Home-Assistant-Integration)](LICENSE)
+[![Downloads gesamt](https://img.shields.io/github/downloads/mirkohd1999/TeddyCloud-Home-Assistant-Integration/total?label=Downloads%20gesamt)](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases)
+[![Downloads aktuelle Version](https://img.shields.io/github/downloads/mirkohd1999/TeddyCloud-Home-Assistant-Integration/latest/total?label=Downloads%20aktuell)](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
+![Sprachen](https://img.shields.io/badge/Sprachen-14-blue)
+
+Die Downloadzähler erfassen die von GitHub registrierten Downloads der Release-Dateien, einschließlich HACS-Downloads des ZIP-Pakets. Sie geben nicht die Anzahl aktiver Installationen oder unterschiedlicher Nutzer an.
 
 [![Open HACS Repository on My Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mirkohd1999&repository=TeddyCloud-Home-Assistant-Integration&category=integration)
 
@@ -84,8 +89,8 @@ Falls die Integration in deiner HACS-Suche nicht erscheint:
 
 ### Manuell ohne HACS
 
-1. Lade den Quellcode der [aktuellen Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) herunter.
-2. Kopiere `custom_components/teddycloud_homeassistant` nach `/config/custom_components/`.
+1. Lade das offizielle [Installationspaket `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) herunter.
+2. Entpacke den Inhalt des ZIP-Pakets direkt nach `/config/custom_components/teddycloud_homeassistant/`. Erstelle den Ordner bei Bedarf. Die Datei `manifest.json` muss direkt in diesem Ordner liegen.
 3. Starte Home Assistant neu und füge die Integration unter **Einstellungen → Geräte & Dienste** hinzu.
 
 ## Dashboard
@@ -335,6 +340,16 @@ Die Regler ändern Lautstärkelimits und LED-Helligkeit. Befehle können erst be
 
 ## Updates und Support
 
+**Verfügbare Versionen (Stand: 12. Dezember 2026):**
+
+| Version | Status |
+| --- | --- |
+| [v0.7.0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Aktuelle stabile Version zum genannten Stand |
+| [v0.6.11](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Rückfallversion |
+| v0.6.10 und älter | Nicht mehr als Release oder Versions-Tag verfügbar |
+
+Die jeweils neueste stabile Version findest du unter [Aktuelle Veröffentlichung](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest). Bei einer Rückkehr zu einer älteren Version empfiehlt sich vorher eine Home-Assistant-Sicherung. Bereits installierte ältere Versionen werden durch die Entfernung der Releases nicht automatisch deinstalliert.
+
 **Aktualisieren:** Installiere die angebotene Version über HACS, starte Home Assistant neu und lade das Dashboard auf den verwendeten Geräten neu.
 
 **Vollständig entfernen:** Entferne als Administrator zuerst die TeddyCloud-Integration unter **Einstellungen → Geräte & Dienste** und deinstalliere sie anschließend in HACS. Beim Entfernen der letzten konfigurierten Box werden Bibliothek, eigene Titel, Uploads, Figurenarchiv, Integrations-Metadaten und automatisch verwaltete TeddyCloud-Kartenressourcen gelöscht. Laufende Hintergrundaufgaben werden vorher beendet. Sind weitere Boxen eingerichtet, bleiben die gemeinsam benötigten Daten bestehen.
@@ -355,7 +370,7 @@ Die Integration dient der Verwaltung und Visualisierung von Tonieboxen und Tonie
 
 Die GPL-2.0-only-Lizenz dieses Projekts erstreckt sich nicht auf fremde Marken, Bilder, Audiodateien oder Katalogdaten.
 
-Ältere, ursprünglich unter MIT veröffentlichte Projektversionen werden von mirkohd1999 zusätzlich unter GPL-2.0-only angeboten, soweit die dafür erforderlichen Rechte vorliegen. Die bereits gewährten MIT-Rechte bleiben bestehen; für diese älteren Versionen kann die jeweilige Lizenz gewählt werden. Fremde Inhalte und deren Lizenzbedingungen bleiben unberührt. Einzelheiten stehen in den [Lizenzhinweisen](NOTICE).
+Ältere, ursprünglich unter MIT veröffentlichte Projektversionen werden von mirkohd1999 zusätzlich unter GPL-2.0-only angeboten, soweit die dafür erforderlichen Rechte vorliegen. Die bereits gewährten MIT-Rechte bleiben bestehen; für diese älteren Versionen kann die jeweilige Lizenz gewählt werden. Die Entfernung älterer Releases und Versions-Tags ändert diese bestehenden Rechte nicht. Fremde Inhalte und deren Lizenzbedingungen bleiben unberührt. Einzelheiten stehen in den [Lizenzhinweisen](NOTICE).
 
 Rechteinhaber können sich bei Fragen oder Beanstandungen über die Kontaktmöglichkeiten meines GitHub-Profils an mich wenden.
 
