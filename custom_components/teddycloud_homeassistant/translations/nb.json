@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurer TeddyCloud Home Assistant-integrasjonen",
+        "menu_options": {
+          "discover": "Finn Toniebox automatisk",
+          "manual": "Angi boks-ID manuelt"
+        }
+      },
+      "discover": {
+        "title": "Klargjør Toniebox for søk",
+        "description": "**Slå på Toniebox eller sett en figur på den.** Angi eventuelt et MQTT-prefiks (f.eks. `teddyCloud` eller `myTeddy`). La feltet stå tomt for å søke på tvers av prefikser. Trykk OK; søket avsluttes når en passende boks blir funnet.",
+        "data": {
+          "search_prefix": "MQTT-prefiks (valgfritt; tomt = automatisk søk)"
+        }
+      },
+      "not_found": {
+        "title": "Ingen Toniebox funnet ennå",
+        "description": "Toniebox har kanskje ikke sendt MQTT-meldinger. Vekk den og prøv igjen, eller angi boks-ID manuelt.",
+        "menu_options": {
+          "discover": "Søk igjen",
+          "manual": "Angi boks-ID manuelt"
+        }
+      },
+      "manual": {
+        "title": "Legg til Toniebox manuelt",
+        "description": "Angi boks-ID og MQTT-prefiks (f.eks. `myTeddy` i stedet for `teddyCloud`).",
+        "data": {
+          "box_id": "Boks-ID",
+          "box_name": "Toniebox-navn",
+          "prefix": "MQTT-prefiks",
+          "box_color": "Toniebox-farge"
+        }
+      },
+      "scan_result": {
+        "title": "Velg en funnet Toniebox",
+        "description": "Velg din Toniebox og gi den et navn.",
+        "data": {
+          "box": "Funnet Toniebox",
+          "name": "Toniebox-navn",
+          "box_color": "Toniebox-farge"
+        }
+      },
+      "scan": {
+        "title": "Søker – slå på Toniebox eller sett en figur på den",
+        "description": "**Slå på Toniebox nå eller sett en figur på den.** Søket avsluttes når en boks oppdages via MQTT, senest etter 25 sekunder."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT-tilkoblingen er utilgjengelig",
+      "invalid_box": "Ugyldig Toniebox-konfigurasjon"
+    },
+    "progress": {
+      "searching_boxes": "Slå på Toniebox eller sett en figur på den – venter på MQTT-meldinger…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud-innstillinger",
+        "menu_options": {
+          "settings": "Innstillinger for Toniebox og lys",
+          "connection": "Kontroller tilkobling"
+        }
+      },
+      "settings": {
+        "title": "Toniebox og lys",
+        "data": {
+          "box_color": "Toniebox-farge (hex, kan endres senere)",
+          "fallback_cover": "URL til reservebilde",
+          "catalog": "Tilpasset JSON-katalog",
+          "teddycloud_url": "TeddyCloud-adresse for omslagsbilder",
+          "online_images": "Finn figurbilder automatisk på nettet",
+          "offline_timeout": "Frakoblet etter inaktivitet (minutter, 1–120)",
+          "box_model": "Toniebox-modell",
+          "room_lights": "Lys (valgfritt, én eller flere lamper)"
+        },
+        "description": "Velg lys her. Aktiver automatisk Tonie-belysning med bryteren på enheten eller dashbordet. Den eksisterende tilstedeværelsessensoren slår av lysene når figuren fjernes eller den beregnede spilletiden er over. Lysstyrken endres ikke ved fargebytte."
+      },
+      "connection": {
+        "title": "Tilkoblingskontroll",
+        "description": "**MQTT:** {mqtt}\n\n**Boks:** {box} · Siste ferske melding for {box_age} s siden\n\n**Katalog:** {catalog} · Siste vellykkede nedlasting for {catalog_age} s siden\n\n**Gjeldende bilde:** {image}\n\n✓ Tilgjengelig · ✕ Utilgjengelig · ? Ubekreftet status / eksternt bilde ikke kontrollert\n\nKontroller MQTT-integrasjonen hvis MQTT er utilgjengelig. Hvis MQTT er tilkoblet, men boksen mangler fersk status, vekker du boksen eller setter på en figur. En sovende boks betyr ikke brokerfeil. Kontroller internettilgangen ved katalogproblemer. Kontrollen leser status og lagrede bilder; den vekker eller styrer ikke boksen. Detaljer uten sensitive opplysninger finnes under Last ned diagnostikk."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Ugyldig JSON-katalog"
+    }
+  }
+}
