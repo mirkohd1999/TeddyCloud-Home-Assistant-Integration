@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer l’intégration TeddyCloud Home Assistant",
+        "menu_options": {
+          "discover": "Détecter automatiquement la Toniebox",
+          "manual": "Saisir manuellement l’identifiant de la box"
+        }
+      },
+      "discover": {
+        "title": "Préparer la Toniebox pour la détection",
+        "description": "**Allumez la Toniebox ou posez une figurine dessus.** Saisissez éventuellement un préfixe MQTT (par exemple `teddyCloud` ou `myTeddy`). Laissez vide pour rechercher tous les préfixes. Cliquez sur OK ; la recherche se termine dès qu’une box correspondante est détectée.",
+        "data": {
+          "search_prefix": "Préfixe MQTT (facultatif ; vide = détection automatique)"
+        }
+      },
+      "not_found": {
+        "title": "Aucune Toniebox trouvée",
+        "description": "Votre Toniebox n’a peut-être envoyé aucun message MQTT. Réveillez-la et réessayez, ou saisissez son identifiant manuellement.",
+        "menu_options": {
+          "discover": "Relancer la recherche",
+          "manual": "Saisir manuellement l’identifiant de la box"
+        }
+      },
+      "manual": {
+        "title": "Ajouter une Toniebox manuellement",
+        "description": "Saisissez l’identifiant de la box et son préfixe MQTT (par exemple `myTeddy` au lieu de `teddyCloud`).",
+        "data": {
+          "box_id": "Identifiant de la box",
+          "box_name": "Nom de la Toniebox",
+          "prefix": "Préfixe MQTT",
+          "box_color": "Couleur de la Toniebox"
+        }
+      },
+      "scan_result": {
+        "title": "Choisir une Toniebox détectée",
+        "description": "Sélectionnez votre Toniebox et donnez-lui un nom.",
+        "data": {
+          "box": "Toniebox détectée",
+          "name": "Nom de la Toniebox",
+          "box_color": "Couleur de la Toniebox"
+        }
+      },
+      "scan": {
+        "title": "Recherche – allumez la Toniebox ou posez une figurine",
+        "description": "**Allumez la Toniebox ou posez une figurine dessus maintenant.** La recherche se termine dès la détection MQTT d’une box, au plus tard après 25 secondes."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "Connexion MQTT indisponible",
+      "invalid_box": "Configuration Toniebox invalide"
+    },
+    "progress": {
+      "searching_boxes": "Allumez la Toniebox ou posez une figurine – attente de messages MQTT…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options TeddyCloud",
+        "menu_options": {
+          "settings": "Paramètres de la Toniebox et de l’éclairage",
+          "connection": "Vérifier la connexion"
+        }
+      },
+      "settings": {
+        "title": "Toniebox et éclairage",
+        "data": {
+          "box_color": "Couleur de la Toniebox (hex, modifiable ultérieurement)",
+          "fallback_cover": "URL de l’image de secours",
+          "catalog": "Catalogue JSON personnalisé",
+          "teddycloud_url": "Adresse TeddyCloud pour les images de couverture",
+          "online_images": "Rechercher automatiquement les images de figurines en ligne",
+          "offline_timeout": "Hors ligne après inactivité (minutes, 1–120)",
+          "box_model": "Modèle de Toniebox",
+          "room_lights": "Éclairage (facultatif, une ou plusieurs lampes)"
+        },
+        "description": "Sélectionnez les lampes ici. Activez l’éclairage automatique Tonie via l’interrupteur de l’appareil ou du tableau de bord. Le capteur de présence existant éteint les lampes lorsque la figurine est retirée ou que sa durée estimée est écoulée. La luminosité reste inchangée lors des changements de couleur."
+      },
+      "connection": {
+        "title": "Vérification de la connexion",
+        "description": "**MQTT :** {mqtt}\n\n**Box :** {box} · Dernier message récent il y a {box_age} s\n\n**Catalogue :** {catalog} · Dernier téléchargement réussi il y a {catalog_age} s\n\n**Image actuelle :** {image}\n\n✓ Disponible · ✕ Indisponible · ? État non confirmé / image externe non vérifiée\n\nSi MQTT est indisponible, vérifiez l’intégration MQTT. Si MQTT est connecté mais que l’état de la box n’est pas récent, réveillez-la ou posez une figurine. Une box en veille n’est pas une erreur du broker. En cas de problème de catalogue, vérifiez Internet. Ce contrôle lit les états et images en cache sans réveiller ni commander la box. Les informations détaillées anonymisées sont disponibles via Télécharger les diagnostics."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Catalogue JSON invalide"
+    }
+  }
+}
