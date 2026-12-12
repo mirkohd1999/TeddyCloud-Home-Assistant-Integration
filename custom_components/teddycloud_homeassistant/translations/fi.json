@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Määritä TeddyCloud Home Assistant -integraatio",
+        "menu_options": {
+          "discover": "Etsi Toniebox automaattisesti",
+          "manual": "Syötä laitteen tunnus käsin"
+        }
+      },
+      "discover": {
+        "title": "Valmistele Toniebox hakua varten",
+        "description": "**Kytke Toniebox päälle tai aseta hahmo sen päälle.** Anna halutessasi MQTT-etuliite (esimerkiksi `teddyCloud` tai `myTeddy`). Jätä tyhjäksi, jos haluat etsiä kaikilla etuliitteillä. Paina OK; haku päättyy, kun sopiva laite löytyy.",
+        "data": {
+          "search_prefix": "MQTT-etuliite (valinnainen; tyhjä = automaattinen haku)"
+        }
+      },
+      "not_found": {
+        "title": "Tonieboxia ei vielä löytynyt",
+        "description": "Toniebox ei ehkä ole lähettänyt MQTT-viestejä. Herätä laite ja yritä uudelleen tai syötä sen tunnus käsin.",
+        "menu_options": {
+          "discover": "Etsi uudelleen",
+          "manual": "Syötä laitteen tunnus käsin"
+        }
+      },
+      "manual": {
+        "title": "Lisää Toniebox käsin",
+        "description": "Syötä laitteen tunnus ja MQTT-etuliite (esimerkiksi `myTeddy` eikä `teddyCloud`).",
+        "data": {
+          "box_id": "Laitteen tunnus",
+          "box_name": "Tonieboxin nimi",
+          "prefix": "MQTT-etuliite",
+          "box_color": "Tonieboxin väri"
+        }
+      },
+      "scan_result": {
+        "title": "Valitse löydetty Toniebox",
+        "description": "Valitse Toniebox ja anna sille nimi.",
+        "data": {
+          "box": "Löydetty Toniebox",
+          "name": "Tonieboxin nimi",
+          "box_color": "Tonieboxin väri"
+        }
+      },
+      "scan": {
+        "title": "Haetaan – käynnistä Toniebox tai aseta hahmo",
+        "description": "**Käynnistä Toniebox nyt tai aseta hahmo sen päälle.** Haku päättyy heti, kun laite havaitaan MQTT:n kautta, tai viimeistään 25 sekunnin kuluttua."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT-yhteys ei ole käytettävissä",
+      "invalid_box": "Virheellinen Toniebox-määritys"
+    },
+    "progress": {
+      "searching_boxes": "Käynnistä Toniebox tai aseta hahmo – odotetaan MQTT-viestejä…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud-asetukset",
+        "menu_options": {
+          "settings": "Tonieboxin ja valaistuksen asetukset",
+          "connection": "Tarkista yhteys"
+        }
+      },
+      "settings": {
+        "title": "Toniebox ja valaistus",
+        "data": {
+          "box_color": "Tonieboxin väri (heksadesimaali, muokattavissa myöhemmin)",
+          "fallback_cover": "Varakuvan URL",
+          "catalog": "Mukautettu JSON-luettelo",
+          "teddycloud_url": "TeddyCloud-osoite kansikuville",
+          "online_images": "Etsi hahmokuvia automaattisesti verkosta",
+          "offline_timeout": "Offline-tila toimettomuuden jälkeen (minuuttia, 1–120)",
+          "box_model": "Tonieboxin malli",
+          "room_lights": "Valot (valinnainen, yksi tai useampi)"
+        },
+        "description": "Valitse valot tässä. Ota automaattinen Tonie-valaistus käyttöön laitteen tai kojelaudan kytkimellä. Nykyinen läsnäoloanturi sammuttaa valot, kun hahmo poistetaan tai arvioitu toistoaika päättyy. Kirkkaus ei muutu värin vaihtuessa."
+      },
+      "connection": {
+        "title": "Yhteyden tarkistus",
+        "description": "**MQTT:** {mqtt}\n\n**Laite:** {box} · Viimeisin tuore viesti {box_age} s sitten\n\n**Luettelo:** {catalog} · Viimeisin onnistunut lataus {catalog_age} s sitten\n\n**Nykyinen kuva:** {image}\n\n✓ Käytettävissä · ✕ Ei käytettävissä · ? Vahvistamaton tila / ulkoista kuvaa ei tarkistettu\n\nTarkista MQTT-integraatio, jos MQTT ei ole käytettävissä. Jos MQTT on yhdistetty mutta laitteelta ei ole tuoretta tilatietoa, herätä laite tai aseta hahmo. Lepotilassa oleva laite ei tarkoita välittäjän virhettä. Tarkista internetyhteys luettelo-ongelmissa. Tarkistus lukee tilat ja tallennetut kuvat; se ei herätä eikä ohjaa laitetta. Tarkat tiedot ilman arkaluonteisia tietoja ovat saatavilla kohdasta Lataa diagnostiikka."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Virheellinen JSON-luettelo"
+    }
+  }
+}
