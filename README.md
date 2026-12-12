@@ -37,7 +37,7 @@ Zeige Wiedergabestatus, Figurenbilder und Laufzeiten an, verwalte Lautstärkelim
 | Dashboard | Acht Vorlagen, Live-Vorschau und frei gestaltbare Bausteine |
 | Bibliothek | Tonies automatisch sammeln, durchsuchen, sortieren und gemeinsam verwalten |
 | Hörproben | Verfügbare Hörproben direkt im Dashboard starten und stoppen |
-| Sprachen | Dashboard-Karten automatisch auf Deutsch oder Englisch anzeigen |
+| Sprachen | Dashboard-Karten automatisch in 14 Sprachen anzeigen |
 
 **Grenzen:** Play/Pause und die aktuelle Lautstärke der Toniebox lassen sich nicht fernsteuern. Ein verlässlicher Akku-Prozentstand und eine echte Abspielposition stehen nicht zur Verfügung. Der angezeigte Fortschritt ist geschätzt. Ein gemeldeter Ladestationsstatus bestätigt keinen aktiven Ladevorgang. Lautstärkelimits und LED-Einstellungen können erst beim nächsten *Freshness Check* der Toniebox wirksam werden.
 
@@ -112,7 +112,7 @@ Die Integration bindet ihre Kartenressource bei Storage-Dashboards nach Möglich
 
 Anzeigename, Boxfarbe, Bilddarstellung und eine manuelle Entitäts-ID findest du im Karteneditor unter **Weitere Einstellungen (optional)**.
 
-Die Player-Karte, die Tonie-Bibliothek und die Karteneditoren folgen der Sprache des Home-Assistant-Benutzerprofils. Bei einem englischen Profil erscheinen die Bedienelemente auf Englisch; andernfalls wird Deutsch verwendet. Hörspieltitel, Figurennamen und selbst vergebene Boxnamen werden nicht übersetzt.
+Die Player-Karte, die Tonie-Bibliothek und die Karteneditoren folgen der Sprache des Home-Assistant-Benutzerprofils. Unterstützt werden Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Tschechisch, Dänisch, Schwedisch, Norwegisch (Bokmål), Finnisch und Türkisch. Bei einer nicht unterstützten Sprache wird Englisch verwendet. Hörspieltitel, Figurennamen und selbst vergebene Boxnamen werden nicht übersetzt.
 
 ## Licht
 
