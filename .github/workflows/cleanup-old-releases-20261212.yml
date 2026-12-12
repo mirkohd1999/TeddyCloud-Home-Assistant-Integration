@@ -1,0 +1,68 @@
+name: One-time old release cleanup
+
+on:
+  push:
+    branches: [cleanup-old-releases-20261212]
+    paths: [.github/workflows/cleanup-old-releases-20261212.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-old-releases-20261212
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'mirkohd1999/TeddyCloud-Home-Assistant-Integration' && github.ref == 'refs/heads/cleanup-old-releases-20261212'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove only the 25 explicitly identified historical releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["GH_REPO"]
+          keep = {479502211: "v0.7.0", 475061923: "v0.6.11"}
+          remove = {
+              475048786: "v0.6.10", 450010578: "v0.6.9",
+              437129538: "v0.6.8", 436676096: "v0.6.7",
+              435796301: "v0.6.6", 434596559: "v0.6.5",
+              434484845: "v0.6.4", 434464167: "v0.6.3",
+              433804415: "v0.6.2", 433300296: "v0.6.1",
+              432014634: "v0.6.0", 427753143: "v0.5.10",
+              427746519: "v0.5.9", 427360903: "v0.5.8",
+              427353997: "v0.5.7", 427344256: "v0.5.6",
+              427221199: "v0.5.5", 426518329: "v0.5.4",
+              424227621: "v0.5.3", 424209073: "v0.5.2",
+              424196584: "v0.5.1", 424139821: "v0.5.0",
+              423431248: "v0.4.2", 423428102: "v0.4.1",
+              423414423: "v0.4.0",
+          }
+          def releases():
+              rows = json.loads(subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases?per_page=100"],
+                  text=True,
+              ))
+              assert len(rows) < 100
+              return {row["id"]: row for row in rows}
+          rows = releases()
+          for rid, tag in keep.items():
+              assert rows[rid]["tag_name"] == tag
+              assert any(a["name"] == "teddycloud_homeassistant.zip" for a in rows[rid]["assets"])
+          assert set(rows).issubset(set(keep) | set(remove)), "Unexpected releases; stop"
+          for rid, tag in remove.items():
+              if rid in rows:
+                  assert rows[rid]["tag_name"] == tag
+                  assert not rows[rid]["assets"], f"Unexpected asset on {tag}"
+          for rid, tag in remove.items():
+              if rid not in rows:
+                  continue
+              print(f"Deleting release {tag} ({rid}); preserving git tag", flush=True)
+              subprocess.run(["gh", "api", "-X", "DELETE", f"repos/{repo}/releases/{rid}"], check=True)
+          after = releases()
+          assert set(after) == set(keep), "Unexpected remaining releases"
+          print("Verified only v0.7.0 and v0.6.11 remain; tags untouched.")
+          PY
