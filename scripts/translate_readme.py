@@ -1,11 +1,11 @@
 """Generate machine-translated README variants on GitHub Actions."""
+import argparse
 import hashlib
 import html
 import re
 from functools import lru_cache
 from pathlib import Path
 
-from argostranslate import package, translate
 
 LANGUAGES = {
     "de": "Deutsch", "en": "English", "fr": "Français", "es": "Español",
@@ -49,6 +49,7 @@ def translated_piece(text, target):
     left = text[:len(text) - len(text.lstrip())]
     right = text[len(text.rstrip()):]
     middle = text.strip()
+    from argostranslate import translate
     result = translate.translate(middle, "de", target)
     if not result or not result.strip():
         raise ValueError(f"Empty translation: {target}")
@@ -90,35 +91,91 @@ def translate_document(source, target):
         raise ValueError("Unclosed source Markdown fence")
     return "\n".join(result) + "\n"
 
-def main():
-    readme = Path("README.md")
-    source = split_nav(readme.read_text(encoding="utf-8"))
+def fingerprint(source):
     digest = hashlib.sha256(source.encode()).hexdigest()
-    targets = [lang for lang in LANGUAGES if lang != "de"]
-    stale = [lang for lang in targets
-             if not Path(f"README.{lang}.md").exists()
-             or f"<!-- source-sha256: {digest} -->" not in
-             Path(f"README.{lang}.md").read_text(encoding="utf-8")]
-    if stale:
-        package.update_package_index()
-        available = package.get_available_packages()
-        pairs = [("de", "en")] + [("en", lang) for lang in stale if lang != "en"]
-        for src, dst in pairs:
-            matches = [p for p in available if p.from_code == src and p.to_code == dst]
-            if not matches:
-                raise RuntimeError(f"No translation model {src}->{dst}")
-            package.install_from_path(matches[0].download())
-        generated = {}
-        for lang in stale:
-            print(f"Translating {lang}", flush=True)
-            generated[lang] = (
-                f"<!-- source-sha256: {digest} -->\n" + NAV + "\n\n"
-                + "> Machine translation. [Original German README](README.md).\n\n"
-                + translate_document(source, lang)
-            )
-        for lang, content in generated.items():
-            Path(f"README.{lang}.md").write_text(content, encoding="utf-8")
-    readme.write_text(NAV + "\n\n" + source, encoding="utf-8")
+    generator = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return f"<!-- source-sha256: {digest}; generator-sha256: {generator} -->"
+
+
+def generate(source, lang, output):
+    from argostranslate import package
+    marker = fingerprint(source)
+    filename = f"README.{lang}.md"
+    existing = Path(filename)
+    output.mkdir(parents=True, exist_ok=True)
+    if existing.exists() and existing.read_text(encoding="utf-8").startswith(marker):
+        (output / filename).write_bytes(existing.read_bytes())
+        return
+    package.update_package_index()
+    available = package.get_available_packages()
+    pairs = [("de", "en")] + ([("en", lang)] if lang != "en" else [])
+    installed = {(p.from_code, p.to_code) for p in package.get_installed_packages()}
+    for src, dst in pairs:
+        if (src, dst) in installed:
+            continue
+        matches = [p for p in available if p.from_code == src and p.to_code == dst]
+        if not matches:
+            raise RuntimeError(f"No translation model {src}->{dst}")
+        package.install_from_path(matches[0].download())
+    print(f"Translating {lang}", flush=True)
+    text = (marker + "\n" + NAV + "\n\n"
+            + "> Machine translation. [Original German README](README.md).\n\n"
+            + translate_document(source, lang))
+    (output / filename).write_text(text, encoding="utf-8")
+
+
+def finalize(source, output):
+    marker = fingerprint(source)
+    generated = {}
+    for lang in LANGUAGES:
+        if lang == "de":
+            continue
+        path = Path(f"README.{lang}.md")
+        content = (output / path.name).read_text(encoding="utf-8")
+        if not content.startswith(marker + "\n"):
+            raise RuntimeError(f"Stale translation {lang}; source or generator changed")
+        generated[path] = content
+    # Only update the canonical README once all 13 files are available.
+    for path, content in generated.items():
+        path.write_text(content, encoding="utf-8")
+    Path("README.md").write_text(NAV + "\n\n" + source, encoding="utf-8")
+
+
+def self_test():
+    from unittest.mock import patch
+    sample = "# Titel\n\n- [Link](#titel)\n\n| A | B |\n| --- | --- |\n"
+    sample += chr(96) * 3 + "yaml\nentity: media_player.test\n" + chr(96) * 3 + "\n"
+    sample += '<img src="docs/image.png">\n'
+    with patch(__name__ + ".translated_piece", side_effect=lambda text, target: text.replace("Titel", "Title").replace("Link", "Reference")):
+        result = translate_document(sample, "en")
+    assert '<a name="titel"></a>' in result
+    assert '[Reference](#titel)' in result
+    assert '| --- | --- |' in result
+    assert 'entity: media_player.test' in result
+    assert '<img src="docs/image.png">' in result
+    assert split_nav(NAV + "\n\n" + sample) == sample
+    assert len(LANGUAGES) == 14
+    print("README translation structure checks passed.")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", choices=[lang for lang in LANGUAGES if lang != "de"])
+    parser.add_argument("--output", type=Path, default=Path("translated-readmes"))
+    parser.add_argument("--finalize", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        self_test()
+        return
+    source = split_nav(Path("README.md").read_text(encoding="utf-8"))
+    if args.finalize:
+        finalize(source, args.output)
+    elif args.lang:
+        generate(source, args.lang, args.output)
+    else:
+        parser.error("Choose --lang, --finalize or --self-test")
+
 
 if __name__ == "__main__":
     main()
