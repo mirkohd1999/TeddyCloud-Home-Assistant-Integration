@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nastavit integraci TeddyCloud Home Assistant",
+        "menu_options": {
+          "discover": "Automaticky vyhledat Toniebox",
+          "manual": "Zadat ID zařízení ručně"
+        }
+      },
+      "discover": {
+        "title": "Připravit Toniebox k vyhledávání",
+        "description": "**Zapněte Toniebox nebo na něj položte figurku.** Volitelně zadejte předponu MQTT (například `teddyCloud` nebo `myTeddy`). Ponechte prázdné pro hledání ve všech předponách. Stiskněte OK; hledání skončí po nalezení odpovídajícího zařízení.",
+        "data": {
+          "search_prefix": "Předpona MQTT (volitelná; prázdná = automatické vyhledávání)"
+        }
+      },
+      "not_found": {
+        "title": "Zatím nebyl nalezen žádný Toniebox",
+        "description": "Toniebox možná neodeslal žádné zprávy MQTT. Probuďte jej a zkuste to znovu nebo zadejte jeho ID ručně.",
+        "menu_options": {
+          "discover": "Hledat znovu",
+          "manual": "Zadat ID zařízení ručně"
+        }
+      },
+      "manual": {
+        "title": "Přidat Toniebox ručně",
+        "description": "Zadejte ID zařízení a předponu MQTT (například `myTeddy` místo `teddyCloud`).",
+        "data": {
+          "box_id": "ID zařízení",
+          "box_name": "Název Tonieboxu",
+          "prefix": "Předpona MQTT",
+          "box_color": "Barva Tonieboxu"
+        }
+      },
+      "scan_result": {
+        "title": "Vybrat nalezený Toniebox",
+        "description": "Vyberte Toniebox a pojmenujte jej.",
+        "data": {
+          "box": "Nalezený Toniebox",
+          "name": "Název Tonieboxu",
+          "box_color": "Barva Tonieboxu"
+        }
+      },
+      "scan": {
+        "title": "Hledání – zapněte Toniebox nebo položte figurku",
+        "description": "**Nyní zapněte Toniebox nebo na něj položte figurku.** Hledání skončí po nalezení zařízení přes MQTT, nejpozději za 25 sekund."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "Připojení MQTT není dostupné",
+      "invalid_box": "Neplatná konfigurace Tonieboxu"
+    },
+    "progress": {
+      "searching_boxes": "Zapněte Toniebox nebo položte figurku – čekání na zprávy MQTT…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Možnosti TeddyCloud",
+        "menu_options": {
+          "settings": "Nastavení Tonieboxu a osvětlení",
+          "connection": "Zkontrolovat připojení"
+        }
+      },
+      "settings": {
+        "title": "Toniebox a osvětlení",
+        "data": {
+          "box_color": "Barva Tonieboxu (hex, později upravitelná)",
+          "fallback_cover": "URL náhradního obrázku",
+          "catalog": "Vlastní katalog JSON",
+          "teddycloud_url": "Adresa TeddyCloud pro obrázky obalů",
+          "online_images": "Automaticky vyhledávat obrázky figurek online",
+          "offline_timeout": "Offline po nečinnosti (minuty, 1–120)",
+          "box_model": "Model Tonieboxu",
+          "room_lights": "Osvětlení (volitelné, jedno nebo více světel)"
+        },
+        "description": "Zde vyberte světla. Zapněte automatické osvětlení Tonie přepínačem zařízení nebo na panelu. Stávající snímač přítomnosti vypne světla po sejmutí figurky nebo uplynutí odhadované doby přehrávání. Jas se při změnách barvy nemění."
+      },
+      "connection": {
+        "title": "Kontrola připojení",
+        "description": "**MQTT:** {mqtt}\n\n**Zařízení:** {box} · Poslední aktuální zpráva před {box_age} s\n\n**Katalog:** {catalog} · Poslední úspěšné stažení před {catalog_age} s\n\n**Aktuální obrázek:** {image}\n\n✓ Dostupné · ✕ Nedostupné · ? Nepotvrzený stav / externí obrázek neověřen\n\nPokud MQTT není dostupné, zkontrolujte integraci MQTT. Pokud je připojeno, ale zařízení nemá aktuální stav, probuďte jej nebo položte figurku. Spící zařízení neznamená chybu brokeru. Při problémech s katalogem zkontrolujte internet. Kontrola čte stavy a uložené obrázky; zařízení neprobouzí ani neovládá. Podrobnosti bez citlivých údajů získáte volbou Stáhnout diagnostiku."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Neplatný katalog JSON"
+    }
+  }
+}

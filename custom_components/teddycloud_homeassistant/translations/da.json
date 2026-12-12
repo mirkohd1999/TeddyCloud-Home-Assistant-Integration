@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfigurer TeddyCloud Home Assistant-integrationen",
+        "menu_options": {
+          "discover": "Find Toniebox automatisk",
+          "manual": "Indtast boks-ID manuelt"
+        }
+      },
+      "discover": {
+        "title": "Gør Toniebox klar til søgning",
+        "description": "**Tænd Toniebox, eller sæt en figur på.** Angiv eventuelt et MQTT-præfiks (f.eks. `teddyCloud` eller `myTeddy`). Lad feltet stå tomt for at søge på tværs af præfikser. Tryk OK; søgningen afsluttes, så snart en passende boks findes.",
+        "data": {
+          "search_prefix": "MQTT-præfiks (valgfrit; tomt = automatisk søgning)"
+        }
+      },
+      "not_found": {
+        "title": "Ingen Toniebox fundet endnu",
+        "description": "Toniebox har muligvis ikke sendt MQTT-beskeder. Væk den og prøv igen, eller indtast boks-ID manuelt.",
+        "menu_options": {
+          "discover": "Søg igen",
+          "manual": "Indtast boks-ID manuelt"
+        }
+      },
+      "manual": {
+        "title": "Tilføj Toniebox manuelt",
+        "description": "Indtast boks-ID og MQTT-præfiks (f.eks. `myTeddy` i stedet for `teddyCloud`).",
+        "data": {
+          "box_id": "Boks-ID",
+          "box_name": "Toniebox-navn",
+          "prefix": "MQTT-præfiks",
+          "box_color": "Toniebox-farve"
+        }
+      },
+      "scan_result": {
+        "title": "Vælg en fundet Toniebox",
+        "description": "Vælg din Toniebox, og giv den et navn.",
+        "data": {
+          "box": "Fundet Toniebox",
+          "name": "Toniebox-navn",
+          "box_color": "Toniebox-farve"
+        }
+      },
+      "scan": {
+        "title": "Søger – tænd Toniebox, eller sæt en figur på",
+        "description": "**Tænd Toniebox nu, eller sæt en figur på.** Søgningen afsluttes, når en boks registreres via MQTT, eller senest efter 25 sekunder."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT-forbindelse er ikke tilgængelig",
+      "invalid_box": "Ugyldig Toniebox-konfiguration"
+    },
+    "progress": {
+      "searching_boxes": "Tænd Toniebox, eller sæt en figur på – venter på MQTT-beskeder…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud-indstillinger",
+        "menu_options": {
+          "settings": "Toniebox- og lysindstillinger",
+          "connection": "Kontrollér forbindelse"
+        }
+      },
+      "settings": {
+        "title": "Toniebox og lys",
+        "data": {
+          "box_color": "Toniebox-farve (hex, kan ændres senere)",
+          "fallback_cover": "URL til reservebillede",
+          "catalog": "Brugerdefineret JSON-katalog",
+          "teddycloud_url": "TeddyCloud-adresse til coverbilleder",
+          "online_images": "Find automatisk figurbilleder online",
+          "offline_timeout": "Offline efter inaktivitet (minutter, 1–120)",
+          "box_model": "Toniebox-model",
+          "room_lights": "Lys (valgfrit, en eller flere lamper)"
+        },
+        "description": "Vælg lys her. Aktivér automatisk Tonie-belysning med kontakten på enheden eller dashboardet. Den eksisterende tilstedeværelsessensor slukker lyset, når figuren fjernes, eller den anslåede spilletid udløber. Lysstyrken ændres ikke ved farveskift."
+      },
+      "connection": {
+        "title": "Forbindelseskontrol",
+        "description": "**MQTT:** {mqtt}\n\n**Boks:** {box} · Seneste friske besked for {box_age} s siden\n\n**Katalog:** {catalog} · Seneste vellykkede download for {catalog_age} s siden\n\n**Aktuelt billede:** {image}\n\n✓ Tilgængelig · ✕ Utilgængelig · ? Ubekræftet status / eksternt billede ikke kontrolleret\n\nKontrollér MQTT-integrationen, hvis MQTT ikke er tilgængelig. Hvis MQTT er tilsluttet, men boksen mangler frisk status, skal du vække boksen eller sætte en figur på. En sovende boks er ikke en brokerfejl. Kontrollér internetadgangen ved katalogproblemer. Kontrollen læser status og gemte billeder; den vækker eller styrer ikke boksen. Detaljer uden følsomme oplysninger findes under Download diagnostik."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Ugyldigt JSON-katalog"
+    }
+  }
+}

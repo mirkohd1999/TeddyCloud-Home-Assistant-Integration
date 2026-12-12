@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TeddyCloud Home Assistant entegrasyonunu kur",
+        "menu_options": {
+          "discover": "Toniebox'ı otomatik olarak bul",
+          "manual": "Kutu kimliğini elle gir"
+        }
+      },
+      "discover": {
+        "title": "Toniebox'ı aramaya hazırla",
+        "description": "**Toniebox'ı açın veya üzerine bir figür yerleştirin.** İsteğe bağlı olarak MQTT öneki girin (örneğin `teddyCloud` veya `myTeddy`). Tüm öneklerde aramak için boş bırakın. Tamam'a basın; uygun kutu bulunduğunda arama sona erer.",
+        "data": {
+          "search_prefix": "MQTT öneki (isteğe bağlı; boş = otomatik arama)"
+        }
+      },
+      "not_found": {
+        "title": "Henüz Toniebox bulunamadı",
+        "description": "Toniebox MQTT mesajı göndermemiş olabilir. Kutuyu uyandırıp tekrar deneyin veya kimliğini elle girin.",
+        "menu_options": {
+          "discover": "Tekrar ara",
+          "manual": "Kutu kimliğini elle gir"
+        }
+      },
+      "manual": {
+        "title": "Toniebox'ı elle ekle",
+        "description": "Kutu kimliğini ve MQTT önekini girin (örneğin `teddyCloud` yerine `myTeddy`).",
+        "data": {
+          "box_id": "Kutu kimliği",
+          "box_name": "Toniebox adı",
+          "prefix": "MQTT öneki",
+          "box_color": "Toniebox rengi"
+        }
+      },
+      "scan_result": {
+        "title": "Bulunan Toniebox'ı seç",
+        "description": "Toniebox'ınızı seçin ve bir ad verin.",
+        "data": {
+          "box": "Bulunan Toniebox",
+          "name": "Toniebox adı",
+          "box_color": "Toniebox rengi"
+        }
+      },
+      "scan": {
+        "title": "Aranıyor – Toniebox'ı açın veya figür yerleştirin",
+        "description": "**Şimdi Toniebox'ı açın veya üzerine bir figür yerleştirin.** MQTT üzerinden kutu algılandığında ya da en geç 25 saniye sonra arama sona erer."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "MQTT bağlantısı kullanılamıyor",
+      "invalid_box": "Geçersiz Toniebox yapılandırması"
+    },
+    "progress": {
+      "searching_boxes": "Toniebox'ı açın veya figür yerleştirin – MQTT mesajları bekleniyor…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TeddyCloud seçenekleri",
+        "menu_options": {
+          "settings": "Toniebox ve aydınlatma ayarları",
+          "connection": "Bağlantıyı kontrol et"
+        }
+      },
+      "settings": {
+        "title": "Toniebox ve ışıklar",
+        "data": {
+          "box_color": "Toniebox rengi (hex, daha sonra değiştirilebilir)",
+          "fallback_cover": "Yedek kapak görseli URL'si",
+          "catalog": "Özel JSON kataloğu",
+          "teddycloud_url": "Kapak görselleri için TeddyCloud adresi",
+          "online_images": "Figür görsellerini otomatik olarak çevrimiçi bul",
+          "offline_timeout": "Hareketsizlik sonrası çevrimdışı (dakika, 1–120)",
+          "box_model": "Toniebox modeli",
+          "room_lights": "Işıklar (isteğe bağlı, bir veya daha fazla)"
+        },
+        "description": "Işıkları burada seçin. Cihazdaki veya panodaki anahtar ile otomatik Tonie aydınlatmasını etkinleştirin. Mevcut varlık sensörü figür kaldırıldığında veya tahmini oynatma süresi dolduğunda ışıkları kapatır. Renk değiştiğinde parlaklık aynı kalır."
+      },
+      "connection": {
+        "title": "Bağlantı kontrolü",
+        "description": "**MQTT:** {mqtt}\n\n**Kutu:** {box} · Son güncel mesaj {box_age} sn önce\n\n**Katalog:** {catalog} · Son başarılı indirme {catalog_age} sn önce\n\n**Mevcut görsel:** {image}\n\n✓ Kullanılabilir · ✕ Kullanılamıyor · ? Doğrulanmamış durum / harici görsel kontrol edilmedi\n\nMQTT kullanılamıyorsa MQTT entegrasyonunu kontrol edin. MQTT bağlı ancak kutunun güncel durumu yoksa kutuyu uyandırın veya bir figür yerleştirin. Uyuyan kutu broker hatası değildir. Katalog sorunlarında internet erişimini kontrol edin. Bu kontrol durumları ve önbellekteki görselleri okur; kutuyu uyandırmaz veya kontrol etmez. Hassas bilgi içermeyen ayrıntılar Tanılama verilerini indir seçeneğinde bulunur."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Geçersiz JSON kataloğu"
+    }
+  }
+}
