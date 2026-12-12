@@ -1,3 +1,7 @@
+<!-- readme-languages:start -->
+[Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
+<!-- readme-languages:end -->
+
 # 🧸 TeddyCloud Home Assistant Integration
 
 **Deine Tonieboxen und deine Tonie-Sammlung direkt in Home Assistant.**
