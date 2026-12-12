@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Skonfiguruj integrację TeddyCloud Home Assistant",
+        "menu_options": {
+          "discover": "Automatycznie wykryj Toniebox",
+          "manual": "Wprowadź identyfikator ręcznie"
+        }
+      },
+      "discover": {
+        "title": "Przygotuj Toniebox do wykrywania",
+        "description": "**Włącz Toniebox lub postaw na nim figurkę.** Opcjonalnie wpisz prefiks MQTT (np. `teddyCloud` lub `myTeddy`). Pozostaw puste, aby przeszukać wszystkie prefiksy. Kliknij OK; wyszukiwanie zakończy się po wykryciu pasującego urządzenia.",
+        "data": {
+          "search_prefix": "Prefiks MQTT (opcjonalny; pusty = automatyczne wykrywanie)"
+        }
+      },
+      "not_found": {
+        "title": "Nie znaleziono jeszcze Toniebox",
+        "description": "Toniebox mógł nie wysłać wiadomości MQTT. Wybudź go i spróbuj ponownie lub wpisz identyfikator ręcznie.",
+        "menu_options": {
+          "discover": "Szukaj ponownie",
+          "manual": "Wprowadź identyfikator ręcznie"
+        }
+      },
+      "manual": {
+        "title": "Dodaj Toniebox ręcznie",
+        "description": "Wpisz identyfikator urządzenia i prefiks MQTT (np. `myTeddy` zamiast `teddyCloud`).",
+        "data": {
+          "box_id": "Identyfikator urządzenia",
+          "box_name": "Nazwa Toniebox",
+          "prefix": "Prefiks MQTT",
+          "box_color": "Kolor Toniebox"
+        }
+      },
+      "scan_result": {
+        "title": "Wybierz wykryty Toniebox",
+        "description": "Wybierz Toniebox i nadaj mu nazwę.",
+        "data": {
+          "box": "Wykryty Toniebox",
+          "name": "Nazwa Toniebox",
+          "box_color": "Kolor Toniebox"
+        }
+      },
+      "scan": {
+        "title": "Wyszukiwanie – włącz Toniebox lub postaw figurkę",
+        "description": "**Włącz teraz Toniebox lub postaw na nim figurkę.** Wyszukiwanie zakończy się po wykryciu urządzenia przez MQTT, najpóźniej po 25 sekundach."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "Połączenie MQTT niedostępne",
+      "invalid_box": "Nieprawidłowa konfiguracja Toniebox"
+    },
+    "progress": {
+      "searching_boxes": "Włącz Toniebox lub postaw figurkę – oczekiwanie na wiadomości MQTT…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje TeddyCloud",
+        "menu_options": {
+          "settings": "Ustawienia Toniebox i oświetlenia",
+          "connection": "Sprawdź połączenie"
+        }
+      },
+      "settings": {
+        "title": "Toniebox i oświetlenie",
+        "data": {
+          "box_color": "Kolor Toniebox (hex, można zmienić później)",
+          "fallback_cover": "URL obrazu zastępczego",
+          "catalog": "Własny katalog JSON",
+          "teddycloud_url": "Adres TeddyCloud dla obrazów okładek",
+          "online_images": "Automatycznie wyszukuj zdjęcia figurek online",
+          "offline_timeout": "Offline po okresie braku aktywności (minuty, 1–120)",
+          "box_model": "Model Toniebox",
+          "room_lights": "Oświetlenie (opcjonalnie, jedna lub więcej lamp)"
+        },
+        "description": "Wybierz tutaj lampy. Włącz automatyczne oświetlenie Tonie przełącznikiem urządzenia lub panelu. Istniejący czujnik obecności wyłącza lampy po zdjęciu figurki lub upływie szacowanego czasu odtwarzania. Jasność pozostaje bez zmian przy zmianie koloru."
+      },
+      "connection": {
+        "title": "Sprawdzanie połączenia",
+        "description": "**MQTT:** {mqtt}\n\n**Urządzenie:** {box} · Ostatnia świeża wiadomość {box_age} s temu\n\n**Katalog:** {catalog} · Ostatnie udane pobranie {catalog_age} s temu\n\n**Aktualny obraz:** {image}\n\n✓ Dostępne · ✕ Niedostępne · ? Stan niepotwierdzony / obraz zewnętrzny niesprawdzony\n\nJeśli MQTT jest niedostępne, sprawdź integrację MQTT. Jeśli MQTT jest połączone, ale brak świeżego stanu urządzenia, wybudź je lub postaw figurkę. Uśpione urządzenie nie oznacza błędu brokera. Przy problemach z katalogiem sprawdź internet. Kontrola odczytuje stany i zapisane obrazy; nie wybudza ani nie steruje urządzeniem. Szczegóły bez danych wrażliwych są dostępne przez Pobierz diagnostykę."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Nieprawidłowy katalog JSON"
+    }
+  }
+}
