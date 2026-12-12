@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MirkoHD1999 — https://github.com/MirkoHD1999
 DOMAIN = "teddycloud_homeassistant"
 CONF_PREFIX = "prefix"
 CONF_BOX_ID = "box_id"

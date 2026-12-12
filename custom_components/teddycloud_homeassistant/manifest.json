@@ -2,7 +2,7 @@
   "domain": "teddycloud_homeassistant",
   "name": "TeddyCloud Home Assistant Integration",
   "codeowners": [
-    "@mirkohd1999"
+    "@MirkoHD1999"
   ],
   "config_flow": true,
   "dependencies": [

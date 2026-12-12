@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MirkoHD1999 — https://github.com/MirkoHD1999
 """Local MQTT listener for TeddyCloud box status."""
 import asyncio
 from homeassistant.core import callback
