@@ -2643,7 +2643,11 @@ const TEDDY_SECTIONS = [
 ];
 for (const [, label] of TEDDY_SECTIONS) {
   const text = label.slice(label.indexOf(' ') + 1);
-  if (TEDDY_EN[text]) TEDDY_EN[label] = label.slice(0, label.indexOf(' ') + 1) + TEDDY_EN[text];
+  const prefix = label.slice(0, label.indexOf(' ') + 1);
+  if (TEDDY_EN[text]) TEDDY_EN[label] = prefix + TEDDY_EN[text];
+  for (const dictionary of Object.values(TEDDY_LOCALIZED)) {
+    if (Object.hasOwn(dictionary, text)) dictionary[label] = prefix + dictionary[text];
+  }
 }
 const TEDDY_SECTION_IDS = TEDDY_SECTIONS.map(([id]) => id);
 const TEDDY_DEFAULT_SECTIONS = [...TEDDY_SECTION_IDS];
@@ -3329,10 +3333,10 @@ if (!customElements.get('teddycloud-homeassistant-card-editor')) {
 teddyRegisterLibraryCard(TeddyCloudNowPlayingCard, 'teddycloud-homeassistant-card');
 window.customCards = window.customCards || [];
 if (!window.customCards.some(item => item.type === 'teddycloud-room-light-card')) {
-  window.customCards.push({type:'teddycloud-room-light-card',name:'TeddyCloud Licht',description:'Separate light controls · DE / EN',preview:true});
+  window.customCards.push({type:'teddycloud-room-light-card',name:'TeddyCloud Licht',description:'Separate light controls · 14 languages',preview:true});
 }
 if (!window.customCards.some(item => item.type === 'teddycloud-homeassistant-card')) {
-  window.customCards.push({type:'teddycloud-homeassistant-card',name:'TeddyCloud Home Assistant Integration',description:'TeddyCloud Toniebox · DE / EN', preview:true});
+  window.customCards.push({type:'teddycloud-homeassistant-card',name:'TeddyCloud Home Assistant Integration',description:'TeddyCloud Toniebox · 14 languages', preview:true});
 }
 
 
@@ -3933,6 +3937,6 @@ if (!window.customCards.some(item => item.type === 'teddycloud-tonie-library-car
   window.customCards.push({
   type:'teddycloud-tonie-library-card',
   name:'TeddyCloud Tonie Library',
-  description:'TeddyCloud Tonie Library · DE / EN',
+  description:'TeddyCloud Tonie Library · 14 languages',
   preview:true});
 }
