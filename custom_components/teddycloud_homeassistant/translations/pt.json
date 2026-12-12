@@ -1,0 +1,90 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar a integração TeddyCloud Home Assistant",
+        "menu_options": {
+          "discover": "Detetar automaticamente a Toniebox",
+          "manual": "Introduzir manualmente o ID da caixa"
+        }
+      },
+      "discover": {
+        "title": "Preparar a Toniebox para deteção",
+        "description": "**Ligue a Toniebox ou coloque uma figura em cima.** Introduza opcionalmente um prefixo MQTT (por exemplo `teddyCloud` ou `myTeddy`). Deixe vazio para pesquisar todos os prefixos. Prima OK; a pesquisa termina assim que for encontrada uma caixa correspondente.",
+        "data": {
+          "search_prefix": "Prefixo MQTT (opcional; vazio = deteção automática)"
+        }
+      },
+      "not_found": {
+        "title": "Ainda não foi encontrada nenhuma Toniebox",
+        "description": "A Toniebox pode não ter enviado mensagens MQTT. Ative-a e tente novamente ou introduza o ID manualmente.",
+        "menu_options": {
+          "discover": "Pesquisar novamente",
+          "manual": "Introduzir manualmente o ID da caixa"
+        }
+      },
+      "manual": {
+        "title": "Adicionar uma Toniebox manualmente",
+        "description": "Introduza o ID da caixa e o prefixo MQTT (por exemplo `myTeddy` em vez de `teddyCloud`).",
+        "data": {
+          "box_id": "ID da caixa",
+          "box_name": "Nome da Toniebox",
+          "prefix": "Prefixo MQTT",
+          "box_color": "Cor da Toniebox"
+        }
+      },
+      "scan_result": {
+        "title": "Escolher uma Toniebox detetada",
+        "description": "Selecione a Toniebox e atribua-lhe um nome.",
+        "data": {
+          "box": "Toniebox detetada",
+          "name": "Nome da Toniebox",
+          "box_color": "Cor da Toniebox"
+        }
+      },
+      "scan": {
+        "title": "A pesquisar – ligue a Toniebox ou coloque uma figura",
+        "description": "**Ligue agora a Toniebox ou coloque uma figura.** A pesquisa termina assim que uma caixa for detetada por MQTT, ou após 25 segundos no máximo."
+      }
+    },
+    "abort": {
+      "mqtt_unavailable": "Ligação MQTT indisponível",
+      "invalid_box": "Configuração da Toniebox inválida"
+    },
+    "progress": {
+      "searching_boxes": "Ligue a Toniebox ou coloque uma figura – a aguardar mensagens MQTT…"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções TeddyCloud",
+        "menu_options": {
+          "settings": "Definições da Toniebox e iluminação",
+          "connection": "Verificar ligação"
+        }
+      },
+      "settings": {
+        "title": "Toniebox e iluminação",
+        "data": {
+          "box_color": "Cor da Toniebox (hex, editável posteriormente)",
+          "fallback_cover": "URL da imagem alternativa",
+          "catalog": "Catálogo JSON personalizado",
+          "teddycloud_url": "Endereço TeddyCloud para imagens de capa",
+          "online_images": "Procurar automaticamente imagens de figuras online",
+          "offline_timeout": "Offline após inatividade (minutos, 1–120)",
+          "box_model": "Modelo da Toniebox",
+          "room_lights": "Luzes (opcional, uma ou mais)"
+        },
+        "description": "Selecione as luzes aqui. Ative a iluminação automática Tonie através do interruptor do dispositivo ou do painel. O sensor de presença existente desliga as luzes quando a figura é retirada ou termina a duração estimada. A luminosidade mantém-se ao mudar de cor."
+      },
+      "connection": {
+        "title": "Verificação da ligação",
+        "description": "**MQTT:** {mqtt}\n\n**Caixa:** {box} · Última mensagem recente há {box_age} s\n\n**Catálogo:** {catalog} · Última transferência bem-sucedida há {catalog_age} s\n\n**Imagem atual:** {image}\n\n✓ Disponível · ✕ Indisponível · ? Estado não confirmado / imagem externa não verificada\n\nSe MQTT estiver indisponível, verifique a integração MQTT. Se estiver ligado mas não houver estado recente da caixa, ative-a ou coloque uma figura. Uma caixa em repouso não é um erro do broker. Em caso de problemas de catálogo, verifique a Internet. Esta verificação lê estados e imagens em cache; não ativa nem controla a caixa. Informações detalhadas sem dados sensíveis estão disponíveis em Transferir diagnóstico."
+      }
+    },
+    "error": {
+      "invalid_catalog": "Catálogo JSON inválido"
+    }
+  }
+}
