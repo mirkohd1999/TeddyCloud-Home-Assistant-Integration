@@ -19,7 +19,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import base64, hashlib, io, json, os, pathlib, subprocess, tempfile, zipfile
+          import base64, copy, hashlib, io, json, os, pathlib, subprocess, tempfile, zipfile
           repo = os.environ["GH_REPO"]
           rid = 475061923
           old_id = 855014754
@@ -62,7 +62,7 @@ jobs:
               assert not ({"LICENSE", "NOTICE", "LICENSE-NOTICE"} & set(src.namelist())), "Unexpected existing license files; inspect manually"
               with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as out:
                   for entry in src.infolist():
-                      out.writestr(entry, src.read(entry))
+                      out.writestr(copy.copy(entry), src.read(entry))
                   out.writestr("LICENSE", license)
                   out.writestr("NOTICE", notice)
               data = buffer.getvalue()
