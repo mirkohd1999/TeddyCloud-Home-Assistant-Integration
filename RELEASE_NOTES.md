@@ -1,9 +1,11 @@
-# v0.6.11
+# v0.7.0
 
-## HACS-Downloadstatistik
+## Mehrsprachigkeit und Lizenz
 
-- Releases enthalten jetzt ein eigenes ZIP-Paket mit sämtlichen Dateien der Integration. HACS lädt dieses Paket direkt von GitHub herunter.
-- GitHub erfasst die Downloadanzahl des Release-Assets. Es wird kein zusätzliches Tracking in Home Assistant eingebaut.
-- Die Funktionen der Integration bleiben unverändert. Bestehende Dashboard-Ressourcen bleiben kompatibel.
+- Einrichtung und Einstellungen sowie die bekannten Dashboard-Übersetzungsschlüssel unterstützen jetzt 14 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Tschechisch, Dänisch, Schwedisch, Norwegisch (Bokmål), Finnisch und Türkisch.
+- Die Dashboard-Karten nutzen die Sprache des Home-Assistant-Profils. Bei nicht unterstützten Sprachen wird Englisch verwendet.
+- Übersetzungen für Tonie-Bibliothek, Hörproben, Karteneditoren, Lichtsteuerung sowie Sicherung und Wiederherstellung wurden ergänzt. Bereits vorhandene Entitätsnamen und eigene Titel bleiben unverändert.
+- Lizenz: GNU General Public License v2.0 only (GPL-2.0-only), Copyright © 2026 mirkohd1999. Frühere MIT-Lizenzrechte bleiben bestehen.
+- Das HACS-ZIP enthält die Lizenz und Lizenzhinweise. Ältere Dashboard-Ressourcen bleiben kompatibel.
 
-Nach dem Update Home Assistant neu starten.
+Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
