@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Admin-only archive transport; uploaded archives never enter public storage."""
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
