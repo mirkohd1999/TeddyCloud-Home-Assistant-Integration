@@ -96,6 +96,7 @@ class BoxPlayer(MediaPlayerEntity):
         self._observation_task = None
         self._pending_tasks = set()
         self._unloading = False
+        self._broker_connected = True
 
     @property
     def device_info(self):
@@ -112,11 +113,27 @@ class BoxPlayer(MediaPlayerEntity):
 
     @property
     def available(self):
-        return self._availability.online
+        return self._broker_connected and self._availability.online
+
+    @callback
+    def mqtt_connection_changed(self, connected):
+        if self._unloading or self._broker_connected == connected:
+            return
+        self._broker_connected = connected
+        if not connected:
+            self._availability.reset_connection()
+            self._clear_figure_metadata()
+            self._values.clear()
+            self._figure_present = None
+            self._started = None
+            self._was_playing = False
+            self._placement_at = None
+            self._cover_refresh_allowed = False
+        self._refresh_availability()
 
     @callback
     def note_message(self, retained=False):
-        if retained or self._unloading:
+        if retained or self._unloading or not self._broker_connected:
             return
         self._availability.received(last_seen=self._values.get('LastSeen'))
         self._last_message_at = datetime.now(timezone.utc).isoformat()
@@ -232,7 +249,7 @@ class BoxPlayer(MediaPlayerEntity):
         self._metadata_task = self._track_task(apply())
 
     def receive(self, field, payload, retained=False):
-        if self._unloading:
+        if self._unloading or not self._broker_connected:
             return
         if isinstance(payload, (str, bytes, bytearray, memoryview)) and len(payload) > 8192:
             return
@@ -325,6 +342,10 @@ class BoxPlayer(MediaPlayerEntity):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        from homeassistant.components.mqtt import is_connected
+        from homeassistant.components.mqtt.const import MQTT_CONNECTION_STATE
+        self._broker_connected = is_connected(self.hass)
+        self.async_on_remove(async_dispatcher_connect(self.hass, MQTT_CONNECTION_STATE, self.mqtt_connection_changed))
         self._library = self.hass.data.get(DOMAIN, {}).get('library')
         if self._library:
             @callback

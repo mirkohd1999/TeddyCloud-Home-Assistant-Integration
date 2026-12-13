@@ -29,6 +29,21 @@ class TestAvailability(unittest.TestCase):
         player.receive('ContentPicture', 'x' * 2049)
         self.assertFalse(player._pending_metadata)
 
+    def test_broker_disconnect_requires_fresh_activity(self):
+        player, _, _ = self.make_player()
+        player.receive('Playback', 'ON')
+        self.assertTrue(player.available)
+        player.mqtt_connection_changed(False)
+        self.assertFalse(player.available)
+        self.assertFalse(player._was_playing)
+        player.receive('Playback', 'ON')
+        self.assertFalse(player.available)
+        player.mqtt_connection_changed(True)
+        player.receive('Playback', 'ON', retained=True)
+        self.assertFalse(player.available)
+        player.receive('Playback', 'ON')
+        self.assertTrue(player.available)
+
     def test_deadline_retained_and_recovery(self):
         now = [0]
         state = availability.Availability(clock=lambda: now[0])

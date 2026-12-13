@@ -42,6 +42,13 @@ class Availability:
         self._pending_start = None
         self.duration = None
 
+    def reset_connection(self):
+        self.last_message = None
+        self.last_seen = None
+        self._seen_at = None
+        self.stopped_at = None
+        self.stop_playback()
+
     def received(self, retained=False, last_seen=None):
         if retained:
             return
