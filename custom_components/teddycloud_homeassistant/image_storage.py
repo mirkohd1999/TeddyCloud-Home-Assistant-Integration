@@ -13,7 +13,7 @@ LEGACY_PREFIX = "/local/teddycloud_homeassistant/"
 KINDS = {"figures", "library"}
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
-MAX_ARCHIVE_BYTES = 256 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024
 FILENAME = re.compile(r"[A-Za-z0-9_-]{1,80}\.(?:png|jpg|webp)")
 
 
