@@ -420,7 +420,7 @@ class BoxPlayer(MediaPlayerEntity):
             if self._online_audio_id != audio_id or generation != self._figure_generation:
                 return
             self._refresh_availability()
-            if not cached and result and result.get('figure') and self._archive and self.entry.options.get('online_images', True):
+            if result and result.get('figure') and self._archive and self.entry.options.get('online_images', True):
                 cached = await self._archive.store(audio_id, result['figure'])
             if self._online_audio_id == audio_id and generation == self._figure_generation and self.hass is not None:
                 self._online_result = result

@@ -7,6 +7,7 @@ index; authenticated image reads and writes run in HA's executor.
 """
 import asyncio
 import logging
+import time
 from urllib.parse import urlsplit
 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -21,6 +22,8 @@ class ArtworkArchive:
         self.hass = hass
         self.images = images
         self._tasks = {}
+        self._refresh_after = {}
+        self._download_slots = asyncio.Semaphore(3)
 
     def lookup(self, audio_id):
         """Return local artwork URL if the ID has a cached image."""
@@ -30,12 +33,13 @@ class ArtworkArchive:
         return self.images.lookup("figures", key)
 
     async def store(self, audio_id, url):
-        """Cache an image by exact audio ID. Never replace an existing image."""
+        """Refresh cached artwork at most daily; retain it if fetching fails."""
         key = str(audio_id or "").strip()
         if not key.isdecimal() or not isinstance(url, str):
             return None
-        if self.lookup(key):
-            return self.lookup(key)
+        cached = self.lookup(key)
+        if cached and time.monotonic() < self._refresh_after.get(key, 0):
+            return cached
         try:
             parts = urlsplit(url)
             if parts.username is not None or parts.password is not None:
@@ -47,18 +51,25 @@ class ArtworkArchive:
         # Avoid parallel duplicate downloads for multiple boxes.
         if key in self._tasks:
             return await asyncio.shield(self._tasks[key])
+        if len(self._tasks) >= 32:
+            return cached
         task = self.hass.async_create_task(self._download(key, url))
         self._tasks[key] = task
         def finished(completed):
             if self._tasks.get(key) is completed:
                 self._tasks.pop(key, None)
         task.add_done_callback(finished)
-        return await asyncio.shield(task)
+        result = await asyncio.shield(task)
+        if len(self._refresh_after) >= 2048:
+            self._refresh_after.pop(next(iter(self._refresh_after)))
+        self._refresh_after[key] = time.monotonic() + (86400 if result else 300)
+        return result or cached
 
     async def _download(self, key, url):
         try:
             from .safe_image_fetch import fetch_image
-            data, mime = await fetch_image(url)
+            async with self._download_slots:
+                data, mime = await fetch_image(url)
             if not data or mime not in ALLOWED_TYPES:
                 return None
             return await self.images.async_write("figures", key, ALLOWED_TYPES[mime], data)

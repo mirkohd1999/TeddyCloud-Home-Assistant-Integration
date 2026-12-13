@@ -2555,6 +2555,7 @@ class TeddyImageSigner {
           this.changed();
           return;
         }
+        if (this.failures.size >= 1024) this.failures.delete(this.failures.keys().next().value);
         this.failures.set(path, Date.now());
         this.cache.delete(path);
         this.changed();
@@ -2593,6 +2594,7 @@ class TeddyImageSigner {
     let item = this.cache.get(path);
     if (item?.until && item.until <= Date.now()) { this.cache.delete(path); item = null; }
     if (item) return item.signed || '';
+    if (this.cache.size >= 2048) return '';
     item = {};
     this.cache.set(path, item);
     Promise.resolve().then(() => hass.callWS({type:'auth/sign_path', path, expires:300})).then(result => {
@@ -2615,6 +2617,7 @@ class TeddyImageSigner {
     this.owner.shadowRoot?.removeEventListener?.('error', this.onError, true);
     if (this.timer) clearTimeout(this.timer);
     this.cache.clear();
+    this.failures.clear();
   }
 }
 function teddySafeImageURL(value) {
@@ -2695,8 +2698,9 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     this.render();
   }
   set hass(hass) {
+    const previous = this._hass;
     this._hass = hass;
-    this.render();
+    if (!previous || previous.states !== hass?.states || previous.connection !== hass?.connection || previous.user?.id !== hass?.user?.id || teddyLanguage(previous) !== teddyLanguage(hass)) this.render();
   }
   connectedCallback() {
     clearInterval(this._timer);
@@ -3445,6 +3449,7 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
     const wasAdmin = this._isAdmin;
     const changedConnection = this._hass?.connection !== hass?.connection || this._hass?.user?.id !== hass?.user?.id;
     if (changedConnection) {
+      this._stopPreview(false);
       teddyDisposeImages(this); this._backupPreview = null; this._backupFile = null;
       if (this._unsubscribe) { this._unsubscribe(); this._unsubscribe = null; }
       this._entries = null;

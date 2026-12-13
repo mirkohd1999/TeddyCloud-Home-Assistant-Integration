@@ -13,6 +13,7 @@ LEGACY_PREFIX = "/local/teddycloud_homeassistant/"
 KINDS = {"figures", "library"}
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 256 * 1024 * 1024
 FILENAME = re.compile(r"[A-Za-z0-9_-]{1,80}\.(?:png|jpg|webp)")
 
 
@@ -166,6 +167,12 @@ class ImageStorage:
         target = directory / f"{audio_id}{suffix}"
         if target.is_symlink():
             raise OSError("Refusing image symlink")
+        if kind == "figures":
+            existing = sum(path.stat().st_size for path in directory.iterdir()
+                           if FILENAME.fullmatch(path.name) and not path.is_symlink() and path.is_file()
+                           and path.stem != str(audio_id))
+            if existing + len(body) > MAX_ARCHIVE_BYTES:
+                raise OSError("Artwork archive capacity reached")
         temp = directory / f".{uuid4().hex}.tmp"
         try:
             temp.write_bytes(body)
