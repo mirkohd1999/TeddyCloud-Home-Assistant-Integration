@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+// SPDX-License-Identifier: GPL-2.0-only
 /* Sign private image paths through the user's HA session; no persistent tokens. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
