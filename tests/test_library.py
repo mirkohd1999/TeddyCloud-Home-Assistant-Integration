@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Tonie library persistence and safety tests without Home Assistant installed."""
 import asyncio
 import base64
