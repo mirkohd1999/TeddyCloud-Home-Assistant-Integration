@@ -103,6 +103,9 @@ class TonieLibrary:
             for field in ("custom", "box_last_seen"):
                 if not isinstance(item.get(field), dict):
                     item[field] = {}
+            for field in ("catalog_audio_ids", "confirmed_audio_ids"):
+                value = item.get(field)
+                item[field] = [aid for aid in value if valid_audio_id(aid)] if isinstance(value, list) else []
             if type(item.get("times_seen")) is not int or item["times_seen"] < 0:
                 item["times_seen"] = 0
         if self._images:

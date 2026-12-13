@@ -2617,8 +2617,18 @@ class TeddyImageSigner {
     this.cache.clear();
   }
 }
+function teddySafeImageURL(value) {
+  if (typeof value !== 'string' || /[\\\u0000-\u0020\u007f]/.test(value)) return '';
+  if (value.startsWith('/local/') || value.startsWith('/teddycloud-homeassistant/')) {
+    if (/(?:^|\/)(?:\.{1,2}|%2e[^/]*)(?:\/|$)/i.test(value)) return '';
+    return value;
+  }
+  if (!/^https?:\/\//i.test(value)) return '';
+  const authority = value.split('/')[2];
+  return authority && !authority.includes('@') ? value : '';
+}
 function teddyImageURL(owner, url) {
-  if (!teddyPrivateImagePath(url)) return typeof url === 'string' && url.startsWith('/api/teddycloud_homeassistant/images/') ? '' : url;
+  if (!teddyPrivateImagePath(url)) return teddySafeImageURL(url);
   const generation = owner._imageGeneration || owner._hass?.states?.[owner.config?.entity]?.attributes?.image_generation;
   if (owner._imageSigner && owner._imageSigner.generation !== generation) teddyDisposeImages(owner);
   owner._imageSigner ||= new TeddyImageSigner(owner);
@@ -3628,7 +3638,7 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
     if (typeof url !== 'string') return '';
     const value = url.trim();
     if (teddyPrivateImagePath(value)) return teddyImageURL(this, value);
-    return value.startsWith('/local/') || /^https?:\/\/[^/\s]+/i.test(value) ? value : '';
+    return teddySafeImageURL(value);
   }
   _image(url, className='cover') {
     const safeURL = this._safeImage(url) || TEDDY_UNKNOWN_ART;

@@ -57,26 +57,11 @@ class ArtworkArchive:
 
     async def _download(self, key, url):
         try:
-            session = async_get_clientsession(self.hass)
-            async with asyncio.timeout(15):
-                async with session.get(url, allow_redirects=False) as resp:
-                    if resp.status != 200:
-                        return None
-                    media_type = resp.headers.get("Content-Type", "").split(";")[0].lower().strip()
-                    ext = ALLOWED_TYPES.get(media_type)
-                    if not ext or (resp.content_length and resp.content_length > MAX_IMAGE_BYTES):
-                        return None
-                    chunks = []
-                    size = 0
-                    async for chunk in resp.content.iter_chunked(32 * 1024):
-                        size += len(chunk)
-                        if size > MAX_IMAGE_BYTES:
-                            return None
-                        chunks.append(chunk)
-                    data = b"".join(chunks)
-            if not data:
+            from .safe_image_fetch import fetch_image
+            data, mime = await fetch_image(url)
+            if not data or mime not in ALLOWED_TYPES:
                 return None
-            return await self.images.async_write("figures", key, ext, data)
+            return await self.images.async_write("figures", key, ALLOWED_TYPES[mime], data)
         except Exception as err:
             _LOGGER.debug("Tonie artwork cache unavailable for audio ID %s: %s", key, err)
             return None

@@ -534,7 +534,8 @@ class BoxPlayer(MediaPlayerEntity):
         if reference and images:
             result = await images.async_read(*reference)
             return result if result else (None, None)
-        return await super().async_get_media_image()
+        from .safe_image_fetch import fetch_image
+        return await fetch_image(self.media_image_url, self.entry.options.get('teddycloud_url', ''))
 
     @property
     def extra_state_attributes(self):

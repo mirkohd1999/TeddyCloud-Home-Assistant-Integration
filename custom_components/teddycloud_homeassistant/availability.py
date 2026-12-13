@@ -11,7 +11,7 @@ PLAYBACK_BUFFER = 120
 def timeout_minutes(value):
     try:
         return min(120, max(1, int(value)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 5
 
 
