@@ -1,4 +1,4 @@
-<!-- source-sha256: 46588dd24a43a955858ea3ca1805d0a96f52c5d80d6ec9574a0113b81c01fa4d; generator-sha256: 5f37c7a5e53b40c968f838edda43430415023d1926dc92e96269d70211b892be -->
+<!-- source-sha256: c79fd779113236affd11ff5add07c6698944832d840e54b2c079a46cf8866e1f; generator-sha256: f09f1186c228b86dce177b41a9cb5f90b277ebb0c4857002a32fbdca4b55fe77 -->
 <!-- readme-languages:start -->
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
 <!-- readme-languages:end -->
@@ -11,7 +11,7 @@
 
 **Senin Senin Senin Tonieboxen ve senin TonieKoleksiyonu doğrudan içeride Home Assistant.**
 
-Ekran oyun durumu, karakter görüntüleri ve runtimes, hacim sınırlarını yönetmek ve yönetmek LED-Brightness and design your dashboard with eşleştirme kartları.
+Ekran oyun durumu, karakter görüntüleri ve runtimes, hacim sınırlarını yönetmek ve yönetmek LEDRadyatör ve panolarınızı eşleşen kartlarla tasarlayın.
 
 [![Aktuelle Version](https://img.shields.io/github/v/release/mirkohd1999/TeddyCloud-Home-Assistant-Integration?label=Version)](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 [![Lizenz: GPL-2.0-only](https://img.shields.io/badge/Lizenz-GPL--2.0--only-blue)](LICENSE)
@@ -55,11 +55,13 @@ Ekran oyun durumu, karakter görüntüleri ve runtimes, hacim sınırlarını y�
 | Dinleme örnekleri | Başlangıç ve doğrudan panoda mevcut dinleme örnekleri durdurun |
 | Diller | Otomatik olarak 14 dilde pano haritalarını görüntülemek |
 
-**Sınırlar:** Play/Pause ve mevcut hacmi Toniebox uzaktan kontrol edilemez. Güvenilir bir batarya yüzdesi ve gerçek bir oyun pozisyonu mevcut değildir. Yapılan ilerleme tahmin edilmektedir. Bir bildirilen şarj istasyonu durumu aktif bir şarj işlemi doğrulamıyor. hacim sınırları; ve LED-Settings sadece bir sonraki yapılabilir *Freshness Check* The the the the Toniebox Etkili hale gelir.
+**Sınırlar:** Play/Pause ve mevcut hacmi Toniebox uzaktan kontrol edilemez. Güvenilir bir batarya yüzdesi ve gerçek bir oyun pozisyonu mevcut değildir. Yapılan ilerleme tahmin edilmektedir. Bir bildirilen şarj istasyonu durumu aktif bir şarj işlemi doğrulamıyor. hacim sınırları; ve LED-Settings sadece bir sonraki sırada yapılabilir *Freshness Check* The the the the Toniebox Etkili hale gelir.
 
 <a name="installation"></a>
 
 ## Kurulum
+
+> **Not to: Home Assistant:** sürümden beri **2026.11** : HACS As as as as as as as as as as as as as as as as as as as as as as as as as as as [Market (Marketplace)](https://www.home-assistant.io/integrations/marketplace/) Doğrudan doğrudan içeride Home Assistant Bütünleşik. Onu altında bulacaksınız **Ayarlar**2026.10 sürümü dahil olmak üzere, önceki versiyonlar geçerlidir. HACS-Instructions. Zaten çoktan bitti HACS Değiştirilen uzantılar otomatik olarak değiştiğinde kabul edilir. The The The The The The The The HACS-Amaton hala çalışıyor.
 
 <a name="voraussetzungen"></a>
 
@@ -67,19 +69,27 @@ Ekran oyun durumu, karakter görüntüleri ve runtimes, hacim sınırlarını y�
 
 - Home Assistant Doğdu ile [MQTTentegrasyon](https://www.home-assistant.io/integrations/mqtt/)
 - Bir Biri [TeddyCloudServers](https://github.com/toniebox-reverse-engineering/teddycloud)hangisi, TonieboxVeriler üzerinde MQTTBroker gönderir
-- [HACS](https://www.hacs.xyz/) Önerilen yükleme için
+- [Market Market Market](https://www.home-assistant.io/integrations/marketplace/) kapalı Home Assistant 2026.11 veya [HACS](https://www.hacs.xyz/) Önerilen yükleme için eski ev asistan versiyonları için
 - İnternet erişimi eğer görüntüler, runtimes ve dinleme örnekleri online katalogdan yükleniyorsa
 
-Bütünleşme mevcut olanı kullanır MQTT- bağlantı kurmak Home Assistant. Ek MQTT- Access data gerekli değildir. O kadar olacak **entegrasyon** Oluşturun, bir eklenti olarak değil.
+Bütünleşme mevcut olanı kullanır MQTTbağlantı Home Assistant. Ek MQTT- Access data gerekli değildir. O kadar olacak **entegrasyon** kuruldu, ek olarak değil.
 
-<a name="direkt-über-hacs"></a>
+<a name="direkt-über-den-marktplatz-ab-home-assistant-202611"></a>
 
-### Doğrudan HACS
+### Doğrudan pazar aracılığıyla (off) Home Assistant 2026.11)
+
+1. Açılış **Ayarlar** Ya da onu kullanmak için kullanın. HACS-Amaton yukarıda.
+2. Arama için **TeddyCloud Home Assistant entegrasyon**hit açın ve seçin **Kurulum**.
+3. Kurulum diyalogunu takip edin. seçin **Otomatik olarak arama** veya **El ekleyin** ve kutu adı ve kutu rengi ayarla. Kurulum diyalogu ortaya çıkarsa, açık açık **Ayarlar ve Hizmetler → entegrasyon Ekle**Take-off Home Assistant Gerekirse yeni.
+
+<a name="direkt-über-hacs-bis-home-assistant-202610"></a>
+
+### Doğrudan HACS (toplam) Home Assistant 2026.10)
 
 1. Click on the the the **Open Open Open Open HACS Repository**-Amaton üst veya açık HACS ve arama **TeddyCloud Home Assistant entegrasyon**.
 2. hit açın ve en son yayınlanan sürümü indirin.
 3. **Take-off Home Assistant Yeni.**
-4. Açılış **Ayarlar → Cihazlar ve Hizmetler → entegrasyon Ekle**.
+4. Açılış **Ayarlar ve Hizmetler → entegrasyon Ekle**.
 5. Arama için **TeddyCloud Home Assistant entegrasyon**.
 6. seçin **Otomatik olarak arama** veya **El ekleyin** ve kutu adı ve kutu rengi ayarla.
 
@@ -89,7 +99,11 @@ Anahtarlama Toniebox Otomatik arama veya bir rakam kurmak için. olmadan olmadan
 
 ### Alternatif: Özel repository
 
-Eğer entegrasyon sizin için HACSArama görünmüyor:
+Eğer entegrasyon aramada görünmüyorsa, repository manuel ekleyin.
+
+**Off Off Off Off Off Home Assistant 2026.11:** Açılış **Ayarlar → Market → Bağlantı ile Ekle** (İngilizce: Bağlantıdan ekleyin), aşağıdakileri verin GitHub-Address ve onaylayın. Kendini Ne Zaman Çağrılı GitHub-Account. Gerekirse türü seçin **entegrasyon** Sonra giriş yapın.
+
+**Yukarıya Home Assistant 2026.10:**
 
 1. Açılış **HACS → → Özel repositories**.
 2. Bu adresi girin:
@@ -102,12 +116,12 @@ Eğer entegrasyon sizin için HACSArama görünmüyor:
 4. Aramada Ara HACS After after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after **TeddyCloud Home Assistant entegrasyon** En son yayınlanan sürümü indirin.
 5. Take-off Home Assistant Yeni ve gerçek anlamda entegrasyon **Ayarlar ve Hizmetler** Biri.
 
-<a name="manuell-ohne-hacs"></a>
+<a name="manuell-ohne-marktplatz-oder-hacs"></a>
 
-### Elsiz HACS
+### Pazarsız, veya HACS
 
-1. Kaynak kodunu yükleyin [Şimdiki yayın](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) aşağı.
-2. Copies `custom_components/teddycloud_homeassistant` After after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after after `/config/custom_components/`.
+1. Resmi şarj [Kurulum paketi `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) aşağı.
+2. ZIP paketinin içeriği doğrudan sonra `/config/custom_components/teddycloud_homeassistant/`Gerekirse klasörü oluşturun. Dosya `manifest.json` Bu klasörde doğrudan olmalıdır.
 3. Take-off Home Assistant Yenileme ve entegrasyon dahil **Ayarlar ve Hizmetler** Ayrıca.
 
 ## Dashboard
@@ -127,7 +141,7 @@ Entegrasyon otomatik olarak kart kaynaklarını mümkün olduğunda depolama pan
 | **Big Picture** | Resim, başlık ve süresi |
 | **Kaplamalar** | Resim, başlık ve durum karolar olarak |
 | **Durum durumu** | Playback, şarj istasyonu, hacim ve kulak düğmeleri |
-| **Çözümler** | konuşmacı limiti, kulaklık limiti ve LED |
+| **Çözümler** | konuşmacı limit, kulaklık limiti ve LED |
 | **Self-shape** | Kendi bina blokları, düzeni ve genişliği |
 
 <a name="einblicke"></a>
@@ -148,16 +162,16 @@ Oyuncu kartı, TonieKütüphane ve kart editörleri Home Asistan kullanıcı pro
 
 1. Açılış **Ayarlar → Cihazlar ve Hizmetler → TeddyCloud Home Assistant Bütünleşme**.
 2. Under Select under **Işık Işığı** Bir veya daha mevcut ev asistanı lambalar ve onları kurtar.
-3. Panolarınızı açın ve seçin **→ Add Map → TeddyCloud Işık Işığı**.
-4. İlişkiyi seçin Toniebox Off. Ayrı ışık kartı/off düğmesi, parlaklık kontrolü ve anahtar için sunar TonieOtomatik aydınlatma.
+3. Panonuzu açın ve seçin **→ Add Map → TeddyCloud Işık Işığı**.
+4. İlişkiyi seçin Toniebox kapalı. Ayrı ışık kartı/off düğmesi, parlaklık kontrolü ve anahtar için sunar TonieOtomatik aydınlatma.
 
-Işık kontrolü sadece bu kendi kartındadır. The The The The The The The The TonieboxKartlar ışık kontrolü içermiyor. Dimmer sadece parlak fonksiyonla lambalar kontrol eder;% 0'da kapanırlar.
+Işık kontrolü sadece bu kendi kartındadır. The The The The The The The The TonieboxKartlar ışık kontrolü içermiyor. Dimmer sadece parlak fonksiyonla lambalar kontrol eder;% 0'da kapalıdır.
 
-Otomatik ilk başta çıkıyor. Onları onlarla birlikte etkinleştirin **Otomatik geçiş**Onların durumu yeniden başlardan sonra muhafaza edilir. Mevcut sensörleri kullanır **Tonie Sorun** ve **TonieRenkli Renk**: Işık üzerinde süper ikna edilmiş bir rakam anahtarlar. Tahmin edilen oyun zamanının ortadan kaldırılması veya sona ermesi üzerine, ışık kilitleri kapalı. Bu aynı zamanda kutunun çevrimdışı olarak bildirdiği kadar da geçerlidir; Normal çevrimdışı gecikme kalır.
+Otomatik ilk başta çıkıyor. Onları onlarla birlikte etkinleştirin **Otomatik geçiş**Onların durumu yeniden başlardan sonra muhafaza edilir. Mevcut sensörleri kullanır **Tonie Sorun** ve **TonieRenkli Renk**: Işıkta süper ortaya çıkan bir rakam. Tahmin edilen oyun zamanının ortadan kaldırılması veya sona ermesi üzerine, ışık kilitleri kapalı. Bu aynı zamanda kutunun çevrimdışı olarak bildirdiği kadar da geçerlidir; Normal çevrimdışı gecikme kalır.
 
 Mevcut mevcut TonieRenk sensörü, figürün açıkça renkli bir noktasını tercih eder. Görüntü kenarındaki tek renkli görüntü arka planları bu ışık renk tanımasında maskelenir. Örneğin Benjamin, beyaz bir lamba ışığı olarak griyi temsil etmek yerine kıyafetlerinin bir rengini kullanır. Kart, kullanılan ışık rengini ve otomatik durumu gösterir. Renkli yüzeyler olmadan rakamlarda, ışık rengi hala tarafsız olabilir.
 
-The The The The The The The The TonieRenk sensörü ve onun özellikleri `rgb_color` Işıkın da kullandığı aynı gelişmiş renk sağlar. Başka bir sensör gerekli değildir. Renk değişiklikleri durumunda, lamba parlaklık korunur.
+The The The The The The The The TonieRenk sensörü ve onun özellikleri `rgb_color` ışığın da kullandığı aynı gelişmiş renk sağlar. Başka bir sensör gerekli değildir. Renk değişiklikleri durumunda, lamba parlaklık korunur.
 
 Geçerli bir rakam rengi olmadan, önceki ışık rengi korunur. Renk fonksiyonu olmadan kartlar hala /off'a geçiş yapabilir ve desteklenense, dimmed. Manual aydınlatma ayrıca çevrimdışı bildirilen zaman çalışır Toniebox. Otomatik olarak kontrol kapalı Tonie- Işığı değiştirme.
 
@@ -165,7 +179,7 @@ Geçerli bir rakam rengi olmadan, önceki ışık rengi korunur. Renk fonksiyonu
 
 ## Self-shape
 
-Kart editöründe seçin **Self-shape**. İstenen bina bloklarını etkinleştirin ve onları onlarla **↑ / ↓**.
+Kart editöründe seçin **Self-shape**. İstenen bina bloklarını etkinleştirin ve onları onlarla birlikte sıralayın **↑ / ↓**.
 
 Mevcut görüntü /TonieboxBaşlık ve kutu adı, playback statüsü, şarj istasyonu, runtime/progress, current volume, konuşmacı limit, kulaklık limiti, LED-Brightness ve kulak düğmeleri.
 
@@ -211,7 +225,7 @@ section_widths:
 
 ## Tonie- Kütüphane
 
-**Senin Senin Senin Tonies – otomatik olarak bir yerde toplanır ve açık.**
+**Senin Senin Senin Tonies – otomatik olarak bir yerde toplanır ve açıkça düzenlenir.**
 
 ![Tonie-Bibliothek mit Figuren, Hörproben-Buttons und farbiger Markierung der zuletzt gehörten Figur](docs/images/tonie-bibliothek.png?v=3e78dd449471)
 
@@ -233,7 +247,7 @@ type: custom:teddycloud-tonie-library-card
 
 ### Toplama ve yönetme
 
-- **Otomatik olarak toplama:** Yeni bir ses kimliği bir kez daha Toniebox Alınacak, alacak Tonie depolanır.
+- **Otomatik olarak toplama:** Yeni bir ses kimliği bir kez daha Toniebox Bu alınacak, alacak, Tonie depolanır.
 - **Hide sistemi geliyor:** Jingles ve sistem duyuruları koleksiyonda görünmedi.
 - **Sorting:** Sık sık sık sık sık duydum Tonies Yukarıda. Sayı yeni algılamalara veya listelere dayanmaktadır.
 - **Arama:** Arama alanı, başlık tarafından ortak koleksiyonu filtreler.
@@ -245,15 +259,15 @@ Ses ID, karolarda görüntülenmez. Yöneticiler onları düzenlemeler altında 
 
 <a name="hörproben-direkt-im-dashboard"></a>
 
-### Doğrudan panoya dinlemek
+### Dinleme örnekleri doğrudan panoda
 
-In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In Tonies Mevcut kulak örneği ile görünür **Dinleme testi** Sağ tarafta, karonın diğer eylemlerine. Başlangıçta, düğme değişiklikleri **KAY Stop Stop Stop**. Dinleme testi, panonun açık olduğu cihazda oynanır. Ek bir oyuncu yok, ilerleme bar, zaman veya oyun geri menü. Başka bir dinleme testi başlatır veya panoyu terk ettiğinde, mevcut oyun gerisi biter. Dış web sitesi açılmayacak.
+In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In In Tonies Mevcut kulak örneği ile görünür **Dinleme testi** Sağ tarafta, karonın diğer eylemlerine. Başlangıçta, düğme değişiklikleri **KAY Stop Stop Stop**. Dinleme testi, panonun açık olduğu cihazda oynanır. Ek bir oyuncu yok, ilerleme bar, zaman veya oyun geri menü. Başka bir dinleme testi başlatır veya panodan ayrılırken, mevcut oyun gerisi biter. Dış web sitesi açılır.
 
-Tek kaynak, [tonies-json katalog](https://github.com/toniebox-reverse-engineering/tonies-json). audio ID dinleme örneklerini belirler ve böylece içerik versiyonu ve dili. Açık bir katalog isabet ve dinlemek örnek bağlantı olmadan, hiçbir düğme görünür.
+Tek kaynak, [tonies-json katalog](https://github.com/toniebox-reverse-engineering/tonies-json). Ses ID dinleme örneklerini belirler ve böylece içerik versiyonu ve dili. Açık bir katalog isabetsiz ve saklanan bir örnek bağlantı olmadan, hiçbir düğme görünür.
 
-Katalog verileri düzenli olarak güncellenecektir. With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With **Konuşma örnekleri** Mevcut koleksiyon için karşılaştırma ayrıca manuel olarak başlatılabilir. Bütünleştirme yalnızca dinleme örneği ile bağlantıya girer. Ses dosyaları ne indirilir ne de inilir Home Assistant veya TeddyCloud depolanır. Tarayıcı sadece oynarken doğrudan HTTPS ile yükler.
+Katalog verileri düzenli olarak güncellenecektir. With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With With **Konuşma örnekleri** Ayrıca, mevcut koleksiyon için karşılaştırma manuel olarak başlatılabilir. Bütünleştirme yalnızca dinleme örneği ile bağlantıya girer. Ses dosyaları ne indirilir ne de inilir Home Assistant veya TeddyCloud depolanır. Tarayıcı sadece oynarken örneği doğrudan HTTPS ile yükler.
 
-Dinleme örnekleri yönetici ve normal giriş kullanıcıları için mevcuttur. Sen olmayacaksın Toniebox Geri oynadı ve ne frekansı ne de son duyma figürünin işaretini değiştirdi.
+Dinleme örnekleri yönetici ve normal giriş kullanıcıları için mevcuttur. Sen olmayacaksın Toniebox Geri oynadı ve ne frekansı ne de son duyulan figürün işaretini değiştirdi.
 
 <a name="häufigkeit-letzte-figur-und-doppelte-einträge"></a>
 
@@ -263,7 +277,7 @@ En sık tanınanlar Tonies Yukarıda. Geçici depolama MQTTMesajlar sayacı artt
 
 Son Bilinen Tonie Her kutu set kutu renkte bir çerçeve alır. Birden çok kutu aynı şeyi kullanır Tonie Son olarak, birkaç renkli yüzük gösteriliyor. Sistem gerçek bir rakam değiştirmez.
 
-Katalogun eşsiz bir şekilde aynı içeriğe atandığı ses kimlikleri bir harita olarak sunulur. Counters birleştirilir ve kendi verileri tercih edilir. Sadece aynı başlıklar bir araya getirmek için yeterli değildir, böylece farklı bölümler ayrı kalır.
+Katalogun eşsiz bir şekilde aynı içeriğe atandığı Audio IDs bir harita olarak sunuldu. Counters birleştirilir ve kendi verileri tercih edilir. Sadece aynı başlıklar bir araya getirmek için yeterli değildir, böylece farklı bölümler ayrı kalır.
 
 <a name="bibliothek-sichern-und-wiederherstellen"></a>
 
@@ -271,7 +285,7 @@ Katalogun eşsiz bir şekilde aynı içeriğe atandığı ses kimlikleri bir har
 
 Yöneticiler kütüphane kartının altında bulunabilir **Kütüphaneyi kurtarmak ve restore etmek**.
 
-- **Download security** Karakterlerle bir ZIP dosyasını oluşturun, kendi başlıkları, runtimes, renkler, onaylanmış ses kimlik atamaları, karşıları ve saklanan karakter görüntüleri. Dış görüntü adresleri ve denetçi örnekleri bağlantılar kalır; Audio dosyaları depolanmaz. Kutu kimlikleri ve mevcut oyun geri dönüş durumları iletilmemektedir.
+- **Download security** Karakterlerle bir ZIP dosyasını oluşturun, kendi başlıkları, runtimes, renkler, doğrulanmış ses kimlik atamaları, karşıları ve saklanan karakter görüntüleri. Dış görüntü adresleri ve denetçi örnekleri bağlantı kalır; Audio dosyaları depolanmaz. Kutu kimlikleri ve mevcut oyun geri dönüş durumları iletilmemektedir.
 - **Güvenliği ithal etmek** Dosyayı kontrol edin ve ilk olarak yeni ve mevcut girişlerin, görüntüler ve çatışmaların sayısını gösterir. O zamana kadar kütüphane değiştirilmeyecek.
 - **Uygulama şimdi** Varsayılan olarak, yeni girişler ve eksik bilgiler ekliyor. Kendi bilgi sahibi olmak korunur. Değişim olacak: **Mevcut bilgi, yedekleme ile açıkça override** Aktif olun. Tanım sayacı tekrarlanan ithalata eklenmemektedir.
 
@@ -283,14 +297,14 @@ Tanıtım on dakika boyunca geçerlidir ve yönetici seansına ve kontrol edilen
 
 | Eylem | Yöneticiler | Normal kayıtlı kullanıcılar |
 | --- | :---: | :---: |
-| View and search the collection | ✓ | ✓ |
+| View ve arama koleksiyonu | ✓ | ✓ |
 | Panoda dinleme örnekleri | ✓ | ✓ |
 | Tonies Delete | ✓ | ✓ |
 | Tonies El ekleyin | ✓ | — |
 | İhracat ve ithal kütüphane | ✓ | — |
 | Edit unvanı, runtime ve görüntüler | ✓ | — |
 
-Tüm kayıtlı kullanıcılar aynı ortak koleksiyonu görürler. Değişiklikler tüm ev asistan sistemine uygulanır. Süreç hakları sunucu tarafında kontrol edilir; Anonim kullanıcılar erişime sahip değildir.
+Tüm kayıtlı kullanıcılar aynı ortak koleksiyonu görürler. Değişiklikler tüm ev asistan sistemine uygulanır. Süreç hakları sunucu tarafında kontrol edilir; Anonim kullanıcıların erişimi yoktur.
 
 Koleksiyon alınan tanıma verilerine göre ortaya çıkıyor. Tam bir önceki kullanım tarihi Toniebox Daha sonra okunamaz. Tekrar eksik rakamlar ayarlayabilir veya onları bir yönetici olarak ekleyebilirsiniz. Kendi bilgi katalog verileri tarafından yazılmamıştır.
 
@@ -298,7 +312,7 @@ Koleksiyon alınan tanıma verilerine göre ortaya çıkıyor. Tam bir önceki k
 
 ## MQTT ve kulak düğmeleri
 
-The The The The The The The The Toniebox Verilerini rapor edin: TeddyCloud ve MQTT- Brokere Home Assistant. konular bu programı takip eder:
+The The The The The The The The Toniebox Verilerini rapor edin: TeddyCloud ve MQTT- Broker için Home Assistant. konular bu programı takip eder:
 
 ```text
 <MQTT-Präfix>/box/<Box-ID>/<Feld>
@@ -313,13 +327,13 @@ Pro Box, bir okuma aracının entegrasyonunu sağlar, konuşmacı limiti, kulakl
 | Büyük kulak | `VolUp` |
 | Küçük kulak | `VolDown` |
 
-Kulak düğmesi sensörleri, tespit edilen bir davranış değerlendirmesinde kısaca değişir `pressed` Ve bir saniye sonra `released`. Stored mesajları korudu bir anahtarstroke tetiklemiyor. Ekran, karşıları veya zamanları kullanmıyor. Sensörler kutudaki operasyonu rapor eder; Mevcut hacmi uzaktan kontrol edilemez.
+Kulak düğmesi sensörleri, tespit edilen bir davranışın üzerinde kısaca değişir `pressed` Ve bir saniye sonra `released`. Stored mesajları korudu bir anahtarstroke tetiklemiyor. Ekran, karşıları veya zamanları kullanmıyor. Sensörler kutudaki operasyonu rapor eder; Mevcut hacmi uzaktan kontrol edilemez.
 
 <a name="bilder-und-laufzeit"></a>
 
 ## Görüntüler ve süresi
 
-Görüntüler, runtimes ve dinlemek için entegrasyon aramaları sesli ID [ToniesKataloğu Kataloğu](https://github.com/toniebox-reverse-engineering/tonies-json)Net bir hit eksikse, bir yedek görüntü veya **Süre bilinmiyor**. Yöneticiler kütüphanedeki bilgileri tamamlayabilirler.
+Görüntüler, runtimes ve dinleme örnekleri için entegrasyon aramaları [ToniesKataloğu Kataloğu](https://github.com/toniebox-reverse-engineering/tonies-json)Net bir hit eksikse, bir yedek görüntü veya **Süre bilinmiyor**. Yöneticiler kütüphanedeki bilgileri tamamlayabilirler.
 
 <a name="geschützte-bildspeicherung"></a>
 
@@ -327,11 +341,11 @@ Görüntüler, runtimes ve dinlemek için entegrasyon aramaları sesli ID [Tonie
 
 Şekil resimleri ve kendi kütüphane yüklemeleri altında `/config/.storage/teddycloud_homeassistant/images/` Ve halka açık değil `/local/` sağlanan. Bütünleşme onları otantik bir ev asistanı uç noktası aracılığıyla sunar. Panel kartları kısa ömürlü fotoğraf adreslerini kullanıyor ve otomatik olarak onları yeniliyor.
 
-Görüntü arama için MQTT Durum göstergeleri hafıza indeksi ile çalışır. Dosya erişimleri ev asistanı executor'da çalışır, böylece yavaş depolama medyası ev yardımcı olayı döngüsünü engellemez.
+Görüntü arama için MQTT Durum göstergeleri hafıza indeksi ile çalışır. Dosya erişimleri Home Asistan executor'da çalışır, böylece yavaş depolama medyası Home Asistan olayı döngüsünü engellemez.
 
 Bilinçli olarak dış görüntü adreslerini ve kendi kendi kendine depolanmış `/local/`Entegrasyon yönetmenlerinin dışındaki dosyalar sizin kontrolünüz altında kalır ve değiştirilemez.
 
-If if if if if if if if if if if if if if if if if if if if if if if if if if if if if TeddyCloud ulaşılamaz görüntü adresleri gibi `http://localhost/...` Rapor, entegrasyon seçeneklerini kontrol edin **TeddyCloudKapak görüntüleri için Adres**.
+If if if if if if if if if if if if if if if if if if if if if if if if if if if if if if TeddyCloud ulaşılamaz görüntü adresleri gibi `http://localhost/...` Rapor, entegrasyon seçeneklerini kontrol edin **TeddyCloudKapak görüntüleri için Adres**.
 
 <a name="fehlerbehebung"></a>
 
@@ -341,7 +355,7 @@ If if if if if if if if if if if if if if if if if if if if if if if if if if if
 
 ### Kontrol bağlantı ve indirmek
 
-Açılış **Ayarlar → Cihazlar ve Hizmetler → TeddyCloud → Configure → Check connection**Test şu anki mevcut durumu gösteriyor MQTTBağlantı devleti, taze kutu mesajları, katalog durumu ve saklanan figür imajının ayrı olarak kullanılabilirliği. Uyku kutusu bir broker hatası olarak tedavi edilmez. Dış görüntü adresleri kontrol edilemez ve bir deneme temelinde indirilmemektedir.
+Açılış **Ayarlar → Cihazlar ve Hizmetler → TeddyCloud → Configure → Check connection**Test şu anki mevcut durumu gösteriyor MQTT- Bağlantı devleti, taze kutu mesajları, katalog durumu ve saklanan figür imajının ayrı olarak kullanılabilirliği. Uyku kutusu bir broker hatası olarak tedavi edilmez. Dış görüntü adresleri kontrol edilemez ve bir deneme temelinde indirilmemektedir.
 
 Ayrıca sorun giderme için de **Bir tanıyı indirin** entegrasyon girişi menüsünde kullanılabilir. Tanı sürüm numaraları, teknik durum değerleri ve kütüphane boyutları içerir. Kutu isimleri içermiyor, ses kimlikleri, radyo oyun başlıkları, sunucu adresleri, MQTT-Topics, erişim verileri veya imzalanmış görüntü adreslerini.
 
@@ -361,7 +375,7 @@ Bir ses kimliği eşsiz bir şekilde tanınmazsa, bir başlık veya görüntü o
 
 Offline tanıma kullanır TeddyCloud Tarih bildirilen tarih **Lastlakes**Aynı eski zaman ile tekrarlanan mesajlar kutuyu online tutmaz. Geçerli bir LastSeen değeri eksikse, resepsiyon taze hizmet eder MQTT-Değişim olarak değil.
 
-Yeni tanınan bir oyun geri dönüşü sırasında, kutu bilinen bir oyunla kalır Tonie- Süreye kadar **tahmini son artı 2 dakika buffer** Online. Tekrarlanan “oyunlar” mesajları bu dönemi yeniden başlatmaz. Şekilin kaldırılması veya bir stop mesajı sırasında, runtime koruma sona erer.
+Yeni tanınan bir oyun geri dönüş başladığında, kutu bilinen bir oyunla kalır Tonie- Süreye kadar **tahmini son artı 2 dakika buffer** Online. Tekrarlanan “oyunlar” mesajları bu dönemi yeniden başlatmaz. Şekilin kaldırılması veya bir stop mesajı sırasında, runtime koruma sona erer.
 
 Normal bekleme süresi normal **5 dakika 5 dakika** Ve kutuya altında yerleştirilir **Ayarlar → Cihazlar ve Hizmetler → TeddyCloud Home Assistant Entegrasyon → Kompleks → Kayıp kutu aktivitesinin ardından Offline** Onda **1 ila 120 dakika** İşe alım. Sonra harita gösteriyor **Toniebox çevrimdışı çevrimdışı**. Seçilen kutu rengi çevrimdışı ekranda muhafaza edilir.
 
@@ -391,7 +405,7 @@ Bir rakam üzerinde bir rakam Toniebox. Test in **Geliştirici Araçları → Ş
 
 ### Resim, başlık veya süresi eksik
 
-Medya oyuncu özelliklerini kontrol edin `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` ve `duration_source`. Daha fazla bilgi aşağıda verilmiştir. **Ayarlar → Sistem → Protokoller**. "Set state" alınan yerini değiştirmiyor MQTTVeriler.
+Medya oyuncu özelliklerini kontrol edin `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` ve `duration_source`. Daha fazla bilgi aşağıda verilmiştir. **Ayarlar → Sistem → Protokoller**. "Set state" alınmaz MQTTVeriler.
 
 <a name="einstellungen-werden-nicht-sofort-übernommen"></a>
 
@@ -403,9 +417,19 @@ kontrolörler hacim sınırlarını değiştirir ve LED-Brightness. Komutlar bir
 
 ## Güncellemeler ve Destek
 
-**Güncelleme:** Teklifi teklif ederek yükleme HACS, başlayın Home Assistant Kullanılan cihazlardaki panoyu yeniden yükleyin.
+**Mevcut versiyonlar (Aralık 12, 2026):**
 
-**Tamamen Çıkarın:** Bir yönetici olarak, kaldırın TeddyCloudBütünleşme altında **Ayarlar ve Hizmetler** Sonra onları kaldırmayın HACSSon yapılandırılmış kutuyu ortadan kaldırırken, kütüphane, kendi başlıkları, yüklemeler, incirurine arşivleri, entegrasyon metadata ve otomatik olarak yönetilen TeddyCloud-Card kaynakları silindi. Devam eden arka plan görevleri önceden sona ermektedir. Daha fazla kutu kurulursa, ortak gerekli veriler kalır.
+| Version Version Version | Durum durumu |
+| --- | --- |
+| [v0.7.0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Bahsedilen durumun mevcut stabil versiyonu |
+| [v0.6.11](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Fallback Version |
+| v0.6.10 ve yaşlı | Artık bir sürüm veya sürüm etiketi olarak kullanılamaz |
+
+En son stabil sürüm aşağıda bulunabilir [Şimdiki yayın](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)Eski bir sürüme döndüğünde, bir ev asistanı yedekleme önceden önerilir. Zaten eski versiyonlar, sürümleri kaldırarak otomatik olarak yüklenmez.
+
+**Güncelleme:** Off Off Off Off Off Home Assistant 2026.11 Güncellemeleri bulacaksınız **Ayarlar**Eski versiyonlar için, güncellemeyi güncelleyin HACSTake-off Home Assistant Daha sonra kullanılan cihazlardaki panoyu yeniden yükleyin.
+
+**Tamamen Çıkarın:** Bir yönetici olarak, kaldırın TeddyCloud– Bütünleşme **Ayarlar ve Hizmetler** Ve sonra onları pazarda (2026.11) veya içinde HACS (2026.10) kadar. Son yapılandırılmış kutuyu ortadan kaldırdığınızda, kütüphane, kendi başlıkları, yüklemeler, incirurine arşivleri, entegrasyon metadata ve otomatik olarak yönetilen TeddyCloud-Card kaynakları silindi. Devam eden arka plan görevleri önceden sona erer. Daha fazla kutu kurulursa, ortak gerekli veriler kalır.
 
 Kişisel olarak pano konfigürasyonları ve manuel YAMLKaynaklar otomatik olarak değişmez. Yabancı görüntüler ve kaynaklar korunmuştur.
 
@@ -421,15 +445,14 @@ Tonies GmbH veya diğer ilgili haklar sahipleri ile iş bağlantısı yoktur. Pr
 
 Tüm markalar, ürün isimleri, figür resimleri ve dinleme örnekleri ilgili hakları sahiplerine aittir.
 
-Bütünleşme yönetime ve görselleştirmeye hizmet eder Tonieboxen ve TonieKoleksiyonlar. kopyalama koruma önlemlerinin veya telif hakkı korumalı içeriği dağıtmak amaçlanmamıştır.
+Bütünleşme yönetmek ve görselleştirmek için hizmet eder Tonieboxen ve TonieKoleksiyonlar. kopyalama koruma önlemlerinin veya telif hakkı korumalı içeriği dağıtmak amaçlanmamıştır.
 
-The The The The The The The The GPL-2.0-only-Bu projenin biyolojik markalara, görüntülere, ses dosyalarına veya katalog verilere uzatmıyor.
+The The The The The The The The GPL-2.0-onlyBu projenin lisansı yabancı markalara, görüntülere, ses dosyalarına veya katalog verilere uzatmıyor.
 
-Yaşlı, başlangıçta altında MIT Projenin yayınlanmış versiyonları mirkohd1999 Aşağıdaki ek olarak aşağıda GPL-2.0-only Gerekli hakların mevcut olduğu sağlanır. Bunlar zaten kabul ettiler. MIT- Bu eski versiyonlar için ilgili lisans seçilebilir. Üçüncü taraf içeriği ve lisans koşulları etkilenmez. Detaylara göre verilir [Licence fark eder](NOTICE).
+Yaşlı, başlangıçta altında MIT Projenin yayınlanmış versiyonları mirkohd1999 Aşağıdaki ek olarak aşağıda GPL-2.0-only Gerekli hakların mevcut olduğu sağlanır. Bunlar zaten kabul ettiler. MIT-Doğrular kalır; Bu eski versiyonlar için, ilgili lisans seçilebilir. Eski sürümler ve sürüm etiketleri geri yükleme bu mevcut hakları değiştirmez. Üçüncü taraf içeriği ve lisans koşulları etkilenmez. Detaylara göre verilir [Licence fark eder](NOTICE).
 
-Hakların sahipleri, iletişim olasılıkları hakkında sorular veya şikayetleri cevaplayabilir GitHubBenim için profiller.
+Hakların sahipleri, iletişim olasılıkları hakkında sorular veya şikayet isteyebilir GitHubBenim için profiller.
 
 **Copyright:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
 
 **Licence:** [GNU General Public Lisans v2.0 sadeceGPL-2.0-only)](LICENSE) · [Licence fark eder](NOTICE) · **İndirmeler:** [Şimdiki yayın](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
-

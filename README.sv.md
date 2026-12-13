@@ -1,4 +1,4 @@
-<!-- source-sha256: 46588dd24a43a955858ea3ca1805d0a96f52c5d80d6ec9574a0113b81c01fa4d; generator-sha256: 5f37c7a5e53b40c968f838edda43430415023d1926dc92e96269d70211b892be -->
+<!-- source-sha256: c79fd779113236affd11ff5add07c6698944832d840e54b2c079a46cf8866e1f; generator-sha256: f09f1186c228b86dce177b41a9cb5f90b277ebb0c4857002a32fbdca4b55fe77 -->
 <!-- readme-languages:start -->
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
 <!-- readme-languages:end -->
@@ -57,20 +57,30 @@ Visa uppspelningsstatus, teckenbilder och runtimes, hantera volymgränser och LE
 
 ## Installation
 
+> **Observera: Home Assistant:** Sedan version **2026.11** är: HACS som [Marknadsplats (Marketplace)](https://www.home-assistant.io/integrations/marketplace/) direkt i Home Assistant integrerad. Du hittar honom under **Inställningar → Marketplace**Upp till och med version 2026.10 gäller de tidigare versionerna HACSInstruktioner. Redan över HACS Installerade tillägg antas automatiskt när de ändras. och HACS-Button ovan fungerar fortfarande.
+
 <a name="voraussetzungen"></a>
 
 ### Villkor
 
 - Home Assistant Med möblerad [MQTTIntegration](https://www.home-assistant.io/integrations/mqtt/)
 - En [TeddyCloudServrar](https://github.com/toniebox-reverse-engineering/teddycloud)som TonieboxData om MQTTBroker skickar
-- [HACS](https://www.hacs.xyz/) För den rekommenderade installationen
+- [Marketplace](https://www.home-assistant.io/integrations/marketplace/) Off off Home Assistant 2026.11 eller [HACS](https://www.hacs.xyz/) för äldre hem assistent versioner för den rekommenderade installationen
 - Internetåtkomst om bilder, runtimes och lyssnande prover ska laddas från onlinekatalogen
 
 Integrationen använder befintliga MQTTAnslutning av Home AssistantYtterligare MQTTTillgångsdata krävs inte. Hon kommer att vara som **Integration** installerad, inte som ett tillägg.
 
-<a name="direkt-über-hacs"></a>
+<a name="direkt-über-den-marktplatz-ab-home-assistant-202611"></a>
 
-### Direkt över HACS
+### Direkt via marknaden (off) Home Assistant 2026.11)
+
+1. Öppna **Inställningar → Marketplace** Eller använd den för att använda den. HACS-Button ovan.
+2. Sök efter **TeddyCloud Home Assistant Integration**Öppna hiten och välj **Installation**.
+3. Följ installationsdialogen. Välj Välj Välj Välj **Automatiskt söka** eller **Lägg manuellt** och ange box namn och box färg. Om ingen inställningsdialog visas, öppna **Inställningar → Enheter och tjänster → Lägg till integration**Take-off Home Assistant Nytt om det behövs.
+
+<a name="direkt-über-hacs-bis-home-assistant-202610"></a>
+
+### Direkt över HACS (totalt) Home Assistant 2026.10)
 
 1. Klicka på **Öppet Öppet Öppet HACS Repository**-Button på toppen eller öppen HACS Sök efter **TeddyCloud Home Assistant Integration**.
 2. Öppna träffen och ladda ner den senaste publicerade versionen.
@@ -85,7 +95,11 @@ Växla Toniebox för automatisk sökning eller skapa en figur. Utan utan utan MQ
 
 ### Alternativ: Anpassad förvaring
 
-Om integrationen i din HACSSök visas inte:
+Om integrationen inte visas i sökningen, lägg till förvaret manuellt.
+
+**Off Off Off Home Assistant 2026.11:** Öppna **Inställningar → Marknadsplats → Lägga till via länk** (Engelska: Lägg till från länk), ge nedanstående GitHubAdress och bekräfta. Bjud in dig själv när du ringer GitHub-konto. Välj typ vid behov **Integration** Sedan installera ingången.
+
+**Upp till Home Assistant 2026.10:**
 
 1. Öppna **HACS Custom repositories**.
 2. Ange denna adress:
@@ -98,12 +112,12 @@ Om integrationen i din HACSSök visas inte:
 4. Sök i HACS Efter **TeddyCloud Home Assistant Integration** Ladda ner den senaste publicerade versionen.
 5. Take-off Home Assistant Förnya och förnya integrationen **Inställningar → Enheter och tjänster** Ett.
 
-<a name="manuell-ohne-hacs"></a>
+<a name="manuell-ohne-marktplatz-oder-hacs"></a>
 
-### Manuellt utan HACS
+### Manuellt utan marknadsplats, eller HACS
 
-1. Ladda källkoden för [Nuvarande publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) ner.
-2. Kopior `custom_components/teddycloud_homeassistant` Efter `/config/custom_components/`.
+1. Ladda den officiella [Installationspaket `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) ner.
+2. packa upp innehållet i ZIP-paketet direkt efter `/config/custom_components/teddycloud_homeassistant/`Skapa mappen om det behövs. Filen `manifest.json` Måste vara direkt i denna mapp.
 3. Take-off Home Assistant Förnya och införliva integrationen **Inställningar → Enheter och tjänster** Dessutom.
 
 ## Dashboard
@@ -397,9 +411,19 @@ Kontrollerna ändrar volymgränser och LEDLjushet. Kommandon kan inte ges förr�
 
 ## Uppdateringar och support
 
-**Uppdatering:** Installera den erbjudna versionen via HACSBörja Home Assistant Ladda om instrumentbrädan på de använda enheterna.
+**Tillgängliga versioner (12 december 2026):**
 
-**Ta bort helt:** Som administratör, ta bort TeddyCloudIntegration under **Inställningar → Enheter och tjänster** Sedan avinstallera dem i HACSNär du tar bort den sista konfigurerade rutan, biblioteket, egna titlar, uppladdningar, bildar arkiv, integrationsmetadata och hanteras automatiskt. TeddyCloud-Card resurser raderade. Pågående bakgrundsuppgifter avslutas i förväg. Om ytterligare lådor är inställda kvarstår de gemensamt nödvändiga uppgifterna.
+| Version | Status |
+| --- | --- |
+| [v0.7.0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Aktuell stabil version av nämnd status |
+| [v0.6.11](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Fallback version |
+| v0.6.10 och äldre | Inte längre tillgänglig som en release eller versionstagg |
+
+Den senaste stabila versionen finns under [Nuvarande publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)När du återvänder till en äldre version rekommenderas en hemassistentbackup i förväg. Redan installerade äldre versioner avinstalleras inte automatiskt genom att ta bort releaserna.
+
+**Uppdatering:** Off Off Off Home Assistant 2026.11 Du hittar uppdateringar på **Inställningar → uppdateringar**För äldre versioner, installera uppdateringen över HACSTake-off Home Assistant sedan ladda om instrumentbrädan på de använda enheterna.
+
+**Ta bort helt:** Som administratör, ta bort TeddyCloudIntegration under **Inställningar → Enheter och tjänster** och sedan avinstallera dem på marknaden (från 2026.11) eller HACS (till 2026.10). När du tar bort den sista konfigurerade rutan, biblioteket, egna titlar, uppladdningar, bildar arkiv, integrationsmetadata och hanteras automatiskt. TeddyCloud-Card resurser raderade. Pågående bakgrundsuppgifter avslutas i förväg. Om ytterligare lådor är inställda kvarstår de gemensamt nödvändiga uppgifterna.
 
 Personligen skapade instrumentpanelkonfigurationer och manual YAMLResurser ändras inte automatiskt. Utländska bilder och resurser bevaras.
 
@@ -419,11 +443,10 @@ Integrationen tjänar till att hantera och visualisera Tonieboxen och TonieSamli
 
 och GPL-2.0-onlyLicensen för detta projekt omfattar inte utländska varumärken, bilder, ljudfiler eller katalogdata.
 
-Äldre, ursprungligen under MIT publicerade versioner av projektet mirkohd1999 förutom nedan GPL-2.0-only förutsatt att nödvändiga rättigheter finns tillgängliga. De som redan beviljats MITFör dessa äldre versioner kan respektive licens väljas. Innehåll från tredje part och licensvillkoren förblir opåverkade. Detaljer ges i [Licensmeddelanden](NOTICE).
+Äldre, ursprungligen under MIT publicerade versioner av projektet mirkohd1999 förutom nedan GPL-2.0-only förutsatt att nödvändiga rättigheter finns tillgängliga. De som redan beviljats MITFör dessa äldre versioner kan respektive licens väljas. Att ta bort äldre utsläpp och versionstaggar ändrar inte dessa befintliga rättigheter. Innehåll från tredje part och licensvillkoren förblir opåverkade. Detaljer ges i [Licensmeddelanden](NOTICE).
 
 Rättighetshavare kan ställa frågor eller klagomål om mina kontaktmöjligheter GitHubKontaktprofiler till mig.
 
 **Upphovsrätt:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
 
 **Licens:** [GNU General Public License v2.0 endastGPL-2.0-only)](LICENSE) · [Licensmeddelanden](NOTICE) · **Ladda ner:** [Nuvarande publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
-

@@ -1,4 +1,4 @@
-<!-- source-sha256: 46588dd24a43a955858ea3ca1805d0a96f52c5d80d6ec9574a0113b81c01fa4d; generator-sha256: 5f37c7a5e53b40c968f838edda43430415023d1926dc92e96269d70211b892be -->
+<!-- source-sha256: c79fd779113236affd11ff5add07c6698944832d840e54b2c079a46cf8866e1f; generator-sha256: f09f1186c228b86dce177b41a9cb5f90b277ebb0c4857002a32fbdca4b55fe77 -->
 <!-- readme-languages:start -->
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
 <!-- readme-languages:end -->
@@ -29,7 +29,7 @@ Visualizzazione dello stato di riproduzione, immagini di carattere e runtime, ge
 - [Installazione](#installation)
 - [Dashboard](#dashboard)
 - [Luce](#licht)
-- [Self-designing](#selbst-gestalten)
+- [Automodello](#selbst-gestalten)
 - [Tonie- Biblioteca](#tonie-bibliothek)
 - [MQTT e bottoni auricolari](#mqtt-und-ohrtasten)
 - [Immagini e durata](#bilder-und-laufzeit)
@@ -41,15 +41,15 @@ Visualizzazione dello stato di riproduzione, immagini di carattere e runtime, ge
 
 ## Funzioni
 
-| Settore | Possibilità |
+| Settore | Opportunità |
 | --- | --- |
 | Tonieboxen | Automaticamente finita MQTT Riconoscere o aggiungere manualmente; Gestione di più caselle |
 | Riproduzione | Mostra titolo, immagine figura, stato di riproduzione e runtime stimate |
 | Stato off-line | Riconoscere l'attività della scatola mancante e prendere in considerazione i giochi radio attuali in base al loro tempo di esecuzione |
 | Volume | Leggere il volume attuale e impostare limiti di altoparlante e cuffie |
 | LED | Luminosità su off, dimmer o in posti |
-| Luce | Luci on/off e dim nel cruscotto; optional TonieColore e sensore applicato seguire |
-| Stato | Visualizza lo stato della stazione di ricarica e gli eventi del pulsante dell'orecchio |
+| Luce | Attivare e disattivare le lampade nel cruscotto; opzionale TonieColore e sensore applicato seguire |
+| Stato | Visualizza lo stato della stazione di ricarica e gli eventi chiave dell'orecchio |
 | Dashboard | Otto modelli, anteprima dal vivo e blocchi da costruzione liberamente designabili |
 | Biblioteca | Tonies automaticamente raccogliere, cercare, ordinare e gestire insieme |
 | Ascolto dei campioni | Avviare e interrompere i campioni di ascolto disponibili direttamente nel cruscotto |
@@ -61,22 +61,32 @@ Visualizzazione dello stato di riproduzione, immagini di carattere e runtime, ge
 
 ## Installazione
 
+> **Nota a: Home Assistant:** Dalla versione **2026.11** è: HACS come [Mercato (Marketplace)](https://www.home-assistant.io/integrations/marketplace/) direttamente in Home Assistant integrato. Lo troverai sotto **Impostazioni → Marketplace**. Fino alla versione 2026.10, si applicano le versioni precedenti HACS- Istruzione. Già. HACS Le estensioni installate vengono automaticamente adottate durante la modifica. The HACS- Il pulsante sopra funziona ancora.
+
 <a name="voraussetzungen"></a>
 
 ### Condizioni
 
 - Home Assistant Arredato [MQTTIntegrazione](https://www.home-assistant.io/integrations/mqtt/)
 - Uno [TeddyCloudServer](https://github.com/toniebox-reverse-engineering/teddycloud)che TonieboxDati sulla MQTTBroker invia
-- [HACS](https://www.hacs.xyz/) Per l'installazione consigliata
+- [Mercato](https://www.home-assistant.io/integrations/marketplace/) Fuori. Home Assistant 2026.11 o [HACS](https://www.hacs.xyz/) per le versioni più vecchie per l'installazione consigliata
 - Accesso a Internet se immagini, runtime e campioni di ascolto devono essere caricati dal catalogo online
 
 L'integrazione utilizza l'esistente MQTT-connessione Home Assistant. Altre MQTT-I dati di accesso non sono richiesti. Lei sarà come **Integrazione** installato, non come componente aggiuntivo.
 
-<a name="direkt-über-hacs"></a>
+<a name="direkt-über-den-marktplatz-ab-home-assistant-202611"></a>
 
-### Direttamente sopra HACS
+### Direttamente tramite il mercato (off) Home Assistant 2026.11)
 
-1. Fare clic su **Aperto HACS Repository**- Pulsante in alto o aperto HACS e ricerca per **TeddyCloud Home Assistant Integrazione**.
+1. Apertura **Impostazioni → Marketplace** O usarlo per usarlo. HACS- Button sopra.
+2. Ricerca per **TeddyCloud Home Assistant Integrazione**Aprire il colpo e scegliere **Installazione**.
+3. Seguire il dialogo di configurazione. Scegli **Ricerca automatica** o **Aggiungere manualmente** e impostare il nome della scatola e il colore della scatola. Se non appare un dialogo di configurazione, apri **Impostazioni → Dispositivi & Servizi → Aggiungi integrazione**. Take-off Home Assistant nuovo se necessario.
+
+<a name="direkt-über-hacs-bis-home-assistant-202610"></a>
+
+### Direttamente sopra HACS (totale) Home Assistant 2026.10)
+
+1. Fare clic su **Apri HACS Repository**- Pulsante in alto o aperto HACS e ricerca per **TeddyCloud Home Assistant Integrazione**.
 2. Aprire il colpo e scaricare l'ultima versione pubblicata.
 3. **Take-off Home Assistant nuovo.**
 4. Apertura **Impostazioni → Dispositivi & Servizi → Aggiungi integrazione**.
@@ -87,9 +97,13 @@ Interruttore Toniebox per la ricerca automatica o impostare una cifra. Senza MQT
 
 <a name="alternative-benutzerdefiniertes-repository"></a>
 
-### alternativa: repository personalizzato
+### Alternativa: repository personalizzato
 
-Se l'integrazione nel vostro HACS-La ricerca non appare:
+Se l'integrazione non appare nella ricerca, aggiungere il repository manualmente.
+
+**Fuori Home Assistant 2026.11:** Apertura **Impostazioni → Marketplace → Aggiungere tramite link** (Inglese: Aggiungere dal link), dare il seguente indicato GitHub- Vestiti e conferma. Invita te stesso quando hai chiamato GitHub-Account. Selezionare il tipo se necessario **Integrazione** Quindi installare la voce.
+
+**Fino a Home Assistant 2026.10:**
 
 1. Apertura **HACS → ⋮ → repository personalizzati**.
 2. Inserisci questo indirizzo:
@@ -102,19 +116,19 @@ Se l'integrazione nel vostro HACS-La ricerca non appare:
 4. Ricerca in HACS dopo **TeddyCloud Home Assistant Integrazione** Scarica l'ultima versione pubblicata.
 5. Take-off Home Assistant Rinnovare e riallineare l'integrazione **Impostazioni → Dispositivi e servizi** Uno.
 
-<a name="manuell-ohne-hacs"></a>
+<a name="manuell-ohne-marktplatz-oder-hacs"></a>
 
-### Manualmente senza HACS
+### Manualmente senza mercato, o HACS
 
-1. Caricare il codice sorgente del [Pubblicazione attuale](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) giù.
-2. Copie `custom_components/teddycloud_homeassistant` dopo `/config/custom_components/`.
+1. Caricare il funzionario [Pacchetto di installazione `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) giù.
+2. Sbloccare il contenuto del pacchetto ZIP direttamente dopo `/config/custom_components/teddycloud_homeassistant/`. Creare la cartella se necessario. Il file `manifest.json` Deve essere direttamente in questa cartella.
 3. Take-off Home Assistant Rinnovare e incorporare l'integrazione **Impostazioni → Dispositivi e servizi** Inoltre.
 
 ## Dashboard
 
 L'integrazione integra automaticamente la propria risorsa di carta in dashboard di archiviazione quando possibile.
 
-1. Aprire una dashboard e scegliere **Modificare → Aggiungere la mappa**.
+1. Aprire una dashboard e scegliere **Modifica → Aggiungi mappa**.
 2. Scegli **TeddyCloud Home Assistant Integrazione**.
 3. Scegli Toniebox e presentazione. Con una sola casella di corrispondenza, di solito viene selezionata automaticamente.
 4. Controllare l'anteprima e salvare la carta.
@@ -128,13 +142,13 @@ L'integrazione integra automaticamente la propria risorsa di carta in dashboard 
 | **Piastrelle** | Immagine, titolo e stato come piastrelle |
 | **Stato** | Riproduzione, stazione di ricarica, volume e pulsanti auricolari |
 | **Settlement** | limite di altoparlante, limite di cuffie e LED |
-| **Self-designing** | Blocchi di costruzione propri, ordine e larghezze |
+| **Automodello** | Blocchi di costruzione propri, ordine e larghezze |
 
 <a name="einblicke"></a>
 
 ### Visite
 
-| Musica | Self-designing | Settlement |
+| Musica | Automodello | Settlement |
 | :---: | :---: | :---: |
 | <img src="docs/images/dashboard-player.png" alt="Musikansicht mit Toniebox und Wiedergabestatus" width="280"> | <img src="docs/images/dashboard-custom.png" alt="Eigene Zusammenstellung mit Bild, Titel und Laufzeit" width="280"> | <img src="docs/images/dashboard-settings.png" alt="Lautsprecherlimit, Kopfhörerlimit und LED-Helligkeit" width="280"> |
 
@@ -153,19 +167,19 @@ La scheda del giocatore che TonieGli editor di librerie e carte seguono la lingu
 
 Il controllo della luce è esclusivamente su questa propria carta. The TonieboxLe carte non contengono il controllo della luce. Il dimmer controlla solo lampade con funzione di luminosità; al 0% sono spente.
 
-L'automatico è fuori all'inizio. Attivali con **Accensione automatica**; la loro condizione viene mantenuta dopo riavviamento. Utilizza i sensori esistenti **Tonie Fascicolo** e **TonieColore**: Una figura sovrapposta accende la luce. Dopo la rimozione o la scadenza del tempo di gioco stimato, la luce si spegne. Questo vale anche non appena la casella viene segnalato come offline; normale ritardo offline rimane.
+L'automatico è fuori all'inizio. Attivali con **Accensione automatica**; la loro condizione viene mantenuta dopo riavviamento. Utilizza i sensori esistenti **Tonie Fascicolo** e **TonieColore**: Una figura sovrapposta accende la luce. Dopo la rimozione o la scadenza del tempo di riproduzione stimato, la luce si spegne. Questo vale anche non appena la casella viene segnalato come offline; normale ritardo offline rimane.
 
-L'esistente TonieIl sensore di colore preferisce un punto chiaramente colorato della figura. Sfondi di immagine di colore singolo al bordo dell'immagine sono mascherati in questo riconoscimento di colore chiaro. Ad esempio, Benjamin usa un colore dei suoi vestiti invece di rappresentare il grigio come una luce della lampada bianca. La scheda mostra il colore della luce utilizzato e lo stato automatico. Nelle figure senza superfici colorate, il colore della luce può ancora essere neutro.
+L'esistente TonieIl sensore di colore preferisce un punto chiaramente colorato della figura. Sfondi immagine a colori singolo al bordo immagine sono mascherati in questo riconoscimento di colore chiaro. Ad esempio, Benjamin usa un colore dei suoi vestiti invece di rappresentare il grigio come una lampada bianca. La scheda mostra il colore della luce utilizzato e lo stato automatico. Nelle figure senza superfici colorate, il colore della luce può ancora essere neutro.
 
-The TonieSensore di colore e suo attributo `rgb_color` fornire lo stesso colore migliorato che la luce utilizza anche. Nessun altro sensore è richiesto. Durante i cambiamenti di colore, la luminosità della lampada viene mantenuta.
+The TonieSensore di colore e suo attributo `rgb_color` fornire lo stesso colore migliorato che la luce utilizza anche. Nessun altro sensore è richiesto. In caso di variazioni di colore, la luminosità della lampada viene mantenuta.
 
-Senza un colore di figura valido, il colore della luce precedente viene mantenuto. Le lampade senza funzione di colore possono ancora essere attivate/disattivate e, se supportate, dimmerse. L'illuminazione manuale funziona anche quando segnalato offline Toniebox. Controllo con spegnimento automatico Tonie- Non cambiare la luce.
+Senza un colore di figura valido, il colore della luce precedente è mantenuto. Le lampade senza funzione di colore possono ancora essere attivate/disattivate e, se supportate, dimmerse. L'illuminazione manuale funziona anche quando segnalato offline Toniebox. Controllo con spegnimento automatico Tonie- Non cambiare la luce.
 
 <a name="selbst-gestalten"></a>
 
-## Self-designing
+## Automodello
 
-Seleziona nell'editor della scheda **Self-designing**. Attivare i blocchi di costruzione desiderati e ordinarli con **↑ / ↓**.
+Selezionare nell'editor della scheda **Automodello**. Attivare i blocchi di costruzione desiderati e ordinarli con **↑ / ↓**.
 
 Immagine disponibile/Toniebox, nome del titolo e della scatola, stato della riproduzione, stazione di ricarica, runtime/progress, volume corrente, limite dell'altoparlante, limite delle cuffie, LED-Brightness e bottoni auricolari.
 
@@ -203,7 +217,7 @@ section_widths:
   led: 2
 ```
 
-Sostituisci l'entità di esempio con il tuo ID effettivo sotto **Impostazioni → Dispositivi & Servizi → Entità**. Ulteriori identificatori del modulo sono `progress`, `volume`, `speaker`, `headphone` e `ears`.
+Sostituisci l'entità di esempio con il tuo ID effettivo sotto **Impostazioni → Dispositivi e servizi → Entità**. Ulteriori identificatori del modulo sono `progress`, `volume`, `speaker`, `headphone` e `ears`.
 
 </details>
 
@@ -211,17 +225,17 @@ Sostituisci l'entità di esempio con il tuo ID effettivo sotto **Impostazioni �
 
 ## Tonie- Biblioteca
 
-**Il tuo Tonies – automaticamente raccolti e chiaramente disposti in un unico luogo.**
+**Il tuo Tonies – automaticamente raccolti e chiari in un unico luogo.**
 
 ![Tonie-Bibliothek mit Figuren, Hörproben-Buttons und farbiger Markierung der zuletzt gehörten Figur](docs/images/tonie-bibliothek.png?v=3e78dd449471)
 
-La biblioteca è la sua carta di cruscotto. Conservato Tonies rimane visibile anche se non Toniebox è acceso.
+La biblioteca è la sua carta di cruscotto. Conservazione Tonies rimane visibile anche se non Toniebox è acceso.
 
 <a name="einrichten"></a>
 
 ### Impostazione
 
-Apre un amministratore dashboard **Modificare → Aggiungere la mappa**, scegliere **TeddyCloud Tonie- Biblioteca** E salva la carta.
+Apre un amministratore dashboard **Modifica → Aggiungi mappa**, scegliere **TeddyCloud Tonie- Biblioteca** e salvare la carta.
 
 Per una scheda manuale:
 
@@ -237,7 +251,7 @@ type: custom:teddycloud-tonie-library-card
 - **Nascondi suoni di sistema:** I jingles di avvio riconosciuti e gli annunci di sistema non appaiono nella raccolta.
 - **Ordinazione:** Spesso udito Tonies sopra. Il numero si basa su nuove rilevazioni o elenchi.
 - **Ricerca:** Il campo di ricerca filtra la raccolta comune per titolo.
-- **Lavorazione:** Gli amministratori possono personalizzare il titolo, runtime e immagine. Indirizzi di immagine e JPG-, PNG- e WebP- Carica fino a 2 MB.
+- **Lavorazione:** Gli amministratori possono personalizzare il titolo, runtime e immagine. Supporto per gli indirizzi di immagine e JPG-, PNG- e WebP- Carica fino a 2 MB.
 - **Aggiungi manualmente:** Gli amministratori possono Tonies Aggiungi un documento audio.
 - **Cancella:** Gli utenti registrati possono rimuovere le voci dopo la conferma.
 
@@ -245,13 +259,13 @@ L'ID audio non viene visualizzato sulle piastrelle. Gli amministratori li trovan
 
 <a name="hörproben-direkt-im-dashboard"></a>
 
-### Ascolto campioni direttamente nel cruscotto
+### Ascoltare direttamente il cruscotto
 
-In Tonies Appare con il campione dell'orecchio disponibile **▶ Test di ascolto** proprio accanto alle altre azioni della piastrella. All'inizio, il pulsante cambia **■ Stop**. Il test di ascolto viene giocato sul dispositivo in cui il cruscotto è aperto. Non c'è alcun lettore aggiuntivo, barra di progresso, tempo o menu di riproduzione. Quando si avvia un altro test di ascolto o si lascia il cruscotto, la riproduzione corrente termina. Nessun sito web esterno sarà aperto.
+In Tonies Appare con il campione dell'orecchio disponibile **▶ Test di ascolto** proprio accanto alle altre azioni della piastrella. All'inizio, il pulsante cambia **■ Stop**. Il test di ascolto è giocato sul dispositivo in cui il cruscotto è aperto. Non c'è altro lettore, barra di progresso, tempo o menu di riproduzione. Quando si avvia un altro test di ascolto o si lascia il cruscotto, la riproduzione corrente termina. Nessun sito web esterno sarà aperto.
 
 L'unica fonte è la [catalogo tonies-json](https://github.com/toniebox-reverse-engineering/tonies-json). L'ID audio determina il campione di ascolto e quindi la versione del contenuto e la lingua. Senza un catalogo chiaro colpito e memorizzato link campione di ascolto, non appare alcun pulsante.
 
-I dati del catalogo sono regolarmente aggiornati. Con **Aggiornamento dei campioni dell'udito** Il confronto per la collezione esistente può anche essere avviato manualmente. L'integrazione memorizza solo il link al campione di ascolto. I file audio non sono né scaricati né scaricati Home Assistant o TeddyCloud memorizzato. Il browser carica il campione solo direttamente tramite HTTPS durante la riproduzione.
+I dati del catalogo sono regolarmente aggiornati. Con **Aggiornamento dei campioni dell'udito** Il confronto per la collezione esistente può anche essere avviato manualmente. L'integrazione memorizza solo il link al campione di ascolto. I file audio non vengono scaricati né scaricati Home Assistant o TeddyCloud memorizzato. Il browser carica il campione solo direttamente tramite HTTPS durante la riproduzione.
 
 I campioni di ascolto sono disponibili per gli amministratori e per i normali utenti registrati. Non sarai sulla Toniebox giocato indietro e cambiare né la frequenza né la marcatura dell'ultima figura udita.
 
@@ -272,10 +286,10 @@ Gli ID audio che il catalogo assegna in modo unico allo stesso contenuto sono pr
 Gli amministratori possono essere trovati in fondo alla scheda della libreria **Salvare e ripristinare la libreria**.
 
 - **Scarica la sicurezza** Crea un file ZIP con caratteri, titoli propri, runtime, colori, assegnazioni di ID audio confermate, contatori e immagini di carattere memorizzate. Gli indirizzi di immagini esterni e i campioni uditivi rimangono link; i file audio non vengono memorizzati. Gli ID della scatola e gli stati di riproduzione corrente non vengono trasmessi.
-- **Importazione della sicurezza** Controlla il file e mostra in primo luogo il numero di voci, immagini e conflitti nuovi e esistenti. Fino ad allora, la biblioteca non sarà cambiata.
-- **Applicare l'importazione ora** Per impostazione predefinita, aggiunge nuove voci e informazioni mancanti. I dati esistenti sono conservati. La sostituzione è: **Le informazioni esistenti sovrascrivono esplicitamente con il backup** essere attivato. I contatori di riconoscimento non vengono aggiunti all'importazione ripetuta.
+- **Importazione della sicurezza** Controllare il file e prima mostrare il numero di voci, immagini e conflitti nuovi e esistenti. Fino ad allora, la biblioteca non sarà cambiata.
+- **Applicare l'importazione ora** Per impostazione predefinita, aggiunge nuove voci e informazioni mancanti. Le informazioni esistenti sono conservate. La sostituzione è: **Le informazioni esistenti sovrascrivono esplicitamente con il backup** essere attivato. I contatori di riconoscimento non vengono aggiunti all'importazione ripetuta.
 
-L'anteprima è valida per dieci minuti ed è legata alla sessione di amministratore e allo stato della libreria controllata. Per le modifiche intermedie **Controlla di nuovo** Vota. Sono supportati un massimo di 32 MB ZIP, 64 MB di dati imballati e 5.000 voci. Le immagini salvate vengono trasferite alla memoria di immagine privata quando importate. Il formato ZIP è un backup libreria portatile e completa il backup completo del sistema di Home Assistant.
+L'anteprima è valida per dieci minuti ed è legata alla sessione di amministratore e allo stato della libreria controllata. Per le modifiche intermedie **Controlla di nuovo** Vota. Sono supportati un massimo di 32 MB ZIP, 64 MB di dati imballati e 5.000 voci. Le immagini salvate vengono trasferite alla memoria di immagine privata quando importate. Il formato ZIP è un backup libreria portatile e completa il backup completo di Home Assistant.
 
 <a name="berechtigungen"></a>
 
@@ -283,8 +297,8 @@ L'anteprima è valida per dieci minuti ed è legata alla sessione di amministrat
 
 | Azione | Amministratori | Utenti registrati normali |
 | --- | :---: | :---: |
-| Visualizza e ricerca raccolta | ✓ | ✓ |
-| Giocare campioni di ascolto nel cruscotto | ✓ | ✓ |
+| Visualizza e cerca la collezione | ✓ | ✓ |
+| Gioca ad ascoltare i campioni nel cruscotto | ✓ | ✓ |
 | Tonies Cancella | ✓ | ✓ |
 | Tonies Aggiungere manualmente | ✓ | — |
 | Biblioteca di esportazione e importazione | ✓ | — |
@@ -325,13 +339,13 @@ L'integrazione cerca immagini, runtime e campioni di ascolto nell'ID audio [Toni
 
 ### Archiviazione immagine protetta
 
-Immagini di figura e librerie proprie sono sotto `/config/.storage/teddycloud_homeassistant/images/` e non sono pubblici `/local/` fornito. L'integrazione li consegna tramite un endpoint di assistente domestico autenticato. Le schede del cruscotto utilizzano indirizzi di immagine firmati di breve durata e li rinnovano automaticamente.
+Immagini e librerie proprie sono sotto `/config/.storage/teddycloud_homeassistant/images/` e non sono pubblici `/local/` fornito. L'integrazione li consegna tramite un endpoint di assistente domestico autenticato. Le schede del cruscotto utilizzano indirizzi di immagine firmati di breve durata e li rinnovano automaticamente.
 
-La ricerca di immagini MQTT e gli indicatori di stato funzionano con un indice di memoria. Gli accessi ai file vengono eseguiti nell'esecutore Home Assistant in modo che i supporti di memorizzazione lenti non blocchino il loop eventi Home Assistant.
+La ricerca di immagini MQTT e gli indicatori di stato funzionano con un indice di memoria. Gli accessi ai file vengono eseguiti nell'esecutore dell'assistente di casa in modo che i supporti di memorizzazione lenti non blocchino il loop dell'evento dell'assistente di casa.
 
 Consapevolmente memorizzato indirizzi di immagine esterni e propri `/local/`I file al di fuori delle directory di integrazione rimangono sotto il vostro controllo e non saranno cambiati.
 
-Se TeddyCloud indirizzi di immagine non accessibili come `http://localhost/...` Segnala, controlla le opzioni di integrazione **TeddyCloudIndirizzo per immagini di copertura**.
+Se TeddyCloud indirizzi di immagine non accessibili come `http://localhost/...` Segnala, controlla le opzioni di integrazione **TeddyCloudIndirizzo per le immagini di copertura**.
 
 <a name="fehlerbehebung"></a>
 
@@ -351,7 +365,7 @@ Le impostazioni normali possono essere trovate sotto **Configurazione → Tonieb
 
 ### Riconoscimento delle cifre
 
-I messaggi di titolo e immagine vengono raccolti brevemente in modo che arrivi a velocità diverse MQTTi messaggi vengono elaborati insieme. Durante la perdita di peso, l'assegnazione corrente viene svuotata; i caratteri memorizzati rimangono nella libreria. I titoli propri e i risultati chiari del catalogo hanno la priorità. Non chiaro o contraddittorio MQTTI messaggi non sovrascrivono le assegnazioni note.
+I messaggi di titolo e immagine vengono raccolti brevemente in modo che arrivi a velocità diverse MQTTi messaggi vengono elaborati insieme. Durante la perdita di peso, l'assegnazione corrente è svuotata; i caratteri memorizzati rimangono nella libreria. I titoli propri e i risultati chiari del catalogo hanno la priorità. Non chiaro o contraddittorio MQTTI messaggi non sovrascrivono le assegnazioni conosciute.
 
 Se un ID audio non è univocamente riconosciuto, può apparire temporaneamente senza un titolo o un'immagine. Gli stessi titoli da soli non portano alla fusione o all'eliminazione delle voci.
 
@@ -359,7 +373,7 @@ Se un ID audio non è univocamente riconosciuto, può apparire temporaneamente s
 
 Il riconoscimento in linea utilizza TeddyCloud Data riportata **Lastlakes**. I messaggi ripetuti con lo stesso tempo non tengono la scatola online. Se manca un valore LastSeen valido, la reception serve fresco MQTT- Notifiche come sostituto.
 
-Durante un nuovo inizio di riproduzione riconosciuto, la scatola rimane con un noto Tonie- Durata fino alla **estremità stimata plus 2 minuti buffer** online. I messaggi ripetuti "gioca" non riavviano questo periodo. Durante la rimozione della figura o durante un messaggio di arresto, la protezione di runtime termina.
+Durante un nuovo inizio di riproduzione riconosciuto, la scatola rimane con un noto Tonie- Durata fino alla **estremità stimata plus 2 minuti buffer** online. I messaggi ripetuti "gioca" non riavviano questo periodo. Durante la rimozione della figura o durante un messaggio di arresto, la protezione runtime termina.
 
 Il tempo di attesa normale è **5 minuti** e può essere posizionato per scatola sotto **Impostazioni → Dispositivi e servizi → TeddyCloud Home Assistant Integrazione → Configure → Offline dopo l'attività di box mancante** su **da 1 a 120 minuti** assumere. Poi la mappa mostra **Toniebox offline**. Il colore della scatola selezionato viene mantenuto nel display offline.
 
@@ -367,7 +381,7 @@ Il display è una stima. Se la scatola viene disattivata durante una riproduzion
 
 <a name="toniebox-wird-nicht-gefunden"></a>
 
-### Toniebox non si trova
+### Toniebox non trovato
 
 Accendere la scatola o impostare una figura. Controlla che: MQTT-I messaggi arrivano sotto il prefisso appropriato e il corretto ID scatola. Se necessario, è possibile aggiungere l'ID scatola manualmente.
 
@@ -375,7 +389,7 @@ Accendere la scatola o impostare una figura. Controlla che: MQTT-I messaggi arri
 
 ### Scheda mancante o non caricata
 
-Take-off Home Assistant Ricarica dopo l'installazione e ricarica il cruscotto. Con dashboard di archiviazione, l'integrazione gestisce automaticamente la sua risorsa di carta. In YAMLLe risorse gestite devono inserire manualmente l'indirizzo del modulo JavaScript fornito dall'integrazione.
+Take-off Home Assistant Ricarica dopo l'installazione e ricarica il cruscotto. Con dashboard di archiviazione, l'integrazione gestisce automaticamente la sua risorsa carta. In YAMLLe risorse gestite devono inserire manualmente l'indirizzo del modulo JavaScript fornito dall'integrazione.
 
 Per la biblioteca, il tipo di carta è `custom:teddycloud-tonie-library-card`per il quale Toniebox `custom:teddycloud-homeassistant-card`.
 
@@ -389,21 +403,31 @@ Mettere una figura su un acceso Toniebox. Prova in **Strumenti di sviluppo → C
 
 ### Immagine, titolo o durata mancante
 
-Controllare gli attributi del lettore multimediale `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` e `duration_source`. Ulteriori informazioni sono fornite **Impostazioni → Sistema → Protocolli**. “Stato segreto” non sostituisce ricevuto MQTTdati.
+Controllare gli attributi del lettore multimediale `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` e `duration_source`. Ulteriori informazioni sono fornite **Impostazioni → Sistema → Protocolli**. “Stato del sedile” non sostituisce ricevuto MQTTdati.
 
 <a name="einstellungen-werden-nicht-sofort-übernommen"></a>
 
 ### Le impostazioni non sono immediatamente adottate
 
-I controller cambiano limiti di volume e LED- Bene. I comandi possono essere dati solo al prossimo *Controllo della freschezza* diventare efficace. Il feedback dalla casella conferma la modifica.
+I controller cambiano i limiti di volume e LED- Bene. I comandi non possono essere dati fino al prossimo *Controllo della freschezza* diventare efficace. Il feedback dalla casella conferma la modifica.
 
 <a name="updates-und-support"></a>
 
 ## Aggiornamenti e Supporto
 
-**Aggiornamento:** Installare la versione offerta tramite HACS, inizio Home Assistant Ricaricare il cruscotto sui dispositivi utilizzati.
+**Versioni disponibili (dal 12 dicembre 2026):**
 
-**Rimuovere completamente:** Come amministratore, rimuovere il TeddyCloud- Integrazione sotto **Impostazioni → Dispositivi e servizi** Quindi disinstallarli in HACS. Quando si rimuove l'ultima casella configurata, la libreria, i propri titoli, upload, archivio di figurine, metadati di integrazione, e gestita automaticamente TeddyCloud- Risorse della carta cancellate. I compiti di sfondo in corso sono terminati in anticipo. Se vengono istituiti ulteriori caselle, rimangono i dati richiesti congiuntamente.
+| Versione | Stato |
+| --- | --- |
+| [V0.7.0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Versione stabile attuale dello stato menzionato |
+| [Voce principale:](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Versione di Fallback |
+| v0.6.10 e più vecchi | Non più disponibile come tag di rilascio o versione |
+
+L'ultima versione stabile può essere trovata sotto [Pubblicazione attuale](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest). Quando si torna a una versione più vecchia, un backup assistente domestico è consigliato in anticipo. Le versioni precedenti già installate non vengono disinstallate automaticamente rimuovendo le release.
+
+**Aggiornamento:** Fuori Home Assistant 2026.11 troverete aggiornamenti su **Impostazioni → Aggiornamenti**. Per le versioni precedenti, installare l'aggiornamento sopra HACS. Take-off Home Assistant poi ricaricare il cruscotto sui dispositivi utilizzati.
+
+**Rimuovere completamente:** Come amministratore, rimuovere il TeddyCloudIntegrazione sotto **Impostazioni → Dispositivi e servizi** e poi disinstallarli sul mercato (dal 2026.11) o in HACS (fino al 2026.10). Quando si rimuove l'ultima casella configurata, la libreria, i propri titoli, upload, archivio di figurine, metadati di integrazione, e gestito automaticamente TeddyCloud- Risorse della carta cancellate. I compiti di sfondo in corso sono terminati in anticipo. Se vengono istituiti ulteriori caselle, rimangono i dati richiesti congiuntamente.
 
 Personalmente creato configurazioni del cruscotto e manuale YAMLLe risorse non vengono automaticamente modificate. Sono conservate immagini e risorse straniere.
 
@@ -419,15 +443,14 @@ Non vi è alcun collegamento commerciale con tonies GmbH o altri titolari di dir
 
 Tutte le marche, i nomi dei prodotti, le immagini delle figure e i campioni di ascolto appartengono ai rispettivi titolari dei diritti.
 
-L'integrazione serve alla gestione e alla visualizzazione di Tonieboxen e TonieCollezioni. Non è destinato a aggirare le misure di protezione delle copie o a distribuire contenuti protetti da copyright.
+L'integrazione serve la gestione e la visualizzazione di Tonieboxen e TonieCollezioni. Non è destinato a aggirare le misure di protezione delle copie o a distribuire contenuti protetti da copyright.
 
-The GPL-2.0-onlyLa licenza di questo progetto non si estende a marche straniere, immagini, file audio o dati di catalogo.
+The GPL-2.0-only-L'entità di questo progetto non si estende a marche straniere, immagini, file audio o dati di catalogo.
 
-Più vecchio, originariamente sotto MIT versioni pubblicate del progetto sono mirkohd1999 in aggiunta di seguito GPL-2.0-only a condizione che i diritti necessari siano disponibili. Quelli già concessi MIT- I diritti rimangono; per queste versioni precedenti, la rispettiva licenza può essere selezionata. Il contenuto di terze parti e le sue condizioni di licenza rimangono inalterate. I dettagli sono dati nel [Avviso di licenza](NOTICE).
+Più vecchio, originariamente sotto MIT versioni pubblicate del progetto sono mirkohd1999 in aggiunta di seguito GPL-2.0-only a condizione che i diritti necessari siano disponibili. Quelli già concessi MIT- I diritti rimangono; per queste versioni precedenti, la rispettiva licenza può essere selezionata. La rimozione di versioni precedenti e tag di versione non cambia questi diritti esistenti. Il contenuto di terze parti e le sue condizioni di licenza rimangono inalterate. I dettagli sono dati nel [Avviso di licenza](NOTICE).
 
-I titolari dei diritti possono porre domande o reclami sulle possibilità di contatto dei miei GitHubContatta i profili per me.
+I titolari dei diritti possono rispondere a domande o reclami sulle possibilità di contatto dei miei GitHubContatta i profili per me.
 
 **Diritto d'autore:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
 
 **Licence:** [Licenza Pubblica Generica GNU v2.0 soloGPL-2.0-only)](LICENSE) · [Avviso di licenza](NOTICE) · **Download:** [Pubblicazione attuale](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
-

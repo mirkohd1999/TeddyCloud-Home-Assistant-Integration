@@ -1,4 +1,4 @@
-<!-- source-sha256: 46588dd24a43a955858ea3ca1805d0a96f52c5d80d6ec9574a0113b81c01fa4d; generator-sha256: 5f37c7a5e53b40c968f838edda43430415023d1926dc92e96269d70211b892be -->
+<!-- source-sha256: c79fd779113236affd11ff5add07c6698944832d840e54b2c079a46cf8866e1f; generator-sha256: f09f1186c228b86dce177b41a9cb5f90b277ebb0c4857002a32fbdca4b55fe77 -->
 <!-- readme-languages:start -->
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
 <!-- readme-languages:end -->
@@ -11,7 +11,7 @@
 
 **Vaše Tonieboxen a TonieSbírka přímo v Home Assistant.**
 
-Zobrazovat stav přehrávání, obrázky znaků a runtimes, spravovat limity hlasitosti a LED-Jasnost a design palubní desky s odpovídajícími kartami.
+Zobrazovat stav přehrávání, obrázky znaků a runtimes, spravovat limity hlasitosti a LEDJasnost a design palubní desky s odpovídajícími kartami.
 
 [![Aktuelle Version](https://img.shields.io/github/v/release/mirkohd1999/TeddyCloud-Home-Assistant-Integration?label=Version)](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
 [![Lizenz: GPL-2.0-only](https://img.shields.io/badge/Lizenz-GPL--2.0--only-blue)](LICENSE)
@@ -45,7 +45,7 @@ Zobrazovat stav přehrávání, obrázky znaků a runtimes, spravovat limity hla
 | --- | --- |
 | Tonieboxen | Automaticky přes MQTT Rozpoznávat nebo přidávat ručně; Správa více krabic |
 | Reproduction | Zobrazit název, obrázek obrázku, stav přehrávání a odhadovaný runtime |
-| Stav offline | Rozpoznávat chybějící činnost rámečků a zvážit současné rádiové hry na základě doby jejich chodu |
+| Stav offline | Rozpoznávat chybějící činnost boxu a zvážit současné rozhlasové hry na základě jejich doby provozu |
 | Objem | Čtěte aktuální hlasitost a nastavte reproduktor a limity sluchátek |
 | LED | Osvětlení vypnuto, tlumeno nebo na místech |
 | Světlo | Aktivovat a ztlumit lampy v přístrojové desce; nepovinné TonieBarevný a aplikovaný senzor sledovat |
@@ -55,11 +55,13 @@ Zobrazovat stav přehrávání, obrázky znaků a runtimes, spravovat limity hla
 | Vzorky pro poslech | Spustit a zastavit dostupné odposlouchávací vzorky přímo na palubní desce |
 | Jazyky | Automaticky zobrazit mapy přístrojové desky ve 14 jazycích |
 
-**Omezení:** Přehrát / Pauza a aktuální objem Toniebox nelze ovládat na dálku. Spolehlivé procento baterií a skutečná poloha přehrávání nejsou k dispozici. Uvedený pokrok se odhaduje. Hlášený stav nabíjecí stanice nepotvrzuje aktivní proces nabíjení. omezení objemu a LED-Nastavení lze provést pouze *Kontrola čerstvosti* s Toniebox být účinné.
+**Omezení:** Přehrát / Pauza a aktuální objem Toniebox nelze ovládat na dálku. Spolehlivé procento baterií a skutečná poloha přehrávání nejsou k dispozici. Uvedený pokrok se odhaduje. Hlášený stav nabíjecí stanice nepotvrzuje aktivní proces nabíjení. omezení objemu a LED-Nastavení lze provést pouze na následující *Kontrola čerstvosti* s Toniebox být účinné.
 
 <a name="installation"></a>
 
 ## Instalace
+
+> **Poznámka k: Home Assistant:** Od verze **2026.11** je: HACS jako [Marketplace (Marketplace)](https://www.home-assistant.io/integrations/marketplace/) přímo v Home Assistant integrovaný. Najdete ho pod **Nastavení → Obchodní místo**. Až do verze 2026.10 včetně platí předchozí verze HACS- Návod. Už je konec. HACS Při změně se automaticky přijímají nainstalovaná rozšíření. • HACS- Tlačítko nahoře pořád funguje.
 
 <a name="voraussetzungen"></a>
 
@@ -67,14 +69,22 @@ Zobrazovat stav přehrávání, obrázky znaků a runtimes, spravovat limity hla
 
 - Home Assistant S nábytkem [MQTTIntegrace](https://www.home-assistant.io/integrations/mqtt/)
 - Jedna. [TeddyCloudServery](https://github.com/toniebox-reverse-engineering/teddycloud), které TonieboxÚdaje o MQTTBroker posílá
-- [HACS](https://www.hacs.xyz/) Pro doporučenou instalaci
+- [Marketplace](https://www.home-assistant.io/integrations/marketplace/) vypnuto Home Assistant 2026.11 nebo [HACS](https://www.hacs.xyz/) pro starší verze domácí asistentky pro doporučenou instalaci
 - Přístup k internetu, pokud mají být obrázky, runtimes a odposlouchávací vzorky načteny z online katalogu
 
-Integrace využívá stávající MQTT- spojení Home Assistant. Dodatečné MQTT- Údaje o přístupu nejsou vyžadovány. Bude jako **Integrace** instalován, ne jako add- on.
+Integrace využívá stávající MQTTpřipojení Home Assistant. Dodatečné MQTT-Přístup data není vyžadován. Bude jako **Integrace** instalován, ne jako add- on.
 
-<a name="direkt-über-hacs"></a>
+<a name="direkt-über-den-marktplatz-ab-home-assistant-202611"></a>
 
-### Přímo nad HACS
+### Přímo přes trh (off) Home Assistant 2026.11)
+
+1. Otevírání **Nastavení → Obchodní místo** Nebo ji použít. HACS- Tlačítko nahoře.
+2. Hledat **TeddyCloud Home Assistant Integrace**Otevřít hit a vybrat **Instalace**.
+3. Sledujte dialog o nastavení. Vyberte **Automatické vyhledávání** nebo **Přidat ručně** a nastavit název a barvu rámečku. Pokud se neobjeví dialog o nastavení, otevřete **Nastavení → Zařízení a služby → Přidat integraci**Vypnout Home Assistant nové v případě potřeby.
+
+<a name="direkt-über-hacs-bis-home-assistant-202610"></a>
+
+### Přímo nad HACS (celkem) Home Assistant 2026.10)
 
 1. Klikněte na **Otevřít HACS Úložiště**-Tlačítko nahoře nebo otevřené HACS a hledat **TeddyCloud Home Assistant Integrace**.
 2. Otevřít hit a stáhnout nejnovější publikovanou verzi.
@@ -89,7 +99,11 @@ Přepnout Toniebox pro automatické vyhledávání nebo nastavení obrázku. Bez
 
 ### Alternativa: Vlastní úložiště
 
-Pokud integrace do vašeho HACS-Hledání se neobjevuje:
+Pokud se integrace v hledání neobjeví, přidejte úložiště ručně.
+
+**Vypnout Home Assistant 2026.11:** Otevírání **Nastavení → Obchodní místo → Přidání přes odkaz** (anglicky: Přidat z odkazu), uveďte níže uvedené GitHub- Adresa a potvrzení. Pozvěte se, když se zavoláte. GitHub- Účet. V případě potřeby vyberte typ **Integrace** Pak nainstalujte záznam.
+
+**Do Home Assistant 2026.10:**
 
 1. Otevírání **HACS → → Vlastní úložiště**.
 2. Zadejte tuto adresu:
@@ -102,12 +116,12 @@ Pokud integrace do vašeho HACS-Hledání se neobjevuje:
 4. Hledat HACS po **TeddyCloud Home Assistant Integrace** Stáhněte si nejnovější publikovanou verzi.
 5. Ukončit Home Assistant Obnovit a přehodnotit integraci **Nastavení → Zařízení a služby** Jedna.
 
-<a name="manuell-ohne-hacs"></a>
+<a name="manuell-ohne-marktplatz-oder-hacs"></a>
 
-### Ručně bez HACS
+### ručně bez trhu nebo HACS
 
-1. Načíst zdrojový kód [Současná publikace](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) Dolů.
-2. Kopie `custom_components/teddycloud_homeassistant` po `/config/custom_components/`.
+1. Obviňte úředníka [Instalační balíček `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) Dolů.
+2. Vybalte obsah balení ZIP přímo po `/config/custom_components/teddycloud_homeassistant/`. Vytvořit složku v případě potřeby. Soubor `manifest.json` Musí být přímo v této složce.
 3. Ukončit Home Assistant Obnovit a začlenit integraci **Nastavení → Zařízení a služby** kromě toho.
 
 <a name="dashboard"></a>
@@ -127,7 +141,7 @@ Integrace automaticky integruje jejich zdroj karet do úložiště palubní desk
 | **Hudba** | TonieObrázek a název |
 | **Kompaktní** | Space-saving strip |
 | **Velký obrázek** | Obrázek, název a doba trvání |
-| **Dlaždice** | Obrázek, název a stav jako dlaždice |
+| **Dlaždice** | Obrázek, název a status jako dlaždice |
 | **Stav** | Přehrávání, nabíjecí stanice, hlasitost a ušní tlačítka |
 | **VÝDAJE** | limit reproduktoru, limit sluchátek a LED |
 | **Self- tvar** | Vlastní stavební kameny, objednávky a šířky |
@@ -151,15 +165,15 @@ Hráčská karta, která TonieKnihovní editoři a editoři karet se řídí jaz
 1. Otevírání **Nastavení → Zařízení a služby → TeddyCloud Home Assistant Integrace → Konfigurace**.
 2. Vybrat pod **Světlo** Jedna nebo více stávajících lamp domácí asistentky a zachránit je.
 3. Otevřete palubní desku a vyberte si **Editace → Přidání mapy → TeddyCloud Světlo**.
-4. Vyberte přidružené Toniebox Vypnout. Samostatná světelná karta nabízí zapnuté / vypnuté tlačítko, ovládání jasu a vypínač pro TonieAutomatické osvětlení.
+4. Vyberte přidružené Toniebox Vypnout. Samostatná světelná karta nabízí tlačítko zapnuto / vypnuto, ovládání jasu a vypínač pro TonieAutomatické osvětlení.
 
 Ovládání světla je výhradně na této vlastní kartě. • TonieboxKarty neobsahují ovládání světla. Stmívač ovládá pouze světelné zdroje s funkcí jasu; při 0% jsou vypnuty.
 
-Automat je ze začátku vypnutý. Aktivujte je **Automatické zapínání**; jejich stav je udržován po restartování. Používá stávající senzory. **Tonie Vydáno** a **TonieBarva**: Nadměrně uložená postava přepíná světlo. Po odstranění nebo uplynutí předpokládané doby přehrávání se světlo vypne. To platí také, jakmile je pole nahlášeno jako offline; zůstává normální offline zpoždění.
+Automat je ze začátku vypnutý. Aktivujte je **Automatické zapínání**; jejich stav je udržován po restartování. Používá stávající senzory. **Tonie Vydáno** a **TonieBarva**: Supposed figura přepne na světlo. Po odstranění nebo uplynutí předpokládané doby přehrávání se světlo vypne. To platí také, jakmile je pole nahlášeno jako offline; zůstává normální offline zpoždění.
 
 Stávající TonieBarevný senzor preferuje jasně barevný bod postavy. Jednobarevné pozadí obrazu na okraji obrázku jsou maskovány v tomto světle rozpoznávání barev. Například, Benjamin používá barvu svého oblečení místo reprezentace šedé jako bílé světlo lampy. Karta ukazuje použitou barvu světla a automatický stav. V obrázcích bez barevných povrchů, barva světla může být stále neutrální.
 
-• TonieBarevný senzor a jeho atribut `rgb_color` poskytují stejnou lepší barvu, kterou světlo také používá. Žádný jiný senzor není nutný. V případě změny barvy je jas lampy zachován.
+• TonieBarevný senzor a jeho atribut `rgb_color` poskytují stejnou lepší barvu, že světlo také používá. Žádný jiný senzor není nutný. V případě změny barvy je jas lampy zachován.
 
 Bez platné barvy obrázku je zachována předchozí barva světla. Světlomety bez barevné funkce mohou být stále zapnuty / vypnuty a pokud jsou podporovány, ztlumeny. Ruční osvětlení funguje také, když je hlášené offline Toniebox. Ovládání s automatickým vypnutím Tonie-Neměň světlo.
 
@@ -213,7 +227,7 @@ Nahradit ukázkový subjekt se skutečným ID pod **Nastavení → Zařízení a
 
 ## Tonie- Knihovna
 
-**Vaše Tonies - automaticky shromažďovány a čištěny na jednom místě.**
+**Vaše Tonies - automaticky shromažďovány a jasně uspořádány na jednom místě.**
 
 ![Tonie-Bibliothek mit Figuren, Hörproben-Buttons und farbiger Markierung der zuletzt gehörten Figur](docs/images/tonie-bibliothek.png?v=3e78dd449471)
 
@@ -247,13 +261,13 @@ Audio ID není zobrazeno na dlaždicích. Administrátoři je najdou při editac
 
 <a name="hörproben-direkt-im-dashboard"></a>
 
-### Poslouchání přímo na palubní desce
+### Poslouchání vzorků přímo v palubní desce
 
-V Tonies Vzhled s dostupným vzorkem ucha **▶ Zkouška poslouchání** hned vedle ostatních akcí dlaždice. Na začátku se tlačítko změní **■ Přestaňte**. Test poslechu se hraje na zařízení, kde je palubní deska otevřena. Neexistuje žádný další hráč, progress bar, čas nebo přehrávání menu. Při spuštění dalšího testu poslechu nebo opuštění palubní desky končí aktuální přehrávání. Žádné externí webové stránky nebudou otevřeny.
+V Tonies Vzhled s dostupným vzorkem ucha **▶ Zkouška poslouchání** hned vedle ostatních akcí dlaždice. Na začátku se tlačítko změní **■ Přestaňte**. Test poslechu se hraje na zařízení, kde je palubní deska otevřena. Neexistuje žádný další hráč, progress bar, čas nebo přehrávání menu. Při spuštění dalšího testu poslechu nebo opuštění palubní desky končí aktuální přehrávání. Žádné externí webové stránky nejsou otevřeny.
 
 Jediný zdroj je [Tonies- json katalog](https://github.com/toniebox-reverse-engineering/tonies-json). Audio ID určuje odposlouchávací vzorek a tím i verzi obsahu a jazyk. Bez jasného katalogového záznamu a uloženého odposlouchávacího odkazu se neobjeví žádné tlačítko.
 
-Údaje z katalogu se pravidelně aktualizují. S **Aktualizace vzorků sluchu** Srovnání existující kolekce lze navíc spustit ručně. Integrace ukládá pouze odkaz na odposlouchávací vzorek. Audio soubory nejsou staženy ani v Home Assistant nebo TeddyCloud uchovávány. Prohlížeč načte vzorek přímo přes HTTPS pouze při přehrávání.
+Údaje z katalogu se pravidelně aktualizují. S **Aktualizace vzorků sluchu** Kromě toho lze srovnání stávající kolekce spustit ručně. Integrace ukládá pouze odkaz na odposlouchávací vzorek. Audio soubory nejsou staženy ani v Home Assistant nebo TeddyCloud uchovávány. Prohlížeč načte vzorek přímo přes HTTPS pouze při přehrávání.
 
 Pro administrátory a běžné uživatele jsou k dispozici vzorky pro poslech. Nebudeš na Toniebox přehrál a nezměnil frekvenci ani označení posledního slyšeného čísla.
 
@@ -274,8 +288,8 @@ Audio ID, že katalog jednoznačně přiřazuje ke stejnému obsahu jsou prezent
 Administrátoři naleznete v dolní části karty knihovny **Uložit a obnovit knihovnu**.
 
 - **Bezpečnost stahování** Vytvoří soubor ZIP s postavami, vlastními tituly, runtimes, barvami, potvrzenými funkcemi audio ID, čítači a uloženými obrázky znaků. Externí adresy obrazu a zvukové vzorky zůstávají odkazy; Audio soubory nejsou uloženy. ID rámečku a aktuální stavy přehrávání se nepředávají.
-- **Dovážející jistota** Zkontrolujte soubor a nejprve zobrazte počet nových a stávajících položek, obrázků a konfliktů. Do té doby se knihovna nezmění.
-- **Aplikujte import nyní** Ve výchozím nastavení přidává nové položky a chybějící informace. Stávající vlastní informace jsou uchovávány. Náhrada je: **Stávající informace explicitně přepínají se zálohou** být aktivován. Čítače rozpoznávání se při opakovaném dovozu nepřidávají.
+- **Dovážející jistota** Zkontroluje soubor a nejprve zobrazí počet nových a stávajících záznamů, obrázků a konfliktů. Do té doby se knihovna nezmění.
+- **Aplikujte import nyní** Ve výchozím nastavení přidává nové položky a chybějící informace. Stávající vlastní informace jsou uchovávány. Náhrada je: **Stávající informace explicitně přepínají se zálohou** být aktivován. Čítače uznání se při opakovaném dovozu nepřidávají.
 
 Náhled je platný po dobu deseti minut a je vázán na administrátorský relaci a stav zaškrtnuté knihovny. Pro dočasné změny prosím **Zkontrolujte znovu** Hlasování. Podporovány jsou maximálně 32 MB ZIP, 64 MB vyložená data a 5000 vstupů. Uložené obrázky se při dovozu přenášejí do soukromé paměti obrazu. Formát ZIP je přenosná záloha knihovny a doplňuje kompletní zálohování systému Home Assistant.
 
@@ -285,7 +299,7 @@ Náhled je platný po dobu deseti minut a je vázán na administrátorský relac
 
 | Akce | Správce | Běžní registrovaní uživatelé |
 | --- | :---: | :---: |
-| Zobrazit a prohledat kolekci | ✓ | ✓ |
+| Zobrazit a hledat sbírku | ✓ | ✓ |
 | Přehrát vzorky poslechu v palubní desce | ✓ | ✓ |
 | Tonies Smazat | ✓ | ✓ |
 | Tonies Přidat ručně | ✓ | — |
@@ -315,13 +329,13 @@ Pro Box poskytuje integraci přehrávače čtecích médií, nastavení pro limi
 | Velké ucho | `VolUp` |
 | Malé ucho | `VolDown` |
 
-Senzory uší se krátce mění po detekci aktivace `pressed` a po jedné sekundě `released`. Uložené uchovávané zprávy nespouští stisknutí klávesy. Displej nepoužívá pulty ani časové razítka. Senzory hlásí provoz na krabici; Jejich aktuální objem nelze ovládat na dálku.
+Senzory uší se krátce mění při detekci aktivace `pressed` a po jedné sekundě `released`. Uložené uchovávané zprávy nespouští stisknutí klávesy. Displej nepoužívá pulty ani časové razítka. Senzory hlásí provoz na krabici; Jejich aktuální objem nelze ovládat na dálku.
 
 <a name="bilder-und-laufzeit"></a>
 
 ## Obrázky a doba trvání
 
-Integrace hledá obrázky, runtimes a vzorky poslechu v audio ID [ToniesKatalog](https://github.com/toniebox-reverse-engineering/tonies-json). Pokud chybí jasný hit, náhradní obrázek nebo **Neznámá doba trvání**. Administrátoři mohou doplnit informace v knihovně.
+Integrace hledá obrázky, runtimes a odposlouchávání vzorků v [ToniesKatalog](https://github.com/toniebox-reverse-engineering/tonies-json). Pokud chybí jasný hit, náhradní obrázek nebo **Neznámá doba trvání**. Administrátoři mohou doplnit informace v knihovně.
 
 <a name="geschützte-bildspeicherung"></a>
 
@@ -329,7 +343,7 @@ Integrace hledá obrázky, runtimes a vzorky poslechu v audio ID [ToniesKatalog]
 
 Obrázek obrázky a vlastní knihovny nahrávání jsou pod `/config/.storage/teddycloud_homeassistant/images/` a nejsou veřejně `/local/` poskytnuté. Integrace je přináší prostřednictvím ověřeného cílového parametru domácí asistentky. Karty na palubní desce používají krátké podepsané adresy a automaticky je obnovují.
 
-Hledání obrázku MQTT a indikátory stavu pracují s indexem paměti. Přístupy souborů běží v domácím asistentovi exekutor tak, aby pomalé úložiště médií neblokují domácí asistent smyčka události.
+Hledání obrázku MQTT a indikátory stavu pracují s indexem paměti. Přístupy souborů běží v Home Assistant executor tak, že pomalé paměťové média neblokují smyčku Home Assistant event.
 
 Vědomě uložené externí adresy obrazu a vlastní `/local/`Soubory mimo adresáře integrace zůstávají pod vaší kontrolou a nebudou změněny.
 
@@ -345,7 +359,7 @@ Pokud TeddyCloud nedosažitelné adresy obrázků, jako například `http://loca
 
 Otevírání **Nastavení → Zařízení a služby → TeddyCloud → Nastavit → Kontrola spojení**. Test ukazuje proud MQTT- Stav připojení, čerstvé zprávy, stav katalogu a dostupnost uloženého obrázku samostatně. Spící box není považován za chybu makléře. Externí adresy obrazu jsou označeny jako nekontrolované a nejsou staženy na základě pokusů.
 
-Pro řešení problémů také **Stáhnout diagnózu** k dispozici v nabídce integračního vstupu. Diagnóza zahrnuje čísla verzí, hodnoty technického stavu a velikosti knihovny. Neobsahuje názvy krabic, audio ID, názvy rádiových přehrávačů, adresy serveru, MQTT-Témata, přístupová data nebo podepsané adresy obrázku.
+Pro řešení problémů také **Stáhnout diagnózu** dostupné v nabídce integračního vstupu. Diagnóza zahrnuje čísla verzí, hodnoty technického stavu a velikosti knihovny. Neobsahuje názvy krabic, audio ID, názvy rádiových přehrávačů, adresy serveru, MQTT-Témata, přístupová data nebo podepsané adresy obrázku.
 
 Normální nastavení naleznete pod **Nastavení → Toniebox a světlo nastavit**.
 
@@ -353,7 +367,7 @@ Normální nastavení naleznete pod **Nastavení → Toniebox a světlo nastavit
 
 ### Uznání změny číselných údajů
 
-Názvy a obrazové zprávy jsou shromažďovány krátce tak, že dorazí v různých rychlostech MQTTzprávy jsou zpracovávány společně. Během hubnutí je aktuální přiřazení prázdné; skladované znaky zůstávají v knihovně. Vlastní tituly a jasné katalogové hity mají přednost. Nejasné nebo protichůdné MQTTZprávy nepřepisují známé úkoly.
+Názvy a obrazové zprávy jsou shromažďovány krátce tak, že dorazí v různých rychlostech MQTTzprávy jsou zpracovávány společně. Během hubnutí je současný úkol vyprázdněn; skladované znaky zůstávají v knihovně. Vlastní tituly a jasné katalogové hity mají přednost. Nejasné nebo protichůdné MQTTZprávy nepřepisují známé úkoly.
 
 Není-li audio ID jednoznačně rozpoznáno, může se dočasně objevit bez názvu nebo obrázku. Samotné názvy nevedou ke sloučení nebo mazání záznamů.
 
@@ -361,9 +375,9 @@ Není-li audio ID jednoznačně rozpoznáno, může se dočasně objevit bez ná
 
 Offline rozpoznávání používá TeddyCloud Datum oznámení **Lastlaky**. Opakované zprávy se stejným starým časem nemají box on-line. Pokud chybí platná hodnota LastSeen, recepce slouží čerstvé MQTT- Oznámení jako náhrada.
 
-Během nově uznaného spuštění přehrávání zůstává box se známým Tonie- Trvání do **odhadovaný konec plus 2 minuty bufferu** online. Opakované "hry" zprávy se nevracejí do tohoto období. Při odstraňování obrázku nebo při zastavení zprávy končí ochrana runtime.
+Při nově uznaném spuštění přehrávání zůstává box se známým Tonie- Trvání do **odhadovaný konec plus 2 minuty bufferu** online. Opakované "hry" zprávy se nevracejí do tohoto období. Při odstraňování obrázku nebo při zastavení zprávy končí ochrana runtime.
 
-Normální čekací doba je **5 minut** a mohou být umístěny na krabici pod **Nastavení → Zařízení a služby → TeddyCloud Home Assistant Integrace → Nastavení → Offline po chybějící činnosti box** n **1 až 120 minut** Najímání. Pak mapa ukazuje **Toniebox offline**. V offline displeji je zachována zvolená barva pole.
+Normální čekací doba je **5 minut** a mohou být umístěny na krabici pod **Nastavení → Zařízení a služby → TeddyCloud Home Assistant Integrace → Nastavení → Offline po chybějící činnosti box** n **1 až 120 minut** Najímání. Pak mapa ukazuje **Toniebox offline**. Zvolená barva rámečku je zachována v offline displeji.
 
 Displej je odhad. Pokud je box během rozhlasové hry vypnut, může se zobrazovat online až do odhadovaného konce. Bez známého termínu platí pouze stanovené období činnosti.
 
@@ -403,9 +417,19 @@ Regulátory mění objemové limity a LED-Jasnost. Příkazy nelze vydat až do 
 
 ## Aktualizace a podpora
 
-**Aktualizace:** Nainstalujte nabízenou verzi pomocí HACS, start Home Assistant Nabijte palubní desku na použitých zařízeních.
+**Dostupné verze (od 12. prosince 2026):**
 
-**Úplně odstraňte:** Jako administrátor, odstranit TeddyCloudIntegrace **Nastavení → Zařízení a služby** Pak je odinstalujte. HACS. Při odstranění posledního nakonfigurovaného boxu, knihovna, vlastní tituly, nahrávání, archiv figurek, integrační metadata, a automaticky spravován TeddyCloud-Zdroje karet vymazány. Probíhající úkoly v pozadí jsou předem ukončeny. Jsou-li vytvořeny další kolonky, zůstávají společně požadované údaje.
+| Verze | Stav |
+| --- | --- |
+| [v0. 7. 0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Současná stabilní verze uvedeného stavu |
+| [v0.6.11](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Verze Fallback |
+| v0.6.10 a starší | Již není k dispozici jako verze nebo tag |
+
+Nejnovější stabilní verze naleznete pod [Současná publikace](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest). Při návratu do starší verze, domácí asistent zálohování se doporučuje předem. Již nainstalované starší verze nejsou automaticky odinstalovány odstraněním úniků.
+
+**Aktualizace:** Vypnout Home Assistant 2026.11 najdete aktualizace na **Nastavení → Aktualizace**. Pro starší verze nainstalujte aktualizaci přes HACSVypnout Home Assistant poté znovu načíst palubní desku na použitá zařízení.
+
+**Úplně odstraňte:** Jako administrátor, odstranit TeddyCloud- Integrace **Nastavení → Zařízení a služby** a pak odinstalovat na trhu (od 2026.11) nebo HACS (do 2026.10). Při odstranění posledního nakonfigurovaného boxu, knihovna, vlastní tituly, nahrávání, archiv figurek, integrační metadata a automaticky spravované TeddyCloud-Zdroje karet vymazány. Probíhající úkoly v pozadí jsou předem ukončeny. Jsou-li vytvořeny další kolonky, zůstávají společně požadované údaje.
 
 Osobně vytvořené konfigurace přístrojové desky a manuál YAMLZdroje se automaticky nemění. Zahraniční obrazy a zdroje jsou zachovány.
 
@@ -421,15 +445,14 @@ Neexistuje žádné obchodní spojení s tonies GmbH nebo jiných zúčastněný
 
 Všechny značky, názvy produktů, obrázky figurek a ukázky poslechu patří jejich držitelům práv.
 
-Integrace slouží řízení a vizualizace Tonieboxen a TonieSbírky. Není určena k obcházení opatření na ochranu kopírování nebo k distribuci autorsky chráněného obsahu.
+Integrace slouží k řízení a vizualizaci Tonieboxen a TonieSbírky. Není určena k obcházení opatření na ochranu kopírování nebo k distribuci autorsky chráněného obsahu.
 
-• GPL-2.0-only-Licence tohoto projektu se nevztahuje na zahraniční značky, obrázky, audio soubory nebo katalogové údaje.
+• GPL-2.0-onlyLicence tohoto projektu se nevztahuje na zahraniční značky, obrázky, audio soubory nebo katalogové údaje.
 
-Starší, původně pod MIT publikované verze projektu jsou mirkohd1999 navíc níže GPL-2.0-only pokud jsou k dispozici nezbytná práva. Již poskytnuté MIT- Práva zůstávají, pro tyto starší verze lze zvolit příslušnou licenci. Obsah tří stran a její licenční podmínky zůstávají nedotčeny. Podrobnosti jsou uvedeny v dokumentu [Oznámení o licenci](NOTICE).
+Starší, původně pod MIT publikované verze projektu jsou mirkohd1999 navíc níže GPL-2.0-only pokud jsou k dispozici nezbytná práva. Již poskytnuté MIT-Práva zůstávají; Pro tyto starší verze, příslušné licence lze vybrat. Odstranění starších vydání a verzí značek nemění tato stávající práva. Obsah tří stran a její licenční podmínky zůstávají nedotčeny. Podrobnosti jsou uvedeny v dokumentu [Oznámení o licenci](NOTICE).
 
-Držitelé práv mohou odpovědět na otázky nebo stížnosti ohledně možnosti kontaktu mého GitHubKontaktujte mě.
+Držitelé práv mohou klást otázky nebo stížnosti na kontaktní možnosti mého GitHubKontaktujte mě.
 
 **Copyright:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
 
 **Licence:** [GNU General Public License v2.0 pouzeGPL-2.0-only)](LICENSE) · [Oznámení o licenci](NOTICE) · **Ke stažení:** [Současná publikace](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
-

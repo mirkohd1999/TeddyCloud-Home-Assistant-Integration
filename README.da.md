@@ -1,4 +1,4 @@
-<!-- source-sha256: 46588dd24a43a955858ea3ca1805d0a96f52c5d80d6ec9574a0113b81c01fa4d; generator-sha256: 5f37c7a5e53b40c968f838edda43430415023d1926dc92e96269d70211b892be -->
+<!-- source-sha256: c79fd779113236affd11ff5add07c6698944832d840e54b2c079a46cf8866e1f; generator-sha256: f09f1186c228b86dce177b41a9cb5f90b277ebb0c4857002a32fbdca4b55fe77 -->
 <!-- readme-languages:start -->
 [Deutsch](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Português](README.pt.md) · [Čeština](README.cs.md) · [Dansk](README.da.md) · [Svenska](README.sv.md) · [Norsk](README.nb.md) · [Suomi](README.fi.md) · [Türkçe](README.tr.md)
 <!-- readme-languages:end -->
@@ -7,7 +7,7 @@
 
 # 🧸 TeddyCloud Home Assistant Integration
 
-**din Tonieboxen og Deres TonieIndsamling direkte i Home Assistant.**
+**Din Tonieboxen og Deres TonieIndsamling direkte i Home Assistant.**
 
 Vis afspilningsstatus, tegnbilleder og køretider, administrér volumengrænser, og LED-Lysstyrke og design dit instrumentbræt med matchende kort.
 
@@ -27,7 +27,7 @@ Vis afspilningsstatus, tegnbilleder og køretider, administrér volumengrænser,
 - [Installation](#installation)
 - [Dashboard](#dashboard)
 - [Lys](#licht)
-- [Self-design](#selbst-gestalten)
+- [Self- form](#selbst-gestalten)
 - [Tonie- Bibliotek](#tonie-bibliothek)
 - [MQTT og øreknapper](#mqtt-und-ohrtasten)
 - [Billeder og varighed](#bilder-und-laufzeit)
@@ -41,43 +41,53 @@ Vis afspilningsstatus, tegnbilleder og køretider, administrér volumengrænser,
 
 | Område | Muligheder |
 | --- | --- |
-| Tonieboxen | Automatisk over MQTT Genkender eller tilføje manuelt; Håndtering af flere kasser |
+| Tonieboxen | Automatisk over MQTT Genkend eller tilføj manuelt; Håndtering af flere felter |
 | Reproduktion | Vis titel, figur billede, afspilningsstatus og estimeret runtime |
-| Offline status | Genkender manglende kasse aktivitet og overveje aktuelle radio spil baseret på deres køretid |
+| Offline-status | Genkender manglende boks aktivitet og overveje aktuelle radio spil baseret på deres køretid |
 | Mængde | Læs nuværende volumen og sæt højttaler og hovedtelefon grænser |
-| LED | Lysstyrke slukket, dæmpet eller på steder |
-| Lys | Lys tændt / slukket og dæmpet i instrumentbrættet; valgfrit TonieFarve og anvendt sensor følge |
-| Status | Vis ladestationens status og øreknappens begivenheder |
+| LED | Lysstyrke tændt, dæmpet eller på steder |
+| Lys | Aktivere og dæmpe lygter i instrumentbrættet; valgfrit TonieFarve og anvendt sensor følge |
+| Status | Vis ladestationens status og ørenøglebegivenheder |
 | Dashboard | Otte skabeloner, live preview og frit designerbare byggesten |
 | Bibliotek | Tonies automatisk indsamle, søge, sortere og administrere sammen |
 | Lytteprøver | Start og stop tilgængelige lytteprøver direkte i instrumentbrættet |
 | Sprog | Vis instrumentbrætkort automatisk på 14 sprog |
 
-**Grænseværdier:** Spil / Pause og det aktuelle volumen af Toniebox kan ikke fjernstyres. En pålidelig batteriprocent og en rigtig afspilningsposition er ikke tilgængelig. De angivne fremskridt er anslået. En rapporteret ladestationsstatus bekræfter ikke en aktiv ladeproces. volumengrænser, og LED-Indstillinger kan kun gøres næste *Frisk kontrol* i Toniebox blive effektive.
+**Grænseværdier:** Spil / Pause og det aktuelle volumen af Toniebox kan ikke fjernstyres. En pålidelig batteriprocent og en rigtig afspilningsposition er ikke tilgængelig. De angivne fremskridt anslås. En rapporteret ladestationsstatus bekræfter ikke en aktiv ladeproces. volumengrænser, og LED-Indstillinger kan kun gøres næste *Frihedskontrol* i Toniebox blive effektiv.
 
 ## Installation
+
+> **Note til: Home Assistant:** Siden version **2026.11** er: HACS som [Markedsplads (Markedsplads)](https://www.home-assistant.io/integrations/marketplace/) direkte i Home Assistant integreret. Du vil finde ham under **Opsætning → Marketplace**. Til og med version 2026.10 gælder de tidligere versioner HACS- Instruktioner. Allerede over HACS Installerede udvidelser vedtages automatisk, når der skiftes. Den HACS- Button over virker stadig.
 
 <a name="voraussetzungen"></a>
 
 ### Betingelser
 
 - Home Assistant Med møbleret [MQTTIntegration](https://www.home-assistant.io/integrations/mqtt/)
-- 1 [TeddyCloudServere](https://github.com/toniebox-reverse-engineering/teddycloud)som TonieboxData om MQTTBroker sender
-- [HACS](https://www.hacs.xyz/) Til den anbefalede installation
+- En [TeddyCloudServere](https://github.com/toniebox-reverse-engineering/teddycloud), som TonieboxData om MQTTBroker sender
+- [Markedet](https://www.home-assistant.io/integrations/marketplace/) af Home Assistant 2026.11 eller [HACS](https://www.hacs.xyz/) til ældre hjemmeassisterende versioner til den anbefalede installation
 - Internetadgang, hvis billeder, køretider og lytteprøver skal indlæses fra onlinekataloget
 
 Integrationen bruger de eksisterende MQTT-tilslutning af Home Assistant. Yderligere MQTT-Adgangsdata er ikke påkrævet. Hun vil være som **Integration** installeret, ikke som en add-on.
 
-<a name="direkt-über-hacs"></a>
+<a name="direkt-über-den-marktplatz-ab-home-assistant-202611"></a>
 
-### Direkte over HACS
+### Direkte via markedspladsen (off) Home Assistant 2026.11)
 
-1. Klik på **Åbn HACS Tilbageholdelsestid**- Knap på toppen eller åben HACS og søge efter **TeddyCloud Home Assistant Integration**.
+1. Åbning **Opsætning → Marketplace** Eller bruge det til at bruge det. HACS- Button over.
+2. Søg efter **TeddyCloud Home Assistant Integration**Åbn hittet og vælg **Installation**.
+3. Følg opsætningsdialogen. Vælg **Søg automatisk** eller **Tilføj manuelt** og sæt kasse navn og box farve. Hvis der ikke vises opsætningsdialog, åbnes **Opsætning → Enheder og tjenester → Tilføj integration**. Take-off Home Assistant nye om nødvendigt.
+
+<a name="direkt-über-hacs-bis-home-assistant-202610"></a>
+
+### Direkte over HACS (i alt) Home Assistant 2026.10)
+
+1. Klik på **Åbn HACS Repositorier**- Knap på toppen eller åben HACS og søge efter **TeddyCloud Home Assistant Integration**.
 2. Åbn hittet og download den seneste publicerede version.
-3. **Take-off Home Assistant ny.**
+3. **Take-off Home Assistant nyt.**
 4. Åbning **Opsætning → Enheder og tjenester → Tilføj integration**.
 5. Søg efter **TeddyCloud Home Assistant Integration**.
-6. Vælg **Søg automatisk** eller **Tilføj manuelt** og sæt box navn og box farve.
+6. Vælg **Søg automatisk** eller **Tilføj manuelt** og sæt kasse navn og box farve.
 
 Skift Toniebox til automatisk søgning eller opsætning af et tal. Uden MQTTEn lydboks kan ikke detekteres pålideligt. Alternativt kan du indtaste feltet ID manuelt.
 
@@ -85,7 +95,11 @@ Skift Toniebox til automatisk søgning eller opsætning af et tal. Uden MQTTEn l
 
 ### Alternativ: Brugervalgt arkiv
 
-Hvis integrationen i HACS-Søg vises ikke:
+Hvis integrationen ikke vises i søgningen, tilføjes lageret manuelt.
+
+**Fra Home Assistant 2026.11:** Åbning **Opsætning → Marketplace → Tilføjelse via link** (Engelsk: Tilføj fra link), giv nedenstående GitHub- Adresse og bekræftelse. Inviter dig selv når du ringer GitHub- Konto. Vælg om nødvendigt typen **Integration** Så installere indgangen.
+
+**Op til Home Assistant 2026.10:**
 
 1. Åbning **HACS → → Brugerdefinerede datalagre**.
 2. Indtast denne adresse:
@@ -96,24 +110,24 @@ Hvis integrationen i HACS-Søg vises ikke:
 
 3. Vælg type **Integration** Tilføj lageret.
 4. Søg i HACS efter **TeddyCloud Home Assistant Integration** Download den seneste publicerede version.
-5. Take-off Home Assistant Genopretning og genoprettelse af integrationen **Indstillinger → Enheder og tjenester** en.
+5. Take-off Home Assistant Genopretning og genetablering af integrationen **Opsætning → Enheder og tjenester** En.
 
-<a name="manuell-ohne-hacs"></a>
+<a name="manuell-ohne-marktplatz-oder-hacs"></a>
 
-### Manuel uden HACS
+### Manuel uden markedsplads, eller HACS
 
-1. Indlæs kildekoden for [Løbende publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest) ned.
-2. Kopier `custom_components/teddycloud_homeassistant` efter `/config/custom_components/`.
-3. Take-off Home Assistant Ombygning og integration **Indstillinger → Enheder og tjenester** Desuden.
+1. Angrib tjenestemanden [Installationspakke `teddycloud_homeassistant.zip`](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest/download/teddycloud_homeassistant.zip) Ned.
+2. Pak indholdet af ZIP pakken ud umiddelbart efter `/config/custom_components/teddycloud_homeassistant/`. Opret mappen om nødvendigt. Filen `manifest.json` Skal være direkte i denne mappe.
+3. Take-off Home Assistant Ombygning og integration **Opsætning → Enheder og tjenester** Desuden.
 
 ## Dashboard
 
-Integrationen automatisk integrerer deres kort ressource i opbevaring dashboards, når det er muligt.
+Integrationen automatisk integrerer deres kort ressource i opbevaring dashboards når det er muligt.
 
 1. Åbn et instrumentbræt og vælg **Redigér → Tilføj kort**.
 2. Vælg **TeddyCloud Home Assistant Integration**.
 3. Vælg Toniebox og indsendelse. Med blot ét matchende felt vælges det normalt automatisk.
-4. Tjek forhåndsvisningen og gem kortet.
+4. Tjek forhåndsvisningen og gemme kortet.
 
 | Indgivelse | Indhold |
 | --- | --- |
@@ -124,44 +138,44 @@ Integrationen automatisk integrerer deres kort ressource i opbevaring dashboards
 | **Fliser** | Billede, titel og status som fliser |
 | **Status** | Afspilning, opladning station, volumen og øre knapper |
 | **Afvikling** | højttaler grænse, hovedtelefon grænse og LED |
-| **Self-design** | Egen byggesten, orden og bredder |
+| **Self- form** | Egen byggesten, orden og bredder |
 
 <a name="einblicke"></a>
 
 ### Visninger
 
-| Musik | Self-design | Afvikling |
+| Musik | Self- form | Afvikling |
 | :---: | :---: | :---: |
 | <img src="docs/images/dashboard-player.png" alt="Musikansicht mit Toniebox und Wiedergabestatus" width="280"> | <img src="docs/images/dashboard-custom.png" alt="Eigene Zusammenstellung mit Bild, Titel und Laufzeit" width="280"> | <img src="docs/images/dashboard-settings.png" alt="Lautsprecherlimit, Kopfhörerlimit und LED-Helligkeit" width="280"> |
 
-Visning navn, kasse farve, billede display og en manuel enhed ID kan findes i korteditoren under **Yderligere indstillinger (valgfri)**.
+Visning navn, kasse farve, billede display og en manuel enhed ID kan findes i korteditoren under **Yderligere indstillinger (valgfrit)**.
 
-Spillerkortet der TonieBibliotek og kort redaktører følger sproget i Home Assistant brugerprofil. Der ydes støtte til tysk, engelsk, fransk, spansk, italiensk, nederlandsk, polsk, portugisisk, tjekkisk, dansk, svensk, norsk (Bokmål), finsk og tyrkisk. Et ikke-understøttet sprog bruger engelsk. Radio play titler, tegnnavne og endda tildelte box navne er ikke oversat.
+Spillerkortet der TonieBibliotek og kort redaktører følger sproget i Home Assistant brugerprofil. Der ydes støtte til tysk, engelsk, fransk, spansk, italiensk, nederlandsk, polsk, portugisisk, tjekkisk, dansk, svensk, norsk, finsk og tyrkisk. Et ikke-understøttet sprog bruger engelsk. Radio play titler, tegnnavne og endda tildelt box navne er ikke oversat.
 
 <a name="licht"></a>
 
 ## Lys
 
-1. Åbning **Opsætning → Enheder og tjenester → TeddyCloud Home Assistant Integration → Konfiguration**.
+1. Åbning **Opsætning → Enheder & Tjenester → TeddyCloud Home Assistant Integration → Indstilling**.
 2. Vælg under **Lys** En eller flere eksisterende hjem assistent lamper og gemme dem.
 3. Åbn dit instrumentbræt og vælg **Redigering → Tilføjelse af kort → TeddyCloud Lys**.
-4. Vælg den tilknyttede Toniebox Væk. Det separate lyskort tilbyder tænd / sluk-knap, lysstyrkeregulering og kontakten til TonieAutomatisk belysning.
+4. Vælg det tilknyttede Toniebox Væk. Det separate lyskort tilbyder tænd / sluk-knap, lysstyrkeregulering og kontakten til TonieAutomatisk belysning.
 
-Lyset kontrol er udelukkende på dette eget kort. EU TonieboxKort indeholder ikke lys kontrol. Dæmperen styrer kun lamper med lysstyrkefunktion; ved 0% slukkes de.
+Den lette kontrol er udelukkende på dette eget kort. Den TonieboxKort indeholder ikke lys kontrol. Dæmperen styrer kun lamper med lysstyrkefunktion; ved 0% slukkes de.
 
-Automaten er ude i starten. Aktiver dem med **Automatisk tænding**; deres tilstand opretholdes efter genstart. Den bruger de eksisterende sensorer **Tonie Udstedt** og **TonieFarve**: En overlejret figur tænder lyset. Ved fjernelse eller udløb af den anslåede spilletid slukker lyset. Dette gælder også, så snart feltet er rapporteret som offline; Normal offline forsinkelse forbliver.
+Automaten er ude i starten. Aktivere dem med **Automatisk tænding**; deres tilstand opretholdes efter genstart. Den bruger de eksisterende sensorer **Tonie Udstedt** og **TonieFarve**: En overlejret figur tænder lyset. Ved fjernelse eller udløb af den anslåede spilletid slukker lyset. Dette gælder også, så snart feltet er rapporteret som offline; Normal offline forsinkelse forbliver.
 
-Det eksisterende TonieFarve sensor foretrækker en klart farvet punkt af figuren. Single-farve billede baggrunde på billedet kant er maskeret ud i denne lys farve anerkendelse. Benjamin bruger for eksempel en farve af sit tøj i stedet for at afbilde grå som en hvid lampe lys. Kortet viser den brugte lysfarve og den automatiske status. I figurer uden farvede overflader, kan lysfarven stadig være neutral.
+De eksisterende TonieFarve sensor foretrækker en klart farvet punkt af figuren. Single-farve billede baggrunde på billedet kant er maskeret ud i denne lys farve anerkendelse. For eksempel, Benjamin bruger en farve af hans tøj i stedet for at repræsentere grå som en hvid lampe lys. Kortet viser den brugte lysfarve og den automatiske status. I figurer uden farvede overflader, kan lysfarven stadig være neutral.
 
-EU TonieFarvesensor og dens attribut `rgb_color` give den samme forbedrede farve, som lyset også bruger. Der kræves ingen anden sensor. Under farveændringer opretholdes lygtens lysstyrke.
+Den TonieFarvesensor og dens attribut `rgb_color` give den samme forbedrede farve, som lyset også bruger. Der kræves ingen anden sensor. I tilfælde af farveændringer opretholdes lygtens lysstyrke.
 
-Uden gyldig figur farve, er den tidligere lys farve bevaret. Lygter uden farvefunktion kan stadig tændes / slukkes og, hvis understøttet, dæmpes. Manuel belysning virker også, når rapporteret offline Toniebox. Kontrol med automatisk slukning Tonie- Skift ikke lyset.
+Uden en gyldig figur farve, den tidligere lys farve opretholdes. Lygter uden farvefunktion kan stadig tændes / slukkes og, hvis understøttet, dæmpes. Manuel belysning virker også, når rapporteret offline Toniebox. Kontrol med automatisk slukket Tonie- Skift ikke lyset.
 
 <a name="selbst-gestalten"></a>
 
-## Self-design
+## Self- form
 
-Vælg i korteditoren **Self-design**. Aktiver de ønskede byggesten og sortere dem med **↑ / ↓**.
+Vælg i korteditoren **Self- form**. Aktiver de ønskede byggesten og sortere dem med **↑ / ↓**.
 
 Tilgængeligt billede /Toniebox, titel og kasse navn, afspilningsstatus, opladning station, runtime / fremskridt, aktuelle volumen, højttaler grænse, hovedtelefon grænse, LED- Lysstyrke og øreknapper.
 
@@ -170,14 +184,14 @@ For forskellige bredder:
 1. Vælg under **Arrangement** Tilvalget **Fliser**.
 2. Indtast det samlede antal **Kolonner** 1, 2 eller 3.
 3. Vælg for hvert aktivt modul **Kolonne 1**, **2 kolonner** eller **Fuld bredde**.
-4. Tjek forhåndsvisningen og gem kortet.
+4. Tjek forhåndsvisningen og gemme kortet.
 
 På smalle skærme arrangeres brikkerne automatisk indbyrdes.
 
 <details>
 <summary>Valgfrit YAMLEksempel</summary>
 
-Den visuelle editor opretter konfigurationen automatisk. For en manuel anordning:
+Den visuelle editor opretter automatisk konfigurationen. For en manuel anordning:
 
 ```yaml
 type: custom:teddycloud-homeassistant-card
@@ -199,7 +213,7 @@ section_widths:
   led: 2
 ```
 
-Erstat eksempelenheden med dit faktiske ID under **Opsætning → Enheder & Tjenester → Enheder**. Yderligere modul identifikatorer er `progress`, `volume`, `speaker`, `headphone` og `ears`.
+Erstat eksempelenheden med dit faktiske ID under **Opsætning → Enheder & Tjenester → Enheder**Yderligere modulidentifikatorer er `progress`, `volume`, `speaker`, `headphone` og `ears`.
 
 </details>
 
@@ -207,17 +221,17 @@ Erstat eksempelenheden med dit faktiske ID under **Opsætning → Enheder & Tjen
 
 ## Tonie- Bibliotek
 
-**din Tonies - automatisk opsamlet og klart anbragt ét sted.**
+**Din Tonies - automatisk opsamles og klargøres ét sted.**
 
 ![Tonie-Bibliothek mit Figuren, Hörproben-Buttons und farbiger Markierung der zuletzt gehörten Figur](docs/images/tonie-bibliothek.png?v=3e78dd449471)
 
-Biblioteket er sit eget instrumentbræt kort. Lagret Tonies være synlig, også hvis Toniebox er tændt.
+Biblioteket er sit eget instrumentbræt kort. Lagret Tonies forbliver synlig, også hvis Toniebox er tændt.
 
 <a name="einrichten"></a>
 
-### Opsætning
+### Oprettelse
 
-A Dashboard Administrator Åbner **Redigér → Tilføj kort**, vælg **TeddyCloud Tonie- Bibliotek** Og gem kortet.
+A Dashboard Administrator Åbner **Redigér → Tilføj kort**, vælg **TeddyCloud Tonie- Bibliotek** og gemme kortet.
 
 For et manuelt kort:
 
@@ -230,32 +244,32 @@ type: custom:teddycloud-tonie-library-card
 ### Indsamling og forvaltning
 
 - **Automatisk indsamling:** Når en ny lyd-id fra en Toniebox Det vil blive modtaget, Tonie opbevares.
-- **Skjul systemlyde:** Anerkendt start jingles og systemmeddelelser ikke vises i samlingen.
+- **Skjul systemlyde:** Genkendte start jingles og systemmeddelelser ikke vises i samlingen.
 - **Sortering:** Ofte hørt Tonies over. Nummeret er baseret på nye detektioner eller lister.
 - **Søg:** Søgefeltet filtrerer den fælles samling efter titel.
-- **Forarbejdning:** Administratorer kan tilpasse titlen, runtime, og billede. Billedadresser og JPG-, PNG- og WebP- Uploader op til 2 MB.
-- **Tilføj manuelt:** Administratorer kan Tonies Tilføj et lyd- ID.
+- **Forarbejdning:** Administratorer kan tilpasse titlen, runtime, og billede. Støtte til billedadresser og JPG-, PNG- og WebP- Uploader op til 2 MB.
+- **Tilføj manuelt:** Administratorer kan Tonies Tilføj et lyd- id.
 - **Slet:** Registrerede brugere kan fjerne indgange efter bekræftelse.
 
-Lyd- ID 'et vises ikke på brikkerne. Administratorer finde dem, når redigering under **Tekniske detaljer**. Når tilføjet manuelt, er det et obligatorisk felt.
+Lyd- ID 'et vises ikke på brikkerne. Administratorer finde dem, når redigering under **Tekniske detaljer**Når det tilføjes manuelt, er det et obligatorisk felt.
 
 <a name="hörproben-direkt-im-dashboard"></a>
 
-### Lytter prøver direkte i instrumentbrættet
+### Lytter direkte til instrumentbrættet
 
-I Tonies Udseende med tilgængelig øreprøve **Lytteprøve** lige ved siden af de andre handlinger af flise. Ved start ændres knappen **■ Stop**. Lytteprøven spilles på den enhed, hvor instrumentbrættet er åbent. Der er ingen ekstra spiller, statuslinje, tid eller afspilning menu. Når du starter en anden lytteprøve eller forlader instrumentbrættet, slutter den aktuelle afspilning. Ingen ekstern hjemmeside vil blive åbnet.
+I Tonies Udseende med tilgængelig øreprøve **Lytteprøve** lige ved siden af de andre handlinger af flise. Ved start ændres knappen **■ Stop**. Lytteprøven spilles på den enhed, hvor instrumentbrættet er åbent. Der er ingen ekstra spiller, statuslinje, tid eller afspilningsmenu. Når du starter en anden lytteprøve eller forlader instrumentbrættet, slutter den aktuelle afspilning. Ingen ekstern hjemmeside vil blive åbnet.
 
-Den eneste kilde er [tonies- json katalog](https://github.com/toniebox-reverse-engineering/tonies-json). Audio-ID bestemmer lytteprøven og dermed indholdet version og sprog. Uden et klart katalog hit og gemt lytte prøve link, ingen knap vises.
+Den eneste kilde er [tonies- json katalog](https://github.com/toniebox-reverse-engineering/tonies-json). Audio-ID bestemmer lytteprøven og dermed indholdet version og sprog. Uden et klart katalog hit og gemt lytteprøve link, ingen knap vises.
 
-Kataloget ajourføres regelmæssigt. med **Opdatering af hørelsesprøver** Sammenligningen af den eksisterende samling kan desuden startes manuelt. Integrationen gemmer kun forbindelsen til lytteprøven. Lydfiler downloades hverken Home Assistant eller TeddyCloud opbevares. Browseren indlæser kun prøven direkte via HTTPS, når du spiller.
+Kataloget ajourføres regelmæssigt. Med **Opdatering af høreprøver** Sammenligningen af den eksisterende samling kan desuden startes manuelt. Integrationen gemmer kun forbindelsen til lytteprøven. Lydfiler er hverken downloadet eller i Home Assistant eller TeddyCloud opbevares. Browseren indlæser kun prøven direkte via HTTPS, når du spiller.
 
-Lytteprøver er tilgængelige for administratorer og normale logged- i brugere. Du vil ikke være på Toniebox spillet tilbage og ændre hverken hyppigheden eller mærkningen af den sidste hørt tal.
+Lytteprøver er tilgængelige for administratorer og normal logged- i brugere. Du vil ikke være på Toniebox spillet tilbage og ændre hverken hyppigheden eller mærkningen af den sidste hørt tal.
 
 <a name="häufigkeit-letzte-figur-und-doppelte-einträge"></a>
 
-### Hyppighed, sidste tal og duplikerede indgange
+### Hyppighed, sidste tal og duplikater
 
-De hyppigst anerkendte Tonies over. Midlertidig opbevaring MQTTMeddelelser øger ikke måleren.
+Den hyppigst anerkendte Tonies over. Midlertidig opbevaring MQTTMeddelelser øger ikke måleren.
 
 Den sidste kendte Tonie Hvert felt modtager en ramme i den indstillede felt farve. Flere kasser bruger det samme Tonie Endelig vises flere farveringe. Systemlyde erstatter ikke en rigtig figur.
 
@@ -268,33 +282,33 @@ Audio-id 'er, at kataloget entydigt tildeler det samme indhold præsenteres som 
 Administratorer kan findes i bunden af biblioteket kort **Gem og gendan biblioteket**.
 
 - **Download sikkerhed** Opretter en ZIP-fil med tegn, egne titler, runtimes, farver, bekræftede lyd-ID opgaver, tællere, og gemte tegn billeder. Eksterne billedadresser og hørprøver forbliver links; lydfiler gemmes ikke. Box-id 'er og aktuelle afspilningstilstande overføres ikke.
-- **Import af sikkerhed** Kontrollerer filen og viser først antallet af nye og eksisterende indgange, billeder og konflikter. Indtil da vil biblioteket ikke blive ændret.
-- **Anvend import nu** Som standard, det tilføjer nye poster og manglende oplysninger. Eksisterende egne data lagres. Erstatningen skal være: **Eksisterende oplysninger tilsidesætter eksplicit med backup** være aktiveret. Anerkendelsestællere tilføjes ikke ved gentagen import.
+- **Import af sikkerhed** Markér filen og vis først antallet af nye og eksisterende indgange, billeder og konflikter. Indtil da vil biblioteket ikke blive ændret.
+- **Anvend import nu** Som standard, det tilføjer nye poster og manglende oplysninger. Eksisterende egne oplysninger bevares. Erstatningen skal være: **Eksisterende oplysninger tilsidesætter eksplicit med backup** være aktiveret. Anerkendelsestællere tilføjes ikke ved gentagen import.
 
-Forhåndsvisningen er gyldig i ti minutter og er bundet til administratorsessionen og den markerede biblioteksstatus. For mellemliggende ændringer bedes De **Tjek igen** Afstemning. Højst 32 MB ZIP, 64 MB udpakkede data og 5.000 indgange er understøttet. Gemte billeder overføres til den private billedhukommelse, når de importeres. ZIP-format er en bærbar bibliotek backup og supplerer Home Assistant komplette system backup.
+Forhåndsvisningen er gyldig i ti minutter og er bundet til administratorsessionen og den markerede biblioteksstatus. For mellemliggende ændringer bedes De **Tjek igen** Afstemning. Højst 32 MB ZIP, 64 MB udpakkede data og 5.000 indgange er understøttet. Gemte billeder overføres til den private billedhukommelse, når de importeres. ZIP format er en bærbar bibliotek backup og supplerer Home Assistant komplette system backup.
 
 <a name="berechtigungen"></a>
 
-### Bedømmelser
+### Ratings
 
 | Handling | Administratorer | Normale registrerede brugere |
 | --- | :---: | :---: |
-| Vis og søg samling | ✓ | ✓ |
+| Vis og søg i samlingen | ✓ | ✓ |
 | Spil lytteprøver i instrumentbrættet | ✓ | ✓ |
 | Tonies Slet | ✓ | ✓ |
 | Tonies Tilføj manuelt | ✓ | — |
 | Eksport- og importbibliotek | ✓ | — |
 | Redigér titel, runtime og billeder | ✓ | — |
 
-Alle registrerede brugere ser den samme fælles samling. Ændringer gælder for hele hjemmet assistent system. processorrettigheder kontrolleres på serversiden; anonyme brugere har ingen adgang.
+Alle registrerede brugere ser den samme fælles samling. Ændringer gælder for hele hjemmet assistent system. behandlingsrettigheder kontrolleres på serversiden; anonyme brugere har ikke adgang.
 
-Indsamlingen stammer fra de modtagne anerkendelsesdata. En komplet tidligere brugshistorik for Toniebox kan ikke læses ind senere. Du kan indstille manglende tal igen eller manuelt tilføje dem som administrator. Egen information overskrives ikke af katalogdata.
+Indsamlingen stammer fra de modtagne anerkendelsesdata. En komplet tidligere brugshistorik for Toniebox kan ikke læses ind senere. Du kan indstille manglende tal igen eller manuelt tilføje dem som en administrator. Egne oplysninger overskrives ikke af katalogdata.
 
 <a name="mqtt-und-ohrtasten"></a>
 
 ## MQTT og øreknapper
 
-EU Toniebox rapportere deres data om: TeddyCloud og MQTT- Broker til Home AssistantEmnerne følger denne ordning:
+Den Toniebox indberette deres data om: TeddyCloud og MQTT- Broker til Home AssistantEmnerne følger denne ordning:
 
 ```text
 <MQTT-Präfix>/box/<Box-ID>/<Feld>
@@ -302,14 +316,14 @@ EU Toniebox rapportere deres data om: TeddyCloud og MQTT- Broker til Home Assist
 
 Eksempel: `teddyCloud/box/DEINE_BOX_ID/Playback`Præfikset detekteres under søgningen eller indstilles manuelt; standarden er: `teddyCloud`.
 
-Pro Box giver integration af en læsning medieafspiller, indstillinger for højttaler grænse, hovedtelefon grænse og LED samt sensorer til den aktuelle volumen og begge øreknapper klar. Navn og farve kan bruges under **Opsætning → Enheder og tjenester → TeddyCloud Home Assistant Integration → Konfiguration** Forandring.
+Pro Box giver integration af en læsning medieafspiller, indstillinger for højttaler grænse, hovedtelefon grænse og LED samt sensorer til den aktuelle volumen og begge øreknapper klar. Navn og farve kan bruges under **Opsætning → Enheder & Tjenester → TeddyCloud Home Assistant Integration → Indstilling** Forandring.
 
 | Øreknap | MQTTFelt |
 | --- | --- |
 | Store øre | `VolUp` |
 | Lille øre | `VolDown` |
 
-Øreknappens sensorer ændres kort efter en detekteret aktivering `pressed` og efter et sekund `released`. Gemte gemte breve udløser ikke et tastetryk. Displayet bruger ikke tællere eller tidsstempler. Sensorerne indberetter operationen på kassen. Deres nuværende volumen kan ikke fjernstyres.
+Øreknappens sensorer ændres kort efter en detekteret aktivering `pressed` og efter et sekund `released`. Gemte gemte breve udløser ikke et tastetryk. Displayet bruger ikke tællere eller tidsstempler. Sensorerne rapporterer operationen på kassen. Deres nuværende volumen kan ikke fjernstyres.
 
 <a name="bilder-und-laufzeit"></a>
 
@@ -321,9 +335,9 @@ Integrationen søger efter billeder, køretider og lytteprøver i lyd- ID [Tonie
 
 ### Beskyttet billedlagring
 
-Figur billeder og egne bibliotek uploads er under `/config/.storage/teddycloud_homeassistant/images/` og er ikke offentligt `/local/` givet. Integrationen leverer dem via et godkendt hjem assistent endpoint. Dashboardkortene bruger kortlivede underskrevne billedadresser og fornyer dem automatisk.
+Figur billeder og egne bibliotek uploads er under `/config/.storage/teddycloud_homeassistant/images/` og ikke er offentligt `/local/` givet. Integrationen leverer dem via et godkendt hjem assistent endpoint. Dashboardkortene bruger kortlivede underskrevne billedadresser og fornyer dem automatisk.
 
-Billedsøgningen efter MQTT og statusindikatorer fungerer med et hukommelsesindeks. File adgang køre i Home Assistant executor, så langsomme lagringsmedier ikke blokere Home Assistant begivenhed loop.
+Billedsøgningen efter MQTT og statusindikatorer fungerer med et hukommelsesindeks. Filadgang køre i hjemmet assistent executor, så langsomme lagringsmedier ikke blokere hjem assistent begivenhed loop.
 
 Bevidst gemt eksterne billedadresser og egne `/local/`Filer uden for integrationsmapper forbliver under din kontrol og vil ikke blive ændret.
 
@@ -337,9 +351,9 @@ Hvis TeddyCloud utilgængelige billedadresser såsom `http://localhost/...` Rapp
 
 ### Tjek forbindelse og download diagnose
 
-Åbning **Opsætning → Enheder og tjenester → TeddyCloud → Indstil → Tjek forbindelse**Testen viser den aktuelle MQTT- Forbindelse tilstand, friske boks meddelelser, katalog status og tilgængeligheden af den gemte figur billede separat. En soveboks behandles ikke som en mæglerfejl. Eksterne billedadresser markeres som ukontrollerede og downloades ikke på forsøgsbasis.
+Åbning **Opsætning → Enheder & Tjenester → TeddyCloud → Indstil → Check- forbindelse**Testen viser den aktuelle MQTT- Tilslutning tilstand, friske boks meddelelser, katalog status og tilgængeligheden af den gemte figur billede separat. En soveboks behandles ikke som en mæglerfejl. Eksterne billedadresser markeres som ukontrollerede og downloades ikke på forsøgsbasis.
 
-Til fejlfinding også **Download en diagnose** er tilgængelig i menuen i integreringsposten. Diagnosen omfatter versionsnumre, tekniske statusværdier og biblioteksstørrelser. Det indeholder ikke boxnavne, lyd-id 'er, radioafspilningstitler, serveradresser, MQTT-Emner, adgangsdata eller underskrevne billedadresser.
+Til fejlfinding også **Download en diagnose** tilgængelig i menuen i integreringsposten. Diagnosen omfatter versionsnumre, tekniske statusværdier og biblioteksstørrelser. Det indeholder ikke boksnavne, lyd-id 'er, radio-afspilningstitler, server-adresser, MQTT-Emner, adgangsdata eller underskrevne billedadresser.
 
 De normale indstillinger kan findes under **Indstilling → Toniebox og indstille lyset**.
 
@@ -347,23 +361,23 @@ De normale indstillinger kan findes under **Indstilling → Toniebox og indstill
 
 ### Anerkendelse af ændringer i tallene
 
-Title og billede meddelelser indsamles kort, så ankommer til forskellige hastigheder MQTTMeddelelser behandles sammen. Under vægttab, er den aktuelle opgave tømt; Lagrede tegn forbliver i biblioteket. egne titler og klare kataloghits har prioritet. Uklar eller selvmodsigende MQTTMeddelelser overskriver ikke kendte opgaver.
+Title og billede meddelelser indsamles kort, så ankommer til forskellige hastigheder MQTTMeddelelser behandles sammen. Under vægttab, den aktuelle opgave er tømt; Lagrede tegn forbliver i biblioteket. Egen titel og klart katalog hits har prioritet. Uklar eller selvmodsigende MQTTMeddelelser overskriver ikke kendte opgaver.
 
-Hvis et lyd- ID ikke er entydigt anerkendt, kan det vises midlertidigt uden en titel eller billede. Samme titler alene fører ikke til sammenfletning eller sletning af indgange.
+Hvis et lyd- ID ikke er entydigt genkendt, kan det vises midlertidigt uden en titel eller et billede. Samme titler alene fører ikke til sammenfletning eller sletning af indgange.
 
 ### Toniebox offline
 
-Offline anerkendelse bruger TeddyCloud Dato **Lastlakes**. Gentagne beskeder med samme gamle tid ikke holde boksen online. Hvis der mangler en gyldig LastSet værdi, serverer receptionen frisk MQTT- Anmeldelser som erstatning.
+Offline anerkendelse bruger TeddyCloud Dato **Lastlakes**. Gentagne meddelelser med samme gamle tid ikke holde boksen online. Hvis der mangler en gyldig LastSet værdi, serverer receptionen frisk MQTT- Anmeldelser som erstatning.
 
 Under en nyligt anerkendt afspilning start, boksen forbliver med en kendt Tonie- Varighed indtil **estimeret ende plus 2 minutters buffer** online. Gentagne "spil" -meddelelser genstarter ikke denne periode. Under fjernelse af figuren eller under en stopmeddelelse slutter køretidsbeskyttelsen.
 
-Den normale ventetid er **5 minutter** og kan placeres pr. kasse under **Opsætning → Enheder og tjenester → TeddyCloud Home Assistant Integration → Indstil → Offline efter manglende box aktivitet** om **1 til 120 minutter** Ansættelse. Så viser kortet **Toniebox offline**. Den valgte feltfarve gemmes i offline-visningen.
+Den normale ventetid er **5 minutter** og kan placeres pr. kasse under **Opsætning → Enheder & Tjenester → TeddyCloud Home Assistant Integration → Indstil → Offline efter manglende kasse aktivitet** den **1 til 120 minutter** Ansættelse. Så viser kortet **Toniebox offline**Den valgte feltfarve gemmes i offline-visningen.
 
-Displayet er et skøn. Hvis feltet er slukket under et radiospil, kan det vises som online indtil den anslåede ende. Uden en kendt term, gælder kun den fastsatte aktivitetsperiode.
+Displayet er et skøn. Hvis feltet er slukket under et radiospil, kan det vises som online indtil den anslåede ende. Uden en kendt term, kun den fastsatte aktivitetsperiode finder anvendelse.
 
 <a name="toniebox-wird-nicht-gefunden"></a>
 
-### Toniebox er ikke fundet
+### Toniebox ikke fundet
 
 Tænd for boksen eller sæt en figur op. Tjek det: MQTT- Beskeder ankommer under det relevante præfiks og det korrekte felt ID. Om nødvendigt kan du tilføje feltet ID manuelt.
 
@@ -379,31 +393,41 @@ For biblioteket er korttypen `custom:teddycloud-tonie-library-card`, for hvilke 
 
 ### Bibliotek forbliver tomt
 
-Placer en figur på en slået til Toniebox. Test i **Udvikler værktøjer → Betingelser**om mediespilleren enhed er en `content_audio_id` modtager. Uden anerkendelsesdata kan integrationen ikke Tonie automatisk record.
+Placer en figur på en slået til Toniebox. Test i **Udvikler værktøjer → Betingelser**hvorvidt mediespilleren enhed er en `content_audio_id` modtager. Uden anerkendelsesdata kan integrationen ikke Tonie automatisk record.
 
 <a name="bild-titel-oder-laufzeit-fehlen"></a>
 
 ### Billede, titel eller varighed mangler
 
-Tjek mediespillerens attributter `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` og `duration_source`. Yderligere oplysninger findes på: **Opsætning → System → Protokoller**. "Sæt tilstand" erstatter ikke modtaget MQTTdata.
+Tjek mediespillerens attributter `content_audio_id`, `catalog_status`, `catalog_match`, `cover_url`, `media_duration` og `duration_source`Yderligere oplysninger findes på: **Opsætning → System → Protokoller**"Sæt tilstand" erstatter ikke modtaget MQTTdata.
 
 <a name="einstellungen-werden-nicht-sofort-übernommen"></a>
 
 ### Indstillinger er ikke umiddelbart vedtaget
 
-Kontrollørerne ændrer volumengrænser og LED- Lysstyrke. Kommandoer kan kun gives i det næste *Frisk kontrol* blive effektive. Den feedback fra boksen bekræfter ændringen.
+Kontrollørerne ændrer volumengrænser og LED- Lysstyrke. Kommandoer kan ikke gives før den næste *Frihedskontrol* blive effektiv. Den feedback fra boksen bekræfter ændringen.
 
 <a name="updates-und-support"></a>
 
 ## Opdateringer og support
 
-**Opdatering:** Installer den tilbudte version via HACS, start Home Assistant Genindlæs instrumentbrættet på de anvendte enheder.
+**Tilgængelige versioner (fra december 12, 2026):**
 
-**Fjern fuldstændigt:** Som administrator skal TeddyCloud- Integration under **Indstillinger → Enheder og tjenester** Derefter afinstallere dem i HACS. Når du fjerner den sidste konfigurerede boks, biblioteket, egne titler, uploads, figur arkiv, integration metadata, og automatisk forvaltes TeddyCloud- Kortressourcer slettet. Løbende baggrundsopgaver afsluttes på forhånd. Hvis der oprettes yderligere kasser, forbliver de data, der kræves i fællesskab.
+| Version | Status |
+| --- | --- |
+| [v0, 7, 0](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.7.0) | Nuværende stabile version af nævnte status |
+| [v0.6.11](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/tag/v0.6.11) | Fallback version |
+| v0.6.10 og ældre | Ikke længere tilgængelig som udgivelses- eller versionsmærke |
+
+Den seneste stabile version kan findes under [Løbende publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)Når du vender tilbage til en ældre version, anbefales en hjemmeassistent backup på forhånd. Allerede installerede ældre versioner er ikke automatisk afinstalleret ved at fjerne udgivelserne.
+
+**Opdatering:** Fra Home Assistant 2026.11 du vil finde opdateringer på **Opsætning → Opdateringer**. For ældre versioner, installere opdateringen over HACS. Take-off Home Assistant derefter genindlæse instrumentbrættet på de brugte enheder.
+
+**Fjern fuldstændigt:** Som administrator skal TeddyCloudIntegration **Opsætning → Enheder og tjenester** og derefter afinstallere dem på markedet (fra 2026.11) eller i HACS (indtil 2026.10). Når du fjerner den sidst konfigurerede boks, biblioteket, egne titler, uploads, figur arkiv, integration metadata, og automatisk forvaltes TeddyCloud- Kortressourcer slettet. Løbende baggrundsopgaver afsluttes på forhånd. Hvis der oprettes yderligere kasser, forbliver de data, der kræves i fællesskab.
 
 Personligt oprettede instrumentbrætkonfigurationer og manual YAMLRessourcer ændres ikke automatisk. Udenlandske billeder og ressourcer bevares.
 
-**Spørgsmål og fejl:** [GitHubÅbning - udgave](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/issues)Please Home Assistant, TeddyCloud- og integration version samt relevante fejlmeddelelser. Udgiv ikke adgangskoder eller tokens.
+**Spørgsmål og fejl:** [GitHubÅbning - udgave](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/issues)Hjemmehjælper, TeddyCloud- og integration version samt relevante fejlmeddelelser. Udgiv ikke adgangskoder eller tokens.
 
 <a name="rechtliche-hinweise--disclaimer"></a>
 
@@ -413,17 +437,16 @@ Dette projekt er en uafhængig, uofficiel open source integration for Home Assis
 
 Der er ingen forretningsforbindelse til Tonies GmbH eller andre involverede rettighedshavere. Projektet er ikke et officielt produkt af tonier eller TeddyCloud.
 
-Alle mærker, produktnavne, billedbilleder og lytteprøver tilhører deres respektive rettighedshavere.
+Alle mærker, produktnavne, figur billeder og lytteprøver tilhører deres respektive rettighedshavere.
 
-Integrationen tjener til styring og visualisering af Tonieboxen og TonieSamlinger. Formålet er ikke at omgå kopibeskyttelsesforanstaltningerne eller at distribuere ophavsretligt beskyttet indhold.
+Integrationen tjener til styring og visualisering af Tonieboxen og TonieSamlinger. Det er ikke hensigten at omgå kopibeskyttelsesforanstaltningerne eller at distribuere ophavsretligt beskyttet indhold.
 
-EU GPL-2.0-onlyLicens til dette projekt omfatter ikke udenlandske mærker, billeder, lydfiler eller katalogdata.
+Den GPL-2.0-only-Licens af dette projekt ikke omfatter udenlandske mærker, billeder, lydfiler eller katalog data.
 
-Ældre, oprindeligt under MIT publicerede versioner af projektet er mirkohd1999 yderligere nedenfor GPL-2.0-only forudsat at de nødvendige rettigheder er til rådighed. De allerede bevilgede MIT- Rettigheder tilbage; For disse ældre versioner, kan den respektive licens vælges. Third-part indhold og dets licensbetingelser forbliver upåvirket. Nærmere oplysninger findes i [Licensmeddelelser](NOTICE).
+Ældre, oprindeligt under MIT publicerede versioner af projektet er mirkohd1999 yderligere nedenfor GPL-2.0-only forudsat at de nødvendige rettigheder er til rådighed. De allerede bevilgede MIT- Rettigheder forbliver; Til disse ældre versioner, kan den respektive licens vælges. Fjernelse af ældre udgivelser og versionsmærker ændrer ikke disse eksisterende rettigheder. Third-part indhold og dets licensbetingelser forbliver upåvirket. Nærmere oplysninger findes i [Licensmeddelelser](NOTICE).
 
-Rettigheder indehavere kan stille spørgsmål eller klager over kontaktmulighederne i min GitHubKontakt profiler til mig.
+Rettigheder indehavere kan besvare spørgsmål eller klager over kontaktmulighederne i min GitHubKontakt profiler til mig.
 
 **Ophavsret:** © 2026 [mirkohd1999](https://github.com/mirkohd1999)
 
-**Licens:** [GNU General Public License v2.0 kunGPL-2.0-only)](LICENSE) · [Licensmeddelelser](NOTICE) · **Downloads:** [Løbende publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
-
+**Licence:** [GNU General Public License v2.0 kunGPL-2.0-only)](LICENSE) · [Licensmeddelelser](NOTICE) · **Downloads:** [Løbende publikation](https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration/releases/latest)
