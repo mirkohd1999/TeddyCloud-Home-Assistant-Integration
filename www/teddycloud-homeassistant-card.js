@@ -2901,7 +2901,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     if (['compact', 'artwork', 'status', 'tiles', 'custom'].includes(mode) || Array.isArray(this.config.preset_sections?.[mode])) {
       const volumeRaw = attr.volume_level_raw;
       const volumeNumber = Number(volumeRaw);
-      const volumeText = volumeRaw !== null && volumeRaw !== undefined &&
+      const volumeText = !offline && volumeRaw !== null && volumeRaw !== undefined &&
         String(volumeRaw).trim() !== '' && Number.isInteger(volumeNumber) &&
         volumeNumber >= 0 && volumeNumber <= 16
         ? Math.round(volumeNumber * 100 / 16) + ' %' : this._t("Unbekannt");
@@ -2913,7 +2913,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
       };
       const earRow = (suffix, label) => {
         const state = resolveEar(suffix);
-        const labelText = state?.state === 'pressed' ? teddyText(this._hass, 'Gedrückt') : teddyText(this._hass, 'Nicht gedrückt');
+        const labelText = offline || !state || ['unknown','unavailable'].includes(state.state) ? this._t('Unbekannt') : state.state === 'pressed' ? teddyText(this._hass, 'Gedrückt') : teddyText(this._hass, 'Nicht gedrückt');
         return '<div class="ear-row"><span>' + safe(this._t(label)) + '</span><span>' +
           safe(labelText) + '</span></div>';
       };
@@ -2935,7 +2935,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
         playback: '<div class="board-value"><span class="board-dot"></span>' + safe(playText) + '</div>',
         charger: '<div class="board-value">' + safe(chargerText) + '</div>',
         progress: progressMarkup,
-        volume: '<div class="board-value strong">🔊 ' + safe(volumeText) + '</div>',
+        volume: '<div class="board-value strong">' + safe(volumeText) + '</div>',
         speaker: controlRows[0],
         headphone: controlRows[1],
         led: controlRows[2],
@@ -2949,7 +2949,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
         (mode === 'tiles' || mode === 'status' || (mode === 'custom' && this.config.layout === 'grid'))
           ? 'grid' : 'stack';
       const cols = mode === 'custom' ? Math.min(3, Math.max(1, parseInt(this.config.columns, 10) || 2)) : 2;
-      const items = selected.map(id => {
+      const items = selected.filter(id => !(id === 'playback' && selected.includes('title') && offline)).map(id => {
         const label = TEDDY_SECTIONS.find(([name]) => name === id)?.[1] || id;
         // User-defined width of every module in grid mode, clamped to the
         // current number of columns. Old cards without widths stay 1-column.
@@ -3013,7 +3013,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
         .ticks{display:flex;justify-content:space-between;font-size:10px;opacity:.7;margin-top:4px}
         @media(max-width:640px){.board.grid{grid-template-columns:1fr}.board.grid .board-section{grid-column:1/-1}}
         @media(max-width:370px){ha-card{padding:9px}.board-section{padding:9px}.board-track{font-size:16px}}
-      :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+      :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
 ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
 button,input,select{touch-action:manipulation}
@@ -3026,6 +3026,7 @@ button,input,select{touch-action:manipulation}
 .setting input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color)}
 .setting input[type=range]:disabled{opacity:.45;cursor:not-allowed}.ticks{gap:4px;flex-wrap:wrap}
 
+.board-section{padding:10px;background:var(--tc-inset);border-radius:14px}.board-track{font-size:19px}.board-name{font-size:13px}.board-section .setting{padding:0}.board-section .setting input[type=range]{height:32px}.board-section .stage{height:185px}.board.grid{gap:10px}.board-section.board-title{align-content:center}.board-section.board-artwork{background:none}.board-section .board-note{margin-top:3px}
 </style><ha-card><div class="board ${layout}" style="--board-cols:${cols}">${items ||
         '<div class="board-note">' + this._t("Keine Bausteine ausgewählt – im Karteneditor auswählen.") + '</div>'}</div></ha-card>`;
       return;
@@ -3059,7 +3060,7 @@ button,input,select{touch-action:manipulation}
     .player .panel,.player .status-foot{display:none}
     .settings .flex,.settings .bar,.settings .times,.settings .duration-foot{display:none}
     .settings .panel{margin-top:0;padding-top:0;border-top:0}
-    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
 ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
 button,input,select{touch-action:manipulation}
@@ -3072,12 +3073,13 @@ button,input,select{touch-action:manipulation}
 .setting input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color)}
 .setting input[type=range]:disabled{opacity:.45;cursor:not-allowed}.ticks{gap:4px;flex-wrap:wrap}
 
+.flex{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;gap:12px}.stage{width:205px;max-width:100%;height:180px}.stage .box-photo{height:91%}.art{max-width:100%;height:auto;aspect-ratio:1}.detail{min-width:0}.eyebrow{font-size:13px;opacity:1;color:var(--secondary-text-color)}.title{font-size:20px;margin-top:3px}.state{margin-top:6px}.status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.status-item{background:var(--tc-inset);padding:11px;border-radius:12px;min-width:0;overflow-wrap:anywhere}.status-item span{display:block;color:var(--secondary-text-color);font-size:12px;margin-bottom:4px}.status-item strong{font-size:14px}.panel{background:none;padding:0;margin-top:14px;border:0}.panel-title{margin-bottom:5px}.setting{padding:5px 0}.setting input[type=range]{height:32px}.ticks{margin-top:0}.duration-foot{margin-top:5px}.player .status-grid .volume-status{display:none}.settings .status-grid{display:none}.settings .panel{margin-top:0}@container(max-width:290px){.flex{grid-template-columns:1fr}.stage,.art{justify-self:center}.status-grid{grid-template-columns:1fr}}
 </style><ha-card class="${mode}"><div class="flex">${artBlock}
     <div class="detail"><div class="eyebrow">${safe(this.config.name || e?.attributes?.friendly_name || 'TeddyCloud Home Assistant Integration')}</div><div class="title">${safe(title)}</div>
-    <div class="state"><i class="dot"></i>${offline ? this._t("Toniebox offline") : attr.figure_present === false ? this._t("Figur abgenommen") : playing?this._t("Wiedergabe gemeldet"):this._t("Keine Wiedergabe gemeldet")}</div><div class="state">${chargerText}</div></div></div>
-    ${offline || attr.figure_present === false ? '' : dur ? `<div class="bar"><div class="fill"></div></div><div class="times"><span>${elapsed===null?'–':this.fmt(Math.min(elapsed,dur))}</span><span>${this.fmt(dur)}</span></div><div class="foot duration-foot">⚠︎ ${this._t("Laufzeitfortschritt geschätzt ab MQTT-Ereignis, kein echter Abspielpositionswert")}</div>` : `<div class="foot duration-foot">${this._t("Laufzeit unbekannt – kann im Figurenkatalog ergänzt werden.")}</div>`}
+    ${offline || attr.figure_present === false ? '' : `<div class="state"><i class="dot"></i>${playing?this._t("Wiedergabe gemeldet"):this._t("Keine Wiedergabe gemeldet")}</div>`}</div></div>
+    ${!offline && attr.figure_present !== false && dur ? `<div class="bar"><div class="fill"></div></div><div class="times"><span>${elapsed===null?'–':this.fmt(Math.min(elapsed,dur))}</span><span>${this.fmt(dur)}</span></div><div class="foot duration-foot">${this._t("Fortschritt geschätzt")}</div>` : ''}
+    <div class="status-grid"><div class="status-item"><span>${this._t("Ladestation")}</span><strong>${safe(chargerText)}</strong></div><div class="status-item volume-status"><span>${this._t("Aktuelle Lautstärke")}</span><strong>${!offline && Number.isInteger(Number(attr.volume_level_raw)) && attr.volume_level_raw !== null && attr.volume_level_raw !== undefined && String(attr.volume_level_raw).trim() !== '' && Number(attr.volume_level_raw)>=0 && Number(attr.volume_level_raw)<=16 ? Math.round(Number(attr.volume_level_raw)*100/16)+' %' : this._t("Unbekannt")}</strong></div></div>
     <div class="panel"><div class="panel-title">⚙️ ${this._t("Toniebox-Einstellungen")}</div>${controls}</div>
-    <div class="foot status-foot">${this._t("Aktuelle Lautstärke")}: ${Number.isInteger(Number(attr.volume_level_raw)) && attr.volume_level_raw !== null && attr.volume_level_raw !== undefined && String(attr.volume_level_raw).trim() !== '' && Number(attr.volume_level_raw)>=0 && Number(attr.volume_level_raw)<=16 ? Math.round(Number(attr.volume_level_raw)*100/16)+' %' : this._t("unbekannt")}</div>
     </ha-card>`;
   }
 }
@@ -3205,7 +3207,7 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
       ".version{opacity:.55;font-size:10px;margin-top:12px}",
       ".missing{font-size:12px;color:var(--warning-color,#d18b2f)}",
       "@media(max-width:380px){.preset-grid{grid-template-columns:1fr}.custom-tools{grid-template-columns:1fr}}",
-      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.step{padding:14px;border:1px solid var(--tc-line);border-radius:16px;background:var(--tc-inset)}.preset{min-height:76px;border-radius:14px;border-width:1px}.preset.selected{box-shadow:inset 0 0 0 1px var(--primary-color)}.preset-body strong,.preset-body small{overflow-wrap:anywhere}.section-row{flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;background:var(--card-background-color,#fff)}.section-row label{min-height:44px;min-width:130px;overflow-wrap:anywhere}.section-row button{min-width:44px;min-height:44px}.section-row input{width:20px;height:20px}select,input[type=text],input[type=color]{min-height:44px;border-radius:12px}@container(max-width:380px){.preset-grid,.custom-tools{grid-template-columns:1fr}.section-row label{flex:1 0 100%}}",
+      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.step{padding:14px;border:1px solid var(--tc-line);border-radius:16px;background:var(--tc-inset)}.preset{min-height:76px;border-radius:14px;border-width:1px}.preset.selected{box-shadow:inset 0 0 0 1px var(--primary-color)}.preset-body strong,.preset-body small{overflow-wrap:anywhere}.section-row{flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;background:var(--card-background-color,#fff)}.section-row label{min-height:44px;min-width:130px;overflow-wrap:anywhere}.section-row button{min-width:44px;min-height:44px}.section-row input{width:20px;height:20px}select,input[type=text],input[type=color]{min-height:44px;border-radius:12px}@container(max-width:380px){.preset-grid,.custom-tools{grid-template-columns:1fr}.section-row label{flex:1 0 100%}}",
       "</style>",
       "<section class='step'><h3>" + this._t("1. Deine Toniebox") + "</h3>",
       "<div class='help'>" + this._t("Wähle die Toniebox aus. Mehr musst du dafür nicht einstellen.") + "</div>",
@@ -3393,7 +3395,7 @@ class TeddyCloudRoomLightCard extends TeddyCloudNowPlayingCard {
       .light-status,.light-color,.foot{font-size:12px;line-height:1.5;margin-top:12px;opacity:.8;overflow-wrap:anywhere}
       .light-color{display:flex;align-items:center;gap:8px}.color-swatch{width:20px;height:20px;border-radius:50%;border:1px solid var(--divider-color,#888);flex:none}
       [role=alert]{margin-top:12px;color:var(--error-color,#db4437)}
-    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
 ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
 button,input,select{touch-action:manipulation}
@@ -3417,7 +3419,7 @@ class TeddyCloudRoomLightEditor extends TeddyCloudHomeAssistantCardEditor {
       c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const box = this._config.entity || '';
     const options = this._availableBoxes().map(([id, state]) => `<option value="${escape(id)}" ${id === box ? 'selected' : ''}>${escape(state.attributes?.friendly_name || id)}</option>`).join('');
-    this.shadowRoot.innerHTML = `<style>:host{display:block}select,input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid var(--divider-color,#888);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}p{font-size:13px;line-height:1.5}:host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+    this.shadowRoot.innerHTML = `<style>:host{display:block}select,input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid var(--divider-color,#888);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}p{font-size:13px;line-height:1.5}:host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
 ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
 button,input,select{touch-action:manipulation}
@@ -3833,6 +3835,8 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
       const playing = button.dataset.id === this._previewId && Boolean(this._previewAudio);
       button.textContent = playing ? '■ Stop' : '▶ ' + this._t('Hörprobe');
       button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      button.setAttribute('aria-label', playing ? 'Stop' : this._t('Hörprobe'));
+      button.setAttribute('title', playing ? 'Stop' : this._t('Hörprobe'));
     });
   }
   _mins(seconds) {
@@ -3977,17 +3981,17 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
               e((title + ' ' + item.audio_id).toLocaleLowerCase()) + '">' +
               this._image(item.image) +
               '<div class="tonie-body"><strong>' + e(title) + '</strong>' + recentLabel +
-              '<span class="duration">' + e(this._mins(item.duration_seconds)) + '</span>' +
-              (Number(item.times_seen) > 0 ? '<span class="id">' + this._t("Schon ") + e(item.times_seen) + this._t("× erkannt") + '</span>' : '') +
+              '<span class="duration">' + e(this._mins(item.duration_seconds)) +
+              (Number(item.times_seen) > 0 ? ' · ' + e(item.times_seen) + this._t("× erkannt") : '') + '</span>' +
               (item.last_seen ? '<span class="id">' + this._t("Zuletzt erkannt: ") + e(new Date(item.last_seen).toLocaleDateString(teddyLanguage(this._hass))) + '</span>' : '') +
               (this._previewError === item.audio_id ? '<span class="error" role="alert">' + this._t('Hörprobe derzeit nicht erreichbar.') + '</span>' : '') +
               (removed ?
                 '<p class="warning">' + this._t("Tonie wirklich aus deiner Bibliothek löschen? Er wird beim erneuten Auflegen wieder hinzugefügt.") + '</p>' +
                 '<div class="actions">' + previewButton + '<button data-action="cancel-delete">' + this._t("Abbrechen") + '</button>' +
                 '<button class="danger" data-action="confirm-delete" data-id="' + e(item.audio_id) + '">' + this._t("Ja, löschen") + '</button></div>' :
-                '<div class="actions">' + previewButton + (this._isAdmin ? '<button data-action="edit" data-id="' + e(item.audio_id) +
-                '">✏️ ' + this._t("Bearbeiten") + '</button>' : '') + '<button data-action="delete" data-id="' +
-                e(item.audio_id) + '">' + this._t("Löschen") + '</button></div>') +
+                '<div class="actions icon-actions">' + previewButton + (this._isAdmin ? '<button data-action="edit" data-id="' + e(item.audio_id) +
+                '" aria-label="' + e(this._t("Bearbeiten")) + '" title="' + e(this._t("Bearbeiten")) + '">' + this._t("Bearbeiten") + '</button>' : '') + '<button data-action="delete" data-id="' +
+                e(item.audio_id) + '" aria-label="' + e(this._t("Löschen")) + '" title="' + e(this._t("Löschen")) + '">' + this._t("Löschen") + '</button></div>') +
               '</div></article>';
           }).join('') + '</div>')
     );
@@ -4025,7 +4029,8 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
       '.warning,.error{font-size:12px;color:var(--error-color,#e53935)}',
       '.empty-library{font-size:14px;opacity:.8;text-align:center;padding:26px 10px}',
       '.edit-actions{justify-content:flex-end;padding-top:12px}',
-      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.library-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}.tonie{border:1px solid var(--tc-line);border-radius:18px;background:var(--tc-inset)}.cover{height:auto;aspect-ratio:1;padding:8px;box-sizing:border-box;background:var(--card-background-color,#fff)}.tonie-body{padding:13px}.tonie-body strong{font-size:15px}.actions{display:flex;flex-wrap:wrap}.actions>button{flex:1 1 72px}button,input,select{min-height:44px;border-radius:12px}.library-backup input[type=checkbox]{min-height:0}.library-backup summary{padding:10px 0}.field select{max-width:100%;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--tc-line)}.form-panel{max-width:100%}",
+      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-text-color,#20242b) 6%);--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.library-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}.tonie{border:1px solid var(--tc-line);border-radius:18px;background:var(--tc-inset)}.cover{height:auto;aspect-ratio:1;padding:8px;box-sizing:border-box;background:var(--card-background-color,#fff)}.tonie-body{padding:13px}.tonie-body strong{font-size:15px}.actions{display:flex;flex-wrap:wrap}.actions>button{flex:1 1 72px}button,input,select{min-height:44px;border-radius:12px}.library-backup input[type=checkbox]{min-height:0}.library-backup summary{padding:10px 0}.field select{max-width:100%;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--tc-line)}.form-panel{max-width:100%}",
+      ".library-grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.tonie{border:0;border-radius:14px;background:var(--tc-inset);overflow:hidden}.cover{padding:0;border-radius:12px;object-fit:contain;aspect-ratio:1;height:auto;background:var(--card-background-color,#fff)}.tonie-body{gap:5px;padding:12px}.tonie-body strong{font-size:14px;line-height:1.35}.duration,.id{line-height:1.4}.icon-actions{display:flex;flex-wrap:nowrap;justify-content:space-between;border-top:1px solid var(--tc-line);padding-top:5px;margin-top:auto;gap:0}.icon-actions>button{display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:0;min-height:44px;padding:0;border:0;background:transparent;font-size:0;color:var(--primary-text-color)}.icon-actions>button::before{content:'';display:block;width:17px;height:17px;background:currentColor;mask-repeat:no-repeat;mask-size:contain;mask-position:center}.icon-actions>[data-action=preview]{color:var(--primary-color,#168cbe);margin-right:auto}.icon-actions>[data-action=preview]::before{mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E\")}.icon-actions>[data-action=preview][aria-pressed=true]::before{mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3C/svg%3E\")}.icon-actions>[data-action=edit]::before{mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 16L16 4l4 4L8 20H4z' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E\")}.icon-actions>[data-action=delete]::before{mask-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E\")}",
       '</style><ha-card>',
       '<header class="header"><h2>🧸 ' + this._t("Meine Tonie-Bibliothek") + '</h2>',
       '<span class="hint">' + entries.length + ' Tonies</span></header>',

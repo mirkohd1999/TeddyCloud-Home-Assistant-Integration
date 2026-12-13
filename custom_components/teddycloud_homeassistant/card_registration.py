@@ -52,7 +52,7 @@ def registered_card_url(hass):
 def is_card_resource(url):
     """Recognize only this integration-owned route, regardless of old query strings."""
     return isinstance(url, str) and re.fullmatch(
-        r"/teddycloud-homeassistant/card(?:-v[0-9]+)?\.js",
+        r"/?teddycloud-homeassistant/card(?:-v[0-9]+)?\.js",
         url.split("?", 1)[0].split("#", 1)[0],
     ) is not None
 
@@ -127,11 +127,15 @@ async def _async_register_card_locked(hass):
             if is_card_resource(item.get("url"))
         ]
         if existing:
+            # Keep one canonical resource and remove only duplicate TeddyCloud routes.
+            keeper = next((item for item in existing if item.get("url") == card_url), existing[0])
+            if keeper.get("url") != card_url or keeper.get("res_type") != "module":
+                await resources.async_update_item(
+                    keeper["id"], {"url": card_url, "res_type": "module"}
+                )
             for item in existing:
-                if item.get("url") != card_url or item.get("res_type") != "module":
-                    await resources.async_update_item(
-                        item["id"], {"url": card_url, "res_type": "module"}
-                    )
+                if item["id"] != keeper["id"]:
+                    await resources.async_delete_item(item["id"])
         else:
             created = await resources.async_create_item({"url": card_url, "res_type": "module"})
             if created and created.get("id"):
