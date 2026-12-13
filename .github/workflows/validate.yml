@@ -59,7 +59,10 @@ jobs:
       - name: Install test dependencies
         run: python3 -m pip install "aiohttp>=3.10,<4" "Pillow>=10,<14"
       - name: Ear-button MQTT payload tests
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+        run: |
+          for attempt in 1 2 3; do
+            python3 -m unittest discover -s tests -p 'test_*.py' -v || exit 1
+          done
       - name: Lovelace JavaScript syntax
         run: |
           node --check custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js
@@ -96,10 +99,14 @@ jobs:
                   keys |= leaf_keys(value, key) if isinstance(value, dict) else {key}
               return keys
 
-          de = json.loads((root / "translations/de.json").read_text())
-          en = json.loads((root / "translations/en.json").read_text())
+          languages = {"de", "en", "fr", "es", "it", "nl", "pl", "pt", "cs", "da", "sv", "nb", "fi", "tr"}
           strings = json.loads((root / "strings.json").read_text())
-          assert leaf_keys(de) == leaf_keys(en) == leaf_keys(strings)
+          expected = leaf_keys(strings)
+          files = {path.stem: path for path in (root / "translations").glob("*.json")}
+          assert languages <= files.keys(), f"Missing languages: {languages - files.keys()}"
+          for language, path in files.items():
+              keys = leaf_keys(json.loads(path.read_text()))
+              assert keys == expected, f"{language}: missing {expected - keys}, extra {keys - expected}"
 
           for path in Path("custom_components").rglob("*.json"):
               json.loads(path.read_text())

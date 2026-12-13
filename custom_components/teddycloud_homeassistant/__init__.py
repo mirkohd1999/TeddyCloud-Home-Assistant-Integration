@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Local MQTT listener for TeddyCloud box status."""
 import asyncio
+import logging
 from homeassistant.core import callback
 from homeassistant.components import mqtt
 from homeassistant.core import HomeAssistant
@@ -16,6 +17,8 @@ from .image_view import register_image_view
 from .library_websocket import register_library_websockets
 from .room_light import RoomLightController
 from .backup_view import register_backup_view
+
+_LOGGER = logging.getLogger(__name__)
 
 FIELDS = {"Playback", "ContentTitle", "ContentAudioId", "VolumeLevel", "VolumedB", "Charger", "TagValid", "LastSeen", "ContentPicture"}
 PLATFORMS = ["media_player", "number", "sensor", "binary_sensor", "switch"]
@@ -40,7 +43,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     register_library_websockets(hass)
     from .media_player import BoxPlayer
     catalog = data.setdefault("online_catalog", OnlineCatalog(hass))
-    if "library_catalog_task" not in data:
+    if "library_catalog_task" not in data or data["library_catalog_task"].done():
         data["library_catalog_task"] = hass.async_create_background_task(
             _refresh_library_catalog(data["library"], catalog), "TeddyCloud library catalog refresh"
         )
@@ -65,7 +68,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     except Exception:
         await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
         hass.data[DOMAIN].pop(entry.entry_id, None)
-        _stop_library_catalog_if_unused(hass.data[DOMAIN])
+        await _stop_library_catalog_if_unused(hass.data[DOMAIN])
         raise
     hass.data[DOMAIN][f"{entry.entry_id}_unsubscribe"] = unsubscribe
     player._room_light_controller.async_start()
@@ -76,12 +79,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _refresh_library_catalog(library, catalog):
     """Refresh the shared catalog only; never request samples or shop pages."""
     while True:
-        await catalog.refresh()
-        await library.async_refresh_catalog(catalog)
+        try:
+            await catalog.refresh()
+            await library.async_refresh_catalog(catalog)
+        except Exception:
+            _LOGGER.exception('TeddyCloud catalog refresh failed; retrying')
+            await asyncio.sleep(RETRY.total_seconds() + 2)
+            continue
         await asyncio.sleep(RETRY.total_seconds() + 2 if catalog.failed_at or getattr(catalog, "loaded_format", None) == "v1" else REFRESH.total_seconds())
 
 
-def _stop_library_catalog_if_unused(data):
+async def _stop_library_catalog_if_unused(data):
     """Keep the shared refresh while any box still uses it, including during setup."""
     catalog = data.get("online_catalog")
     if catalog is None or any(getattr(value, "_online_catalog", None) is catalog for value in data.values()):
@@ -89,20 +97,25 @@ def _stop_library_catalog_if_unused(data):
     task = data.pop("library_catalog_task", None)
     if task:
         task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 async def _update_options(hass, entry):
     await hass.config_entries.async_reload(entry.entry_id)
 
 async def async_unload_entry(hass, entry):
-    unsubscribe = hass.data[DOMAIN].pop(f"{entry.entry_id}_unsubscribe", None)
-    if unsubscribe:
-        unsubscribe()
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
-        hass.data[DOMAIN][entry.entry_id]._room_light_controller.async_stop()
+        unsubscribe = hass.data[DOMAIN].pop(f"{entry.entry_id}_unsubscribe", None)
+        if unsubscribe:
+            unsubscribe()
+        controller = hass.data[DOMAIN][entry.entry_id]._room_light_controller
+        tasks = tuple(controller._tasks)
+        controller.async_stop()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
         hass.data[DOMAIN].pop(entry.entry_id, None)
-        _stop_library_catalog_if_unused(hass.data[DOMAIN])
+        await _stop_library_catalog_if_unused(hass.data[DOMAIN])
     return unloaded
 
 
