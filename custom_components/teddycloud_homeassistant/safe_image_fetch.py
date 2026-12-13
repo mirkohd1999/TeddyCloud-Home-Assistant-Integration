@@ -4,7 +4,7 @@
 import asyncio
 import ipaddress
 from io import BytesIO
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 import aiohttp
 from aiohttp.abc import AbstractResolver
 from aiohttp.resolver import DefaultResolver
@@ -61,9 +61,27 @@ def valid_raster(data, mime):
         return False
 
 async def fetch_image(url, configured_server=""):
+    try:
+        async with asyncio.timeout(15):
+            for _ in range(4):
+                data, mime, redirect = await _fetch_once(url, configured_server)
+                if not redirect:
+                    return data, mime
+                next_url = urljoin(url, redirect)
+                # Never downgrade HTTPS or allow an external redirect into the local server.
+                if not origin(next_url) or (origin(url)[0] == 'https' and origin(next_url)[0] != 'https'):
+                    return None, None
+                if origin(next_url) == origin(configured_server) and origin(url) != origin(configured_server):
+                    return None, None
+                url = next_url
+    except (TimeoutError, ValueError):
+        pass
+    return None, None
+
+async def _fetch_once(url, configured_server):
     target = origin(url)
     if not target:
-        return None, None
+        return None, None, None
     trusted = target == origin(configured_server)
     host = target[1]
     if not trusted:
@@ -73,22 +91,24 @@ async def fetch_image(url, configured_server=""):
             pass
         else:
             if not public_ip(host):
-                return None, None
+                return None, None, None
     resolver = ImageResolver(host if trusted else None)
     try:
         async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(resolver=resolver, use_dns_cache=False), trust_env=False, timeout=aiohttp.ClientTimeout(total=15)) as session:
             async with session.get(url, allow_redirects=False) as response:
+                if response.status in (301, 302, 303, 307, 308):
+                    return None, None, response.headers.get('Location')
                 mime = response.headers.get("Content-Type", "").split(";")[0].lower().strip()
                 if response.status != 200 or mime not in TYPES or (response.content_length and response.content_length > MAX_BYTES):
-                    return None, None
+                    return None, None, None
                 body = bytearray()
                 async for chunk in response.content.iter_chunked(32768):
                     body.extend(chunk)
                     if len(body) > MAX_BYTES:
-                        return None, None
+                        return None, None, None
                 data = bytes(body)
-                return (data, mime) if data and await asyncio.to_thread(valid_raster, data, mime) else (None, None)
+                return (data, mime, None) if data and await asyncio.to_thread(valid_raster, data, mime) else (None, None, None)
     except (aiohttp.ClientError, OSError, ValueError, asyncio.TimeoutError):
-        return None, None
+        return None, None, None
     finally:
         await resolver.close()

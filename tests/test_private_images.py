@@ -109,6 +109,7 @@ class TestPrivateImages(unittest.IsolatedAsyncioTestCase):
             player.receive('ContentAudioId','123')
             self.hass.data['teddycloud_homeassistant'] = {'images':self.images}
             player.hass = self.hass
+            archive._refresh_after['123'] = 0  # Explicitly expire the cache for the failed refresh case.
             await player._lookup_image('123')
             archive._download.assert_awaited_once_with('123', 'https://example.test/123.png')
             self.assertEqual(await player.async_get_media_image(),(PNG,'image/png'))

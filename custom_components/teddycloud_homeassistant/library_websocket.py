@@ -58,8 +58,14 @@ async def ws_library_refresh(hass, connection, msg):
     if library is None or catalog is None:
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
-    await catalog.refresh(force=True)
-    await library.async_refresh_catalog(catalog)
+    lock = getattr(library, '_manual_refresh_lock', None)
+    if lock is None:
+        import asyncio
+        lock = library._manual_refresh_lock = asyncio.Lock()
+    if not lock.locked():
+        async with lock:
+            await catalog.refresh(force=True)
+            await library.async_refresh_catalog(catalog)
     connection.send_result(msg["id"], library_payload(hass, library))
 
 

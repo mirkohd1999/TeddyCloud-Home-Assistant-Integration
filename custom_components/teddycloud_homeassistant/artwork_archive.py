@@ -38,6 +38,14 @@ class ArtworkArchive:
         cached = self.lookup(key)
         if time.monotonic() < self._refresh_after.get(key, 0):
             return cached
+        if cached and key not in self._refresh_after:
+            try:
+                stamp = int(urlsplit(cached).query.split('v=', 1)[1]) / 1_000_000_000
+                age = time.time() - stamp
+                if 0 <= age < 86400:
+                    return cached
+            except (ValueError, IndexError, OverflowError):
+                pass
         try:
             parts = urlsplit(url)
             if parts.username is not None or parts.password is not None:

@@ -76,6 +76,10 @@ class VolumeSensor(SensorEntity):
             model="MQTT box monitor",
         )
 
+    @property
+    def available(self):
+        return mqtt.is_connected(self.hass) if self.hass else False
+
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
 

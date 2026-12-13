@@ -85,6 +85,15 @@ class RoomLightTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('brightness',self.calls[0][2])
         self.controller.async_stop()
 
+    async def test_finished_task_does_not_swallow_next_update(self):
+        self.controller.async_schedule()
+        await asyncio.sleep(0)
+        self.calls.clear()
+        self.controller.async_schedule()
+        await asyncio.sleep(0)
+        self.assertEqual(len(self.calls), 3)
+        self.controller.async_stop()
+
     async def test_unknown_presence_does_not_control_lights(self):
         for value in ('unknown','unavailable'):
             self.state('binary_sensor.bedroom_tonie_present',value)

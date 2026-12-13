@@ -70,7 +70,8 @@ class RoomLightController:
         if self._stopped or not self.enabled:
             return
         self._dirty = True
-        if self._tasks:
+        # A finished task may still be in the set until its done callback runs.
+        if any(not task.done() for task in self._tasks):
             return
         task = self.hass.async_create_task(self._drain())
         self._tasks.add(task)
