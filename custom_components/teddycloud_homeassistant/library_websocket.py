@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Authenticated WebSocket commands for a shared Tonie library.
 
 Only admins may add or edit entries; all signed-in users may read and delete.
