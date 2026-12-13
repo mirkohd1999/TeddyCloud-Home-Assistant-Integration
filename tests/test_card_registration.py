@@ -5,6 +5,7 @@ import ast
 import asyncio
 from hashlib import sha256
 import logging
+import json
 from pathlib import Path
 import re
 from types import SimpleNamespace
@@ -53,9 +54,10 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
     async def test_url_includes_installed_content_fingerprint(self):
         body = (ROOT / 'custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js').read_bytes()
         build = sha256(body).hexdigest()[:12]
-        self.assertEqual(self.ns['CARD_VERSION'], '0.7.0')
+        version = json.loads((ROOT / 'custom_components/teddycloud_homeassistant/manifest.json').read_text())['version']
+        self.assertEqual(self.ns['CARD_VERSION'], version)
         await self.register()
-        self.assertEqual(self.hass.data['teddycloud_homeassistant_card_url'], f'/teddycloud-homeassistant/card-v070.js?v=0.7.0&build={build}')
+        self.assertEqual(self.hass.data['teddycloud_homeassistant_card_url'], f"/teddycloud-homeassistant/card-v{version.replace('.', '')}.js?v={version}&build={build}")
 
     async def test_migrate_old_and_cache_busting_urls_preserving_other_resources(self):
         urls = ['/teddycloud-homeassistant/card.js',

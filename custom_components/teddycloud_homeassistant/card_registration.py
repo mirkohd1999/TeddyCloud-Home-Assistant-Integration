@@ -31,8 +31,9 @@ OLDER_V060_PATH = "/teddycloud-homeassistant/card-v060.js"
 OLDER_V069_PATH = "/teddycloud-homeassistant/card-v069.js"
 OLDER_V0610_PATH = "/teddycloud-homeassistant/card-v0610.js"
 OLDER_V0611_PATH = "/teddycloud-homeassistant/card-v0611.js"
-CARD_PATH = "/teddycloud-homeassistant/card-v070.js"
+OLDER_V070_PATH = "/teddycloud-homeassistant/card-v070.js"
 CARD_VERSION = "0.7.1"
+CARD_PATH = f"/teddycloud-homeassistant/card-v{CARD_VERSION.replace('.', '')}.js"
 CARD_URL = f"{CARD_PATH}?v={CARD_VERSION}"
 BRANDING_STORE = "teddycloud_homeassistant.owned_resources"
 
@@ -84,7 +85,7 @@ async def _async_register_card_locked(hass):
         # new custom elements. Keep legacy paths available for existing cards.
         for path in (
             LEGACY_CARD_PATH, OLDER_CARD_PATH, OLDER_V035_PATH, OLDER_V036_PATH, OLDER_V037_PATH, OLDER_V038_PATH, OLDER_V040_PATH,
-            PREVIOUS_CARD_PATH, OLDER_V054_PATH, OLDER_V056_PATH, OLDER_V057_PATH, OLDER_V058_PATH, OLDER_V059_PATH, OLDER_V0510_PATH, "/teddycloud-homeassistant/card-v062.js", "/teddycloud-homeassistant/card-v063.js", "/teddycloud-homeassistant/card-v064.js", "/teddycloud-homeassistant/card-v065.js", "/teddycloud-homeassistant/card-v066.js", "/teddycloud-homeassistant/card-v067.js", "/teddycloud-homeassistant/card-v068.js", OLDER_V060_PATH, "/teddycloud-homeassistant/card-v061.js", OLDER_V069_PATH, OLDER_V0610_PATH, OLDER_V0611_PATH, CARD_PATH,
+            PREVIOUS_CARD_PATH, OLDER_V054_PATH, OLDER_V056_PATH, OLDER_V057_PATH, OLDER_V058_PATH, OLDER_V059_PATH, OLDER_V0510_PATH, "/teddycloud-homeassistant/card-v062.js", "/teddycloud-homeassistant/card-v063.js", "/teddycloud-homeassistant/card-v064.js", "/teddycloud-homeassistant/card-v065.js", "/teddycloud-homeassistant/card-v066.js", "/teddycloud-homeassistant/card-v067.js", "/teddycloud-homeassistant/card-v068.js", OLDER_V060_PATH, "/teddycloud-homeassistant/card-v061.js", OLDER_V069_PATH, OLDER_V0610_PATH, OLDER_V0611_PATH, OLDER_V070_PATH, CARD_PATH,
         ):
             try:
                 await hass.http.async_register_static_paths(
