@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
 // SPDX-License-Identifier: GPL-2.0-only
-const TEDDY_CARD_VERSION = '0.7.1';
+const TEDDY_CARD_VERSION = '0.7.2';
 const TEDDY_UNKNOWN_ART = '/teddycloud-homeassistant/unknown-tonie.png';
 function teddyLanguage(hass) {
   const language = (hass?.locale?.language || hass?.language || 'de').toLowerCase().split(/[-_]/)[0];
@@ -2669,11 +2669,19 @@ for (const [, label] of TEDDY_SECTIONS) {
 const TEDDY_SECTION_IDS = TEDDY_SECTIONS.map(([id]) => id);
 const TEDDY_DEFAULT_SECTIONS = [...TEDDY_SECTION_IDS];
 const TEDDY_MODE_SECTIONS = {
+  all: ['artwork','title','playback','charger','progress','volume','speaker','headphone','led'],
+  player: ['artwork','title','playback','charger','progress'],
+  settings: ['speaker','headphone','led'],
   compact: ['artwork', 'title', 'playback', 'volume'],
   artwork: ['artwork', 'title', 'progress'],
   status: ['title', 'playback', 'charger', 'volume', 'ears'],
   tiles: ['artwork', 'title', 'playback', 'charger', 'volume', 'ears']
 };
+function teddyPresetSections(config, mode) {
+  const defaults = TEDDY_MODE_SECTIONS[mode] || TEDDY_MODE_SECTIONS.all;
+  const visible = config?.preset_sections?.[mode];
+  return Array.isArray(visible) ? [...new Set(visible.filter(id => TEDDY_SECTION_IDS.includes(id)))] : [...defaults];
+}
 function teddySelectedSections(config) {
   if (!Array.isArray(config?.sections)) return [...TEDDY_DEFAULT_SECTIONS];
   return [...new Set(config.sections.filter(id => TEDDY_SECTION_IDS.includes(id)))];
@@ -2809,7 +2817,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     return `<div class="room-light"><div class="setting-head"><strong>💡 ${t('Licht')}</strong>
       <button type="button" data-room-action="toggle" aria-pressed="${info.on}" ${info.lights.length ? '' : 'disabled'}>${t(info.on ? 'Licht ausschalten' : 'Licht einschalten')}</button></div>
       <div class="setting"><label class="setting-head"><span>${t('Helligkeit')}</span><strong>${info.on ? info.brightness : 0} %</strong></label>
-      <input type="range" data-room-brightness aria-label="${t('Helligkeit')}" min="0" max="100" step="1" value="${info.on ? info.brightness : 0}" ${info.dimmable.length ? '' : 'disabled'}>
+      <input type="range" style="--tc-color:${info.color || "#efbd58"};--tc-pct:${info.on ? info.brightness : 0}%" data-room-brightness aria-label="${t('Helligkeit')}" min="0" max="100" step="1" value="${info.on ? info.brightness : 0}" ${info.dimmable.length ? '' : 'disabled'}>
       ${!info.lights.length ? `<div class="foot">${t('Licht nicht erreichbar')}</div>` : !info.dimmable.length ? `<div class="foot">${t('Keine dimmbare Lampe ausgewählt')}</div>` : ''}</div>
       ${['on','off'].includes(info.autoState) ? `<button type="button" data-room-action="auto" aria-pressed="${info.autoState === 'on'}">${t(info.autoState === 'on' ? 'Automatik ausschalten' : 'Automatik einschalten')}</button>` : ''}
       <div class="light-status">${t(info.autoState === 'on' ? 'Automatik ist eingeschaltet' : info.autoState === 'off' ? 'Automatik ist aus – die Tonie-Farbe wird nicht übernommen' : 'Lichtautomatik nicht erreichbar')}</div>
@@ -2819,6 +2827,19 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
   }
   render() {
     if (!this.shadowRoot || !this.config) return;
+    if (!this._designInputListener) {
+      this._designInputListener = true;
+      this.shadowRoot.addEventListener('input', event => {
+        const el = event.target;
+        if (!el.matches?.('input[data-control],input[data-room-brightness]')) return;
+        const min = Number(el.min), max = Number(el.max), value = Number(el.value);
+        if (!Number.isFinite(value) || max <= min) return;
+        el.style.setProperty('--tc-pct', Math.max(0,Math.min(100,(value-min)/(max-min)*100)) + '%');
+        const output = el.closest('.setting')?.querySelector('.setting-head strong');
+        if (output) output.textContent = value + ' %';
+      });
+    }
+    if (this.shadowRoot.querySelector?.('input[type=range]:active')) return;
     const e = this._hass?.states?.[this.config.entity];
     const attr = e?.attributes || {};
     const offline = e?.state === 'unavailable' || attr.box_online === false;
@@ -2865,7 +2886,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
       const valid = state && state.state !== 'unknown' && state.state !== 'unavailable' && Number.isFinite(value);
       const labels = values.map(v => key === 'led_entity' ? ({0:this._t("Aus"),50:this._t("Gedimmt"),100:this._t("An")}[v]) : v+' %');
       return `<div class="setting"><div class="setting-head"><span>${icon} ${safe(this._t(label))}</span><strong>${valid ? value+' %' : this._t("Unbekannt")}</strong></div>
-      <input type="range" data-control="${safe(key)}" data-entity="${safe(id || '')}" min="${values[0]}" max="${values[values.length-1]}" step="${values[1]-values[0]}" value="${valid ? value : values[0]}" ${valid ? '' : 'disabled'}>
+      <input type="range" aria-label="${safe(this._t(label))}" style="--tc-color:${color};--tc-pct:${valid ? Math.max(0,Math.min(100,(value-values[0])/(values[values.length-1]-values[0])*100)) : 0}%" data-control="${safe(key)}" data-entity="${safe(id || '')}" min="${values[0]}" max="${values[values.length-1]}" step="${values[1]-values[0]}" value="${valid ? value : values[0]}" ${valid ? '' : 'disabled'}>
       <div class="ticks">${labels.map(x => `<span>${safe(x)}</span>`).join('')}</div></div>`;
     });
     const controls = controlRows.join('');
@@ -2877,7 +2898,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
 
     // Additional presets and the configurable dashboard builder. Legacy
     // all/player/settings are intentionally left untouched for existing cards.
-    if (['compact', 'artwork', 'status', 'tiles', 'custom'].includes(mode)) {
+    if (['compact', 'artwork', 'status', 'tiles', 'custom'].includes(mode) || Array.isArray(this.config.preset_sections?.[mode])) {
       const volumeRaw = attr.volume_level_raw;
       const volumeNumber = Number(volumeRaw);
       const volumeText = volumeRaw !== null && volumeRaw !== undefined &&
@@ -2903,7 +2924,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
         '</div><div class="board-track">' + safe(title) + '</div>';
       const playText = offline ? this._t("Toniebox offline") : attr.figure_present === false ? this._t("Figur abgenommen") :
         playing ? this._t("Wiedergabe gemeldet") : this._t("Keine Wiedergabe gemeldet");
-      const progressMarkup = dur
+      const progressMarkup = offline || attr.figure_present === false ? '<div class="board-note">—</div>' : dur
         ? '<div class="board-bar"><div class="board-fill" style="width:' + progress.toFixed(2) +
           '%"></div></div><div class="board-times"><span>' + (elapsed===null?'–':this.fmt(Math.min(elapsed,dur))) +
           '</span><span>' + this.fmt(dur) + '</span></div><div class="board-note">' + this._t("Fortschritt geschätzt") + '</div>'
@@ -2923,7 +2944,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
           earRow('Kleines Ohr (leiser)', this._t("Kleines Ohr")) + '</div>'
       };
       const selected = mode === 'custom' ? teddySelectedSections(this.config) :
-        TEDDY_MODE_SECTIONS[mode];
+        teddyPresetSections(this.config, mode);
       const layout = mode === 'compact' ? 'compact' :
         (mode === 'tiles' || mode === 'status' || (mode === 'custom' && this.config.layout === 'grid'))
           ? 'grid' : 'stack';
@@ -2940,7 +2961,7 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
           ? ' style="--section-span:' + span + '"' : '';
         // An artwork heading used to push the image sideways because the
         // artwork container and section shared one CSS class.
-        const labelHtml = id === 'artwork' ? '' :
+        const labelHtml = ['artwork','title','speaker','headphone','led'].includes(id) ? '' :
           '<div class="section-label">' + safe(this._t(label)) + '</div>';
         return '<section class="board-section board-' + id + '"' + widthStyle +
           '>' + labelHtml + modules[id] + '</section>';
@@ -2992,7 +3013,20 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
         .ticks{display:flex;justify-content:space-between;font-size:10px;opacity:.7;margin-top:4px}
         @media(max-width:640px){.board.grid{grid-template-columns:1fr}.board.grid .board-section{grid-column:1/-1}}
         @media(max-width:370px){ha-card{padding:9px}.board-section{padding:9px}.board-track{font-size:16px}}
-      </style><ha-card><div class="board ${layout}" style="--board-cols:${cols}">${items ||
+      :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
+button,input,select{touch-action:manipulation}
+.board{gap:14px}.board-section{padding:14px;border:0;border-radius:16px;background:var(--tc-inset);overflow-wrap:anywhere}.board-track{font-size:21px}.section-label{font-size:12px;opacity:1;color:var(--secondary-text-color)}.board-bar{height:9px}.board.compact .board-section{padding:0;background:none}.board-section .stage{max-width:100%}.board-artwork-media .art{height:auto;aspect-ratio:1}@container(max-width:340px){.board.grid{grid-template-columns:1fr}.board.grid .board-section{grid-column:1/-1}}.setting-head{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:14px}.setting-head strong{font-variant-numeric:tabular-nums}
+.setting input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;--tc-track:color-mix(in srgb,var(--primary-text-color,#20242b) 22%,transparent)}
+.setting input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:20px;background:linear-gradient(to right,var(--tc-color) var(--tc-pct),var(--tc-track) var(--tc-pct))}
+.setting input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-4.5px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color);box-shadow:0 0 0 1px var(--tc-color)}
+.setting input[type=range]::-moz-range-track{height:9px;border-radius:20px;background:var(--tc-track)}
+.setting input[type=range]::-moz-range-progress{height:9px;border-radius:20px;background:var(--tc-color)}
+.setting input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color)}
+.setting input[type=range]:disabled{opacity:.45;cursor:not-allowed}.ticks{gap:4px;flex-wrap:wrap}
+
+</style><ha-card><div class="board ${layout}" style="--board-cols:${cols}">${items ||
         '<div class="board-note">' + this._t("Keine Bausteine ausgewählt – im Karteneditor auswählen.") + '</div>'}</div></ha-card>`;
       return;
     }
@@ -3025,12 +3059,25 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     .player .panel,.player .status-foot{display:none}
     .settings .flex,.settings .bar,.settings .times,.settings .duration-foot{display:none}
     .settings .panel{margin-top:0;padding-top:0;border-top:0}
-    </style><ha-card class="${mode}"><div class="flex">${artBlock}
+    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
+button,input,select{touch-action:manipulation}
+.flex{gap:14px;flex-wrap:wrap}.detail{flex:1 1 150px;min-width:0}.stage,.art{max-width:100%;border-radius:18px}.cover-art{height:auto;aspect-ratio:1}.title{font-size:22px}.panel{padding:14px;border:0;border-radius:16px;background:var(--tc-inset)}.settings .panel{padding:0;background:transparent}.setting+.setting{border:0}.setting{padding:8px 0}.bar{height:9px}.times{font-variant-numeric:tabular-nums}.setting-head{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:14px}.setting-head strong{font-variant-numeric:tabular-nums}
+.setting input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;--tc-track:color-mix(in srgb,var(--primary-text-color,#20242b) 22%,transparent)}
+.setting input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:20px;background:linear-gradient(to right,var(--tc-color) var(--tc-pct),var(--tc-track) var(--tc-pct))}
+.setting input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-4.5px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color);box-shadow:0 0 0 1px var(--tc-color)}
+.setting input[type=range]::-moz-range-track{height:9px;border-radius:20px;background:var(--tc-track)}
+.setting input[type=range]::-moz-range-progress{height:9px;border-radius:20px;background:var(--tc-color)}
+.setting input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color)}
+.setting input[type=range]:disabled{opacity:.45;cursor:not-allowed}.ticks{gap:4px;flex-wrap:wrap}
+
+</style><ha-card class="${mode}"><div class="flex">${artBlock}
     <div class="detail"><div class="eyebrow">${safe(this.config.name || e?.attributes?.friendly_name || 'TeddyCloud Home Assistant Integration')}</div><div class="title">${safe(title)}</div>
     <div class="state"><i class="dot"></i>${offline ? this._t("Toniebox offline") : attr.figure_present === false ? this._t("Figur abgenommen") : playing?this._t("Wiedergabe gemeldet"):this._t("Keine Wiedergabe gemeldet")}</div><div class="state">${chargerText}</div></div></div>
-    ${dur ? `<div class="bar"><div class="fill"></div></div><div class="times"><span>${elapsed===null?'–':this.fmt(Math.min(elapsed,dur))}</span><span>${this.fmt(dur)}</span></div><div class="foot duration-foot">⚠︎ ${this._t("Laufzeitfortschritt geschätzt ab MQTT-Ereignis, kein echter Abspielpositionswert")}</div>` : `<div class="foot duration-foot">${this._t("Laufzeit unbekannt – kann im Figurenkatalog ergänzt werden.")}</div>`}
+    ${offline || attr.figure_present === false ? '' : dur ? `<div class="bar"><div class="fill"></div></div><div class="times"><span>${elapsed===null?'–':this.fmt(Math.min(elapsed,dur))}</span><span>${this.fmt(dur)}</span></div><div class="foot duration-foot">⚠︎ ${this._t("Laufzeitfortschritt geschätzt ab MQTT-Ereignis, kein echter Abspielpositionswert")}</div>` : `<div class="foot duration-foot">${this._t("Laufzeit unbekannt – kann im Figurenkatalog ergänzt werden.")}</div>`}
     <div class="panel"><div class="panel-title">⚙️ ${this._t("Toniebox-Einstellungen")}</div>${controls}</div>
-    <div class="foot status-foot">${this._t("Aktuelle Lautstärke")}: ${Number.isInteger(Number(attr.volume_level_raw)) && attr.volume_level_raw !== null && attr.volume_level_raw !== undefined && String(attr.volume_level_raw).trim() !== '' && Number(attr.volume_level_raw)>=0 && Number(attr.volume_level_raw)<=16 ? Math.round(Number(attr.volume_level_raw)*100/16)+' %' : this._t("unbekannt")} · ${attr.charger === 'ON' || attr.charger === '1' ? this._t("Auf Ladestation") : 'Toniebox'}</div>
+    <div class="foot status-foot">${this._t("Aktuelle Lautstärke")}: ${Number.isInteger(Number(attr.volume_level_raw)) && attr.volume_level_raw !== null && attr.volume_level_raw !== undefined && String(attr.volume_level_raw).trim() !== '' && Number(attr.volume_level_raw)>=0 && Number(attr.volume_level_raw)<=16 ? Math.round(Number(attr.volume_level_raw)*100/16)+' %' : this._t("unbekannt")}</div>
     </ha-card>`;
   }
 }
@@ -3158,6 +3205,7 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
       ".version{opacity:.55;font-size:10px;margin-top:12px}",
       ".missing{font-size:12px;color:var(--warning-color,#d18b2f)}",
       "@media(max-width:380px){.preset-grid{grid-template-columns:1fr}.custom-tools{grid-template-columns:1fr}}",
+      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.step{padding:14px;border:1px solid var(--tc-line);border-radius:16px;background:var(--tc-inset)}.preset{min-height:76px;border-radius:14px;border-width:1px}.preset.selected{box-shadow:inset 0 0 0 1px var(--primary-color)}.preset-body strong,.preset-body small{overflow-wrap:anywhere}.section-row{flex-wrap:wrap;gap:8px;padding:10px;border-radius:14px;background:var(--card-background-color,#fff)}.section-row label{min-height:44px;min-width:130px;overflow-wrap:anywhere}.section-row button{min-width:44px;min-height:44px}.section-row input{width:20px;height:20px}select,input[type=text],input[type=color]{min-height:44px;border-radius:12px}@container(max-width:380px){.preset-grid,.custom-tools{grid-template-columns:1fr}.section-row label{flex:1 0 100%}}",
       "</style>",
       "<section class='step'><h3>" + this._t("1. Deine Toniebox") + "</h3>",
       "<div class='help'>" + this._t("Wähle die Toniebox aus. Mehr musst du dafür nicht einstellen.") + "</div>",
@@ -3169,6 +3217,9 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
       "<div class='help'>" + this._t("Einfach eine Ansicht antippen – rechts siehst du sofort die Vorschau.") + "</div>",
       "<div class='preset-grid' role='group' aria-label='" + this._t("Dashboard-Ansicht wählen") + "'>",
       presetHtml,"</div></section>",
+      !custom ? ["<section class='step'><h3>" + this._t("3. Deine Bausteine") + "</h3>",
+        "<div class='help'>" + this._t("Wähle nur das aus, was du sehen möchtest.") + "</div>",
+        "<div class='section-editor'>", this.sectionEditorRows(escape), "</div></section>"].join('') : "",
       custom ? [
         "<section class='step'><h3>" + this._t("3. Deine Bausteine") + "</h3>",
         "<div class='help'>" + this._t("Wähle nur das aus, was du sehen möchtest.") + " ",
@@ -3235,9 +3286,10 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
     this.render();
   }
   sectionEditorRows(escape) {
-    const selected = teddySelectedSections(this._config);
+    const preset = (this._config.mode || 'all') !== 'custom';
+    const selected = preset ? teddyPresetSections(this._config, ['cover_tonie','cover_box'].includes(this._config.mode) ? 'player' : (this._config.mode || 'all')) : teddySelectedSections(this._config);
     const ordered = [...selected, ...TEDDY_SECTION_IDS.filter(id => !selected.includes(id))];
-    const grid = this._config.layout !== 'stack';
+    const grid = !preset && this._config.layout !== 'stack';
     const columns = Math.min(3, Math.max(1, Number(this._config.columns) || 2));
     return ordered.map(id => {
       const label = TEDDY_SECTIONS.find(([key]) => key === id)?.[1] || id;
@@ -3260,12 +3312,12 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
       ) : '';
       return "<div class='section-row'><label><input type='checkbox' data-section='" +
         escape(id) + "'" + (index>=0 ? " checked" : "") + "> " + escape(this._t(label)) +
-        "</label>" + widthSelect +
+        "</label>" + (preset ? '' : widthSelect +
         "<button type='button' data-move='" + escape(id) +
         "' data-step='-1' aria-label='" + escape(this._t(label)) + "" + this._t(" nach oben") + "'" +
         (index<1 ? " disabled" : "") + ">↑</button><button type='button' data-move='" +
         escape(id) + "' data-step='1' aria-label='" + escape(this._t(label)) + "" + this._t(" nach unten") + "'" +
-        (index<0 || index>=selected.length-1 ? " disabled" : "") + ">↓</button></div>";
+        (index<0 || index>=selected.length-1 ? " disabled" : "") + ">↓</button>") + "</div>";
     }).join('');
   }
   changeSectionWidth(id, width) {
@@ -3276,6 +3328,14 @@ class TeddyCloudHomeAssistantCardEditor extends HTMLElement {
   }
   changeSections(id, enabled) {
     if (!TEDDY_SECTION_IDS.includes(id)) return;
+    const mode = ['cover_tonie','cover_box'].includes(this._config.mode) ? 'player' : (this._config.mode || 'all');
+    if (mode !== 'custom') {
+      const current = teddyPresetSections(this._config, mode).filter(key => key !== id);
+      if (enabled) current.push(id);
+      const ordered = [...new Set([...(TEDDY_MODE_SECTIONS[mode] || TEDDY_MODE_SECTIONS.all), ...TEDDY_SECTION_IDS])].filter(key => current.includes(key));
+      this.change('preset_sections', {...this._config.preset_sections, [mode]:ordered});
+      return;
+    }
     let sections = teddySelectedSections(this._config).filter(key => key !== id);
     if (enabled) sections.push(id);
     this.change('sections',sections);
@@ -3305,6 +3365,19 @@ class TeddyCloudRoomLightCard extends TeddyCloudNowPlayingCard {
   connectedCallback() {}
   render() {
     if (!this.shadowRoot || !this.config) return;
+    if (!this._designInputListener) {
+      this._designInputListener = true;
+      this.shadowRoot.addEventListener('input', event => {
+        const el = event.target;
+        if (!el.matches?.('input[data-control],input[data-room-brightness]')) return;
+        const min = Number(el.min), max = Number(el.max), value = Number(el.value);
+        if (!Number.isFinite(value) || max <= min) return;
+        el.style.setProperty('--tc-pct', Math.max(0,Math.min(100,(value-min)/(max-min)*100)) + '%');
+        const output = el.closest('.setting')?.querySelector('.setting-head strong');
+        if (output) output.textContent = value + ' %';
+      });
+    }
+    if (this.shadowRoot.querySelector?.('input[type=range]:active')) return;
     this._installRoomLightControls();
     const escape = value => String(value ?? '').replace(/[&<>"']/g,
       c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3320,7 +3393,20 @@ class TeddyCloudRoomLightCard extends TeddyCloudNowPlayingCard {
       .light-status,.light-color,.foot{font-size:12px;line-height:1.5;margin-top:12px;opacity:.8;overflow-wrap:anywhere}
       .light-color{display:flex;align-items:center;gap:8px}.color-swatch{width:20px;height:20px;border-radius:50%;border:1px solid var(--divider-color,#888);flex:none}
       [role=alert]{margin-top:12px;color:var(--error-color,#db4437)}
-    </style><ha-card><div class="box-name">${escape(name)}</div>${this._roomLightMarkup()}</ha-card>`;
+    :host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
+button,input,select{touch-action:manipulation}
+.box-name{font-size:16px;font-weight:700;opacity:1}.setting{padding:12px 0}button{min-height:44px;border-radius:14px}button[aria-pressed=true]{background:var(--tc-inset)}.light-color,.light-status{padding:10px;border-radius:14px;background:var(--tc-inset)}.color-swatch{width:28px;height:28px}.setting-head{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:14px}.setting-head strong{font-variant-numeric:tabular-nums}
+.setting input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;cursor:pointer;--tc-track:color-mix(in srgb,var(--primary-text-color,#20242b) 22%,transparent)}
+.setting input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:20px;background:linear-gradient(to right,var(--tc-color) var(--tc-pct),var(--tc-track) var(--tc-pct))}
+.setting input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-4.5px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color);box-shadow:0 0 0 1px var(--tc-color)}
+.setting input[type=range]::-moz-range-track{height:9px;border-radius:20px;background:var(--tc-track)}
+.setting input[type=range]::-moz-range-progress{height:9px;border-radius:20px;background:var(--tc-color)}
+.setting input[type=range]::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--card-background-color,#fff);border-radius:50%;background:var(--tc-color)}
+.setting input[type=range]:disabled{opacity:.45;cursor:not-allowed}.ticks{gap:4px;flex-wrap:wrap}
+
+</style><ha-card><div class="box-name">${escape(name)}</div>${this._roomLightMarkup()}</ha-card>`;
   }
 }
 
@@ -3331,7 +3417,11 @@ class TeddyCloudRoomLightEditor extends TeddyCloudHomeAssistantCardEditor {
       c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const box = this._config.entity || '';
     const options = this._availableBoxes().map(([id, state]) => `<option value="${escape(id)}" ${id === box ? 'selected' : ''}>${escape(state.attributes?.friendly_name || id)}</option>`).join('');
-    this.shadowRoot.innerHTML = `<style>:host{display:block}select,input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid var(--divider-color,#888);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}p{font-size:13px;line-height:1.5}</style>
+    this.shadowRoot.innerHTML = `<style>:host{display:block}select,input{box-sizing:border-box;width:100%;padding:12px;margin:8px 0 16px;border:1px solid var(--divider-color,#888);border-radius:10px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}p{font-size:13px;line-height:1.5}:host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}
+ha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}
+button,input,select{touch-action:manipulation}
+select,input{min-height:44px;border-radius:12px}</style>
       <label for="entity">${this._t('Toniebox auswählen')}</label><select id="entity"><option value="">– ${this._t('Toniebox auswählen')} –</option>${options}</select>
       <label for="manual">${this._t('Entitäts-ID manuell eingeben (nur bei Bedarf)')}</label><input id="manual" value="${escape(box)}" placeholder="media_player.meine_toniebox">
       <p>${this._t('Licht in den Integrationseinstellungen auswählen')}</p>`;
@@ -3935,6 +4025,7 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
       '.warning,.error{font-size:12px;color:var(--error-color,#e53935)}',
       '.empty-library{font-size:14px;opacity:.8;text-align:center;padding:26px 10px}',
       '.edit-actions{justify-content:flex-end;padding-top:12px}',
+      ":host{--tc-radius:22px;--tc-inset:color-mix(in srgb,var(--card-background-color,#fff) 94%,var(--primary-color,#168cbe));--tc-line:color-mix(in srgb,var(--primary-text-color,#20242b) 12%,transparent);container-type:inline-size}\nha-card{box-sizing:border-box;padding:18px;border-radius:var(--tc-radius);border:1px solid var(--tc-line);background:var(--ha-card-background,var(--card-background-color,#fff));box-shadow:0 3px 14px #0000000c}\nbutton:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#168cbe);outline-offset:3px}\nbutton,input,select{touch-action:manipulation}\n.library-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}.tonie{border:1px solid var(--tc-line);border-radius:18px;background:var(--tc-inset)}.cover{height:auto;aspect-ratio:1;padding:8px;box-sizing:border-box;background:var(--card-background-color,#fff)}.tonie-body{padding:13px}.tonie-body strong{font-size:15px}.actions{display:flex;flex-wrap:wrap}.actions>button{flex:1 1 72px}button,input,select{min-height:44px;border-radius:12px}.library-backup input[type=checkbox]{min-height:0}.library-backup summary{padding:10px 0}.field select{max-width:100%;font:inherit;color:inherit;background:var(--card-background-color);border:1px solid var(--tc-line)}.form-panel{max-width:100%}",
       '</style><ha-card>',
       '<header class="header"><h2>🧸 ' + this._t("Meine Tonie-Bibliothek") + '</h2>',
       '<span class="hint">' + entries.length + ' Tonies</span></header>',
