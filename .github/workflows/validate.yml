@@ -28,7 +28,9 @@ jobs:
           python3 -m pip install "playwright>=1.50,<2"
           python3 -m playwright install --with-deps chromium
       - name: Test backup controls in Chromium
-        run: python3 tests/browser_backup.py
+        run: |
+          python3 tests/browser_backup.py
+          python3 tests/browser_design.py
 
   hacs:
     name: HACS validation
@@ -117,7 +119,7 @@ jobs:
 
   repeated-regression:
     name: Regression batch ${{ matrix.batch }}
-    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072')
+    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072' || github.head_ref == 'fix/dashboard-layout-v073')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

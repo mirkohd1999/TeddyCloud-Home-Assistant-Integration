@@ -1,11 +1,7 @@
-# v0.7.2
+# v0.7.3
 
-## Dashboard
-
-- Einheitlich modernisierte Karten, Karteneditoren und Tonie-Bibliothek.
-- Direkt bedienbare farbige Regler mit automatischer Boxfarbe.
-- Individuelle Informationsauswahl für vorgegebene Kartenansichten; bestehende Konfigurationen bleiben erhalten.
-- Kompaktere Statusanzeigen und optimierte Bedienflächen.
-- Bestehende Bilder, Bibliotheksfunktionen und Übersetzungen bleiben erhalten.
+- Korrigierter Kartenaufbau mit kompakten Statuskacheln und neutralen Hintergründen.
+- Bibliothek mit kompakten Symbolaktionen und zusammengefassten Informationen.
+- Boxabhängige Reglerfarben, vorhandene Bilder und Bibliotheksfunktionen bleiben erhalten.
 
 Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
