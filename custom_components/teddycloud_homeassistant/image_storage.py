@@ -202,12 +202,13 @@ class ImageStorage:
     async def async_read(self, kind, filename):
         if kind not in KINDS or not isinstance(filename, str) or not FILENAME.fullmatch(filename):
             return None
-        if self._removed or (kind, filename) not in self._index:
-            return None
-        try:
-            return await self._executor(self._read, kind, filename)
-        except OSError:
-            return None
+        async with self._lock:
+            if self._removed or (kind, filename) not in self._index:
+                return None
+            try:
+                return await self._executor(self._read, kind, filename)
+            except OSError:
+                return None
 
     def _delete(self, kind, audio_id):
         directory = self._directory(kind)

@@ -89,6 +89,8 @@ class BoxPlayer(MediaPlayerEntity):
         self._pending_metadata = {}
         self._pending_metadata_at = None
         self._placement_at = None
+        self._pending_after_id = False
+        self._cover_refresh_allowed = False
         self._metadata_cancel = None
         self._metadata_task = None
         self._observation_task = None
@@ -190,6 +192,7 @@ class BoxPlayer(MediaPlayerEntity):
         if self._metadata_cancel:
             self._metadata_cancel()
             self._metadata_cancel = None
+        self._pending_after_id = False
         if not keep_pending:
             self._pending_metadata = {}
             self._pending_metadata_at = None
@@ -210,6 +213,8 @@ class BoxPlayer(MediaPlayerEntity):
             return
         generation = self._figure_generation
         pending = dict(self._pending_metadata)
+        fresh_placement = (self._cover_refresh_allowed and self._pending_after_id and self._placement_at is not None
+                           and 0 <= self._availability.clock() - self._placement_at <= 8)
         observation = self._observation_task
         def is_current():
             return generation == self._figure_generation and self._values.get('ContentAudioId') == audio_id
@@ -220,7 +225,7 @@ class BoxPlayer(MediaPlayerEntity):
                 audio_id, title=pending.get('ContentTitle'),
                 image=resolved_picture(pending.get('ContentPicture'), self.entry.options.get('teddycloud_url', '')),
                 is_current=is_current,
-                fresh_placement=(self._placement_at is not None and 0 <= self._availability.clock() - self._placement_at <= 8),
+                fresh_placement=fresh_placement,
             )
             if is_current():
                 self._refresh_availability()
@@ -250,6 +255,7 @@ class BoxPlayer(MediaPlayerEntity):
                     self._pending_metadata = {}
                 if field == 'ContentTitle' and self._pending_metadata.get(field) not in (None, text):
                     self._pending_metadata = {}
+                self._pending_after_id = bool(self._values.get('ContentAudioId'))
                 self._pending_metadata[field] = text
                 self._pending_metadata_at = now
                 self._schedule_metadata()
@@ -262,6 +268,7 @@ class BoxPlayer(MediaPlayerEntity):
             self._figure_removed_at = datetime.now(timezone.utc)
         elif field == 'ContentAudioId' and text != previous:
             self._placement_at = None if retained else self._availability.clock()
+            self._cover_refresh_allowed = bool(not retained and self._library and self._library.detected_metadata(text).get('image'))
             fresh_pending = self._pending_metadata_at is not None and self._availability.clock() - self._pending_metadata_at <= 2
             if previous:
                 old_title = self._known_media_title()

@@ -82,6 +82,12 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         await self.settle()
         self.assertEqual(self.lib.detected_metadata('222')['title'], 'Delayed')
 
+    async def test_titleless_cover_refresh_after_replacement(self):
+        await self.send(('ContentAudioId', '222'), ('ContentPicture', 'https://example.test/old.png'))
+        await self.send(('TagValid', '-1'))
+        await self.send(('ContentAudioId', '222'), ('ContentPicture', 'https://example.test/new.png'))
+        self.assertEqual(self.player.media_image_url, 'https://example.test/new.png')
+
     async def test_relative_cover_urls(self):
         self.player.entry.options['teddycloud_url'] = 'http://teddy.test:8080'
         for index, picture in enumerate(('/covers/a.png?x=1', 'covers/b.png', 'http://localhost:80/covers/c.png')):

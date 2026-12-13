@@ -150,7 +150,7 @@ class TonieLibrary:
         return None
 
     async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None, fresh_placement=False):
-        """Uncorrelated MQTT may fill missing fields, never overwrite known ones."""
+        """Fill missing fields; refresh covers only on a fresh matching placement."""
         async with self._lock:
             if self._removed or (is_current is not None and not is_current()):
                 return
@@ -162,13 +162,16 @@ class TonieLibrary:
             aliases = set(self._group_ids(audio_id))
             # Replays of another figure's title/image must not create lookalikes.
             for other_id, other in self._entries.items():
-                if other_id not in aliases and (
-                    (title and other.get('title') == title) or (image and other.get('image') == image)
-                ):
+                if other_id in aliases:
+                    continue
+                same_title = bool(title and other.get('title') == title)
+                same_image = bool(image and other.get('image') == image)
+                if (same_title and (not image or same_image or not other.get('image'))
+                        or same_image and (not title or same_title or not other.get('title'))):
                     return
             dirty = False
             for key, value in (('title', title), ('image', image)):
-                confirmed_update = (key == 'image' and fresh_placement and title and title == item.get('title'))
+                confirmed_update = (key == 'image' and fresh_placement and (title == item.get('title') or (not title and not item.get('title'))))
                 if value and value != item.get(key) and (not item.get(key) or confirmed_update):
                     item[key] = value
                     dirty = True

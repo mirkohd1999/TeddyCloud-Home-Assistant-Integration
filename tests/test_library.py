@@ -91,6 +91,21 @@ class TestLibrary(unittest.TestCase):
             self.assertEqual(lib.detected_metadata("123")["image"], "https://example.test/new.png")
         asyncio.run(run())
 
+    def test_shared_title_or_cover_preserves_distinct_ids(self):
+        async def run():
+            lib = await self.load()
+            for aid, title, image in (
+                ("1", "Same", "https://example.test/a.png"),
+                ("2", "Same", "https://example.test/b.png"),
+                ("3", "Other", "https://example.test/a.png"),
+            ):
+                await lib.async_seen("box", aid)
+                await lib.async_mqtt_metadata(aid, title=title, image=image)
+                self.assertEqual(lib.detected_metadata(aid)["title"], title)
+                self.assertEqual(lib.detected_metadata(aid)["image"], image)
+            self.assertEqual(len(lib.public_entries()), 3)
+        asyncio.run(run())
+
     def test_collect_edit_delete_and_rediscover(self):
         async def run():
             lib = await self.load()
