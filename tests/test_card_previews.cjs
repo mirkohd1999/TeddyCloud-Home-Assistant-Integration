@@ -66,13 +66,15 @@ async function run() {
   function checkRow(instance, admin) {
     const articles = [...instance.shadowRoot.innerHTML.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
     const first = articles[0];
-    const actions = first.match(/<div class="actions">([\s\S]*?)<\/div>/)[1];
-    assert.ok(first.indexOf('class="actions"') < first.indexOf('data-action="preview"'), 'Sample button is inside the action row');
+    const row = first.match(/<div class="actions icon-actions">([\s\S]*?)<\/div>/);
+    assert.ok(row, 'Expected compact icon action row');
+    const actions = row[1];
+    assert.ok(first.indexOf('class="actions icon-actions"') < first.indexOf('data-action="preview"'), 'Sample button is inside the action row');
     assert.ok(actions.includes('data-action="preview"') && actions.includes('data-action="delete"'));
     assert.equal((actions.match(/<button\b/g) || []).length, admin ? 3 : 2);
     assert.equal(actions.includes('data-action="edit"'), admin);
     assert.ok(!articles[2].includes('data-action="preview"'), 'No extra column for missing samples');
-    assert.ok(instance.shadowRoot.innerHTML.includes('grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)'));
+    assert.ok(instance.shadowRoot.innerHTML.includes('.icon-actions{display:flex;flex-wrap:nowrap;justify-content:space-between'));
   }
   checkRow(card, false);
   card._deleteId = 'a'; card.render();
