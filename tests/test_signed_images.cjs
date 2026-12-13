@@ -18,7 +18,7 @@ class Element {
 }
 const components = new Map();
 const context = {HTMLElement:Element,customElements:{get:n=>components.get(n),define:(n,c)=>components.set(n,c)},
-  window:{customCards:[]},console,Date:Clock,setInterval:()=>1,clearInterval(){},
+  window:{customCards:[]},console,URL,Date:Clock,setInterval:()=>1,clearInterval(){},
   setTimeout(fn,ms){const id=nextTimer++;timers.set(id,{fn,at:now+ms});return id;},
   clearTimeout(id){timers.delete(id);}};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../www/teddycloud-homeassistant-card.js'),'utf8'),context);
@@ -100,6 +100,16 @@ async function run() {
   pending._entries=[{audio_id:'public',title:'External',image:'https://example.test/photo.png'}];pending.render();await flush();
   assert.equal(calls.length,before);
   assert.ok(pending.shadowRoot.innerHTML.includes('src="https://example.test/photo.png"'));
+  // Browser URL parsing and HTML escaping must reject active schemes and
+  // credential-bearing URLs while preserving legitimate external images.
+  for (const image of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', '//evil.test/photo.png', 'https://user:pass@example.test/photo.png', '/local/%2e%2e/secret.png', '/local/a%2fb.png', 'https://']) {
+    assert.equal(pending._safeImage(image), '', image);
+  }
+  assert.equal(pending._safeImage('https://example.test/photo.png'), 'https://example.test/photo.png');
+  assert.equal(pending._safeImage('/local/photo.png'), '/local/photo.png');
+  const markup = pending._image('https://example.test/a.png?x="onerror="alert(1)', 'cover" onclick="alert(1)');
+  assert.ok(markup.includes('cover&quot; onclick=&quot;alert(1)'));
+  assert.ok(!markup.includes(' onclick="alert(1)'));
   // Failed signing leaves a placeholder, with a bounded retry.
   let attempts=0;
   const offline=hass('offline');offline.callWS=async()=>{attempts++;throw Error('offline');};
