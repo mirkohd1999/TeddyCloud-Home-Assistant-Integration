@@ -109,6 +109,12 @@ class TonieLibrary:
             for field in ("catalog_audio_ids", "confirmed_audio_ids"):
                 value = item.get(field)
                 item[field] = [aid for aid in value if valid_audio_id(aid)] if isinstance(value, list) else []
+            item['box_last_seen'] = {key: value for key, value in item['box_last_seen'].items() if isinstance(key, str) and isinstance(value, dict) and isinstance(value.get('at'), str)}
+            for field in ('title', 'image', 'color'):
+                if field in item['custom'] and not isinstance(item['custom'][field], str):
+                    item['custom'].pop(field)
+            if not isinstance(item.get('last_seen'), str):
+                item['last_seen'] = None
             if type(item.get("times_seen")) is not int or item["times_seen"] < 0:
                 item["times_seen"] = 0
         self._committed = (deepcopy(self._entries), set(self._hidden), dict(self._last_ids))

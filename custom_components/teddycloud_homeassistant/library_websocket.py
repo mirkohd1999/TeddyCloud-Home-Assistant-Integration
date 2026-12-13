@@ -98,6 +98,9 @@ async def ws_library_save(hass, connection, msg):
             image_data=msg.get("image_data"),
             **({"color": msg["color"]} if "color" in msg else {}),
         )
+    except OSError:
+        connection.send_error(msg['id'], 'storage_error', 'Storage operation failed')
+        return
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
@@ -115,7 +118,11 @@ async def ws_library_delete(hass, connection, msg):
     if library is None:
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
-    await library.async_delete(msg["audio_id"])
+    try:
+        await library.async_delete(msg["audio_id"])
+    except OSError:
+        connection.send_error(msg['id'], 'storage_error', 'Storage operation failed')
+        return
     connection.send_result(msg["id"], {"deleted": True})
 
 

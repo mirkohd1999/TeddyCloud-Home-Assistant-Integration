@@ -27,6 +27,7 @@ class RoomLightController:
         self._tasks = set()
         self._unsubscribe = None
         self._stopped = False
+        self._dirty = False
 
     @property
     def lights(self):
@@ -68,9 +69,17 @@ class RoomLightController:
     def async_schedule(self):
         if self._stopped or not self.enabled:
             return
-        task = self.hass.async_create_task(self.async_sync())
+        self._dirty = True
+        if self._tasks:
+            return
+        task = self.hass.async_create_task(self._drain())
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
+
+    async def _drain(self):
+        while self._dirty and not self._stopped and self.enabled:
+            self._dirty = False
+            await self.async_sync()
 
     async def async_sync(self):
         async with self._lock:

@@ -62,13 +62,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         else:
             player.note_message(retained=getattr(message, "retain", False))
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     try:
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         unsubscribe = await mqtt.async_subscribe(hass, topic, incoming, 0)
     except Exception:
-        await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-        hass.data[DOMAIN].pop(entry.entry_id, None)
-        await _stop_library_catalog_if_unused(hass.data[DOMAIN])
+        try:
+            await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+        finally:
+            hass.data[DOMAIN].pop(entry.entry_id, None)
+            await _stop_library_catalog_if_unused(hass.data[DOMAIN])
         raise
     hass.data[DOMAIN][f"{entry.entry_id}_unsubscribe"] = unsubscribe
     player._room_light_controller.async_start()

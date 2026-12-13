@@ -10,8 +10,6 @@ import logging
 import time
 from urllib.parse import urlsplit
 
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
 _LOGGER = logging.getLogger(__name__)
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
 ALLOWED_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
@@ -38,7 +36,7 @@ class ArtworkArchive:
         if not key.isdecimal() or not isinstance(url, str):
             return None
         cached = self.lookup(key)
-        if cached and time.monotonic() < self._refresh_after.get(key, 0):
+        if time.monotonic() < self._refresh_after.get(key, 0):
             return cached
         try:
             parts = urlsplit(url)
@@ -50,20 +48,23 @@ class ArtworkArchive:
             return None
         # Avoid parallel duplicate downloads for multiple boxes.
         if key in self._tasks:
-            return await asyncio.shield(self._tasks[key])
+            return await asyncio.shield(self._tasks[key]) or cached
         if len(self._tasks) >= 32:
             return cached
-        task = self.hass.async_create_task(self._download(key, url))
+        task = self.hass.async_create_task(self._download_and_record(key, url))
         self._tasks[key] = task
         def finished(completed):
             if self._tasks.get(key) is completed:
                 self._tasks.pop(key, None)
         task.add_done_callback(finished)
-        result = await asyncio.shield(task)
+        return await asyncio.shield(task) or cached
+
+    async def _download_and_record(self, key, url):
+        result = await self._download(key, url)
         if len(self._refresh_after) >= 2048:
             self._refresh_after.pop(next(iter(self._refresh_after)))
         self._refresh_after[key] = time.monotonic() + (86400 if result else 300)
-        return result or cached
+        return result
 
     async def _download(self, key, url):
         try:

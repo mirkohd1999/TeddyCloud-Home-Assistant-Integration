@@ -3,6 +3,7 @@
 """Bounded image fetches; DNS answers are checked by the actual connector."""
 import asyncio
 import ipaddress
+from io import BytesIO
 from urllib.parse import urlsplit
 import aiohttp
 from aiohttp.abc import AbstractResolver
@@ -12,6 +13,8 @@ MAX_BYTES = 3 * 1024 * 1024
 TYPES = {"image/png", "image/jpeg", "image/webp"}
 
 def origin(url):
+    if not isinstance(url, str) or any(ord(char) <= 32 or ord(char) == 127 or char == '\\' for char in url):
+        return None
     try:
         p = urlsplit(url)
         if p.scheme not in ("http", "https") or not p.hostname or p.username is not None or p.password is not None:
@@ -46,6 +49,17 @@ class ImageResolver(AbstractResolver):
     async def close(self):
         await self._resolver.close()
 
+def valid_raster(data, mime):
+    from PIL import Image
+    try:
+        with Image.open(BytesIO(data)) as image:
+            if image.format != {"image/png": "PNG", "image/jpeg": "JPEG", "image/webp": "WEBP"}.get(mime) or image.width * image.height > 16_000_000:
+                return False
+            image.verify()
+        return True
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
+
 async def fetch_image(url, configured_server=""):
     target = origin(url)
     if not target:
@@ -72,7 +86,8 @@ async def fetch_image(url, configured_server=""):
                     body.extend(chunk)
                     if len(body) > MAX_BYTES:
                         return None, None
-                return (bytes(body), mime) if body else (None, None)
+                data = bytes(body)
+                return (data, mime) if data and await asyncio.to_thread(valid_raster, data, mime) else (None, None)
     except (aiohttp.ClientError, OSError, ValueError, asyncio.TimeoutError):
         return None, None
     finally:

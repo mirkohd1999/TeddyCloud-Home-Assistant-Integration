@@ -305,6 +305,7 @@ class LibraryBackup:
                     await library._store.async_save({'entries':merged, 'hidden':sorted(new_hidden)})
                     library._entries = merged
                     library._hidden = new_hidden
+                    library._committed = (deepcopy(merged), set(new_hidden), dict(library._last_ids))
                     self._previews.pop(token, None)
                     library._notify(None)
                 save = asyncio.ensure_future(publish())
