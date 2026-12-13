@@ -85,14 +85,26 @@ class TonieLibrary:
 
     async def async_load(self):
         data = await self._store.async_load() or {}
+        if not isinstance(data, dict):
+            data = {}
         entries = data.get("entries", {})
-        self._hidden = {key for key in data.get("hidden", []) if valid_audio_id(key)}
+        hidden = data.get("hidden", [])
+        self._hidden = {key for key in hidden if valid_audio_id(key)} if isinstance(hidden, list) else set()
         if isinstance(entries, dict):
             self._entries = {
                 key: value for key, value in entries.items()
                 if valid_audio_id(key) and isinstance(value, dict)
             }
 
+        for item in self._entries.values():
+            for field in ("title", "image"):
+                if not isinstance(item.get(field), str):
+                    item[field] = ""
+            for field in ("custom", "box_last_seen"):
+                if not isinstance(item.get(field), dict):
+                    item[field] = {}
+            if type(item.get("times_seen")) is not int or item["times_seen"] < 0:
+                item["times_seen"] = 0
         if self._images:
             changed = False
             for item in self._entries.values():
@@ -137,7 +149,7 @@ class TonieLibrary:
                 return 'online_catalog' if item.get('metadata_source') == 'catalog' else 'teddycloud_cover'
         return None
 
-    async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None):
+    async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None, fresh_placement=False):
         """Uncorrelated MQTT may fill missing fields, never overwrite known ones."""
         async with self._lock:
             if self._removed or (is_current is not None and not is_current()):
@@ -156,7 +168,8 @@ class TonieLibrary:
                     return
             dirty = False
             for key, value in (('title', title), ('image', image)):
-                if value and not item.get(key):
+                confirmed_update = (key == 'image' and fresh_placement and title and title == item.get('title'))
+                if value and value != item.get(key) and (not item.get(key) or confirmed_update):
                     item[key] = value
                     dirty = True
             if dirty:

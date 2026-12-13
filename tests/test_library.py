@@ -76,6 +76,21 @@ class TestLibrary(unittest.TestCase):
         await item.async_load()
         return item
 
+    def test_corrupt_storage_fields_and_confirmed_cover_update(self):
+        async def run():
+            FakeStore.saved[library_module.STORE_KEY] = {
+                "entries": {"123": {"title": 4, "custom": [], "times_seen": "bad"}},
+                "hidden": None,
+            }
+            lib = await self.load()
+            await lib.async_seen("box", "123")
+            await lib.async_mqtt_metadata("123", title="Story", image="https://example.test/old.png")
+            await lib.async_mqtt_metadata("123", title="Story", image="https://example.test/new.png", fresh_placement=True)
+            self.assertEqual(lib.detected_metadata("123")["image"], "https://example.test/new.png")
+            await lib.async_mqtt_metadata("123", title="Other", image="https://example.test/wrong.png", fresh_placement=True)
+            self.assertEqual(lib.detected_metadata("123")["image"], "https://example.test/new.png")
+        asyncio.run(run())
+
     def test_collect_edit_delete_and_rediscover(self):
         async def run():
             lib = await self.load()

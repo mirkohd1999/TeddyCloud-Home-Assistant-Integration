@@ -154,7 +154,10 @@ class OnlineCatalog:
                             for article in data:
                                 if not isinstance(article, dict):
                                     continue
-                                for entry in article.get("data", []):
+                                records = article.get("data")
+                                if not isinstance(records, list):
+                                    continue
+                                for entry in records:
                                     if not isinstance(entry, dict):
                                         continue
                                     pic = entry.get("image")
@@ -164,13 +167,16 @@ class OnlineCatalog:
                                     series = str(entry.get("series") or "").strip()
                                     episode = str(entry.get("episode") or "").strip()
                                     title = " - ".join(filter(None, (series, episode)))
-                                    for ident in entry.get("ids", []):
+                                    ids = entry.get("ids")
+                                    if not isinstance(ids, list):
+                                        continue
+                                    for ident in ids:
                                         if not isinstance(ident, dict):
                                             continue
                                         aid = str(ident.get("audio-id") or "").strip()
                                         if aid.isdecimal():
                                             previous = new_items.get(aid)
-                                            new_items[aid] = {"preview_supported": True, "preview_url": preview_url(entry.get("sample")), "catalog_language": str(entry.get("language") or "").lower().split("-")[0], "figure": pic, "catalog_title": title, "duration_seconds": length, "audio_ids": sorted({str(i.get("audio-id")) for i in entry.get("ids", []) if isinstance(i, dict) and str(i.get("audio-id", "")).isdecimal()})}
+                                            new_items[aid] = {"preview_supported": True, "preview_url": preview_url(entry.get("sample")), "catalog_language": str(entry.get("language") or "").lower().split("-")[0], "figure": pic, "catalog_title": title, "duration_seconds": length, "audio_ids": sorted({str(i.get("audio-id")) for i in ids if isinstance(i, dict) and str(i.get("audio-id", "")).isdecimal()})}
                                             current = new_items[aid]
                                             # Regional records can share the same exact recording ID.
                                             # Keep an available sample only for the same story/language;

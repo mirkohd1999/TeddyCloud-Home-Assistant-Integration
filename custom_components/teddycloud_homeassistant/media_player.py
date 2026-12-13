@@ -88,6 +88,7 @@ class BoxPlayer(MediaPlayerEntity):
         self._figure_generation = 0
         self._pending_metadata = {}
         self._pending_metadata_at = None
+        self._placement_at = None
         self._metadata_cancel = None
         self._metadata_task = None
         self._observation_task = None
@@ -205,7 +206,7 @@ class BoxPlayer(MediaPlayerEntity):
         audio_id = self._values.get('ContentAudioId')
         if (not audio_id or not self._library or self._figure_present is False
                 or self._pending_metadata_at is None
-                or self._availability.clock() - self._pending_metadata_at > 2):
+                or self._availability.clock() - self._pending_metadata_at > 8):
             return
         generation = self._figure_generation
         pending = dict(self._pending_metadata)
@@ -219,6 +220,7 @@ class BoxPlayer(MediaPlayerEntity):
                 audio_id, title=pending.get('ContentTitle'),
                 image=resolved_picture(pending.get('ContentPicture'), self.entry.options.get('teddycloud_url', '')),
                 is_current=is_current,
+                fresh_placement=(self._placement_at is not None and 0 <= self._availability.clock() - self._placement_at <= 8),
             )
             if is_current():
                 self._refresh_availability()
@@ -259,6 +261,7 @@ class BoxPlayer(MediaPlayerEntity):
             self._catalog_status = 'waiting_for_audio_id'
             self._figure_removed_at = datetime.now(timezone.utc)
         elif field == 'ContentAudioId' and text != previous:
+            self._placement_at = None if retained else self._availability.clock()
             fresh_pending = self._pending_metadata_at is not None and self._availability.clock() - self._pending_metadata_at <= 2
             if previous:
                 old_title = self._known_media_title()
