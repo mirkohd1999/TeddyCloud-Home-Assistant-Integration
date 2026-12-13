@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Exact metadata and sample-link lookup against the community Tonies JSON catalog.
 
 Exact audio ID matching only: no guessed image for ambiguous titles.
