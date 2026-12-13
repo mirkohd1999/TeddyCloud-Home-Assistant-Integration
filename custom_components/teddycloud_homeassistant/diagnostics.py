@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Whitelisted diagnostics: no names, audio IDs, URLs, MQTT topics or secrets."""
 from homeassistant.const import __version__ as HA_VERSION
 
