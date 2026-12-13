@@ -21,7 +21,7 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
         nodes = [node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                  or (isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) and t.id.isupper() for t in node.targets))]
         self.store = SimpleNamespace(async_save=AsyncMock())
-        self.ns = {'__file__':str(source), '__name__':__name__, 'logging':logging, 'Path':Path, 'sha256':sha256, 're':re,
+        self.ns = {'__file__':str(source), '__name__':__name__, 'logging':logging, 'asyncio':asyncio, 'Path':Path, 'sha256':sha256, 're':re,
                    'LOVELACE_DATA':'lovelace', 'EVENT_HOMEASSISTANT_STARTED':'started',
                    '_LOGGER':logging.getLogger(__name__), 'Store':lambda *args:self.store,
                    'StaticPathConfig':lambda url, path, cache:SimpleNamespace(url=url,path=path,cache=cache)}

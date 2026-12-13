@@ -107,13 +107,18 @@ class OnlineCatalog:
                     if not match:
                         raise ValueError("Missing valid Content-Range")
                     start, finish, length = map(int, match.groups())
-                    if start != offset or finish < start or length > MAX_SIZE:
+                    if start != offset or finish < start or finish > end or finish >= length or not 0 < length <= MAX_SIZE:
                         raise ValueError("Inconsistent HTTP range")
                     if total is not None and total != length:
                         raise ValueError("HTTP resource changed during download")
                     total = length
-                    chunk = await response.read()
-                    if len(chunk) != finish - start + 1:
+                    expected = finish - start + 1
+                    chunk = bytearray()
+                    async for block in response.content.iter_chunked(32768):
+                        chunk.extend(block)
+                        if len(chunk) > expected:
+                            raise ValueError('Oversized HTTP range')
+                    if len(chunk) != expected:
                         raise ValueError("Truncated HTTP range")
                     parts.append(chunk)
                     offset = finish + 1
