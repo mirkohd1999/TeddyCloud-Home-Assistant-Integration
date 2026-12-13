@@ -117,7 +117,7 @@ jobs:
 
   repeated-regression:
     name: Regression batch ${{ matrix.batch }}
-    if: github.event_name == 'pull_request' && github.head_ref == 'fix/reload-cover-translations'
+    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072')
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
