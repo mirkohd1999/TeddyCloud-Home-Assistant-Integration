@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+// SPDX-License-Identifier: GPL-2.0-only
 /* Dashboard playback lifecycle with an HTMLAudioElement test double. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

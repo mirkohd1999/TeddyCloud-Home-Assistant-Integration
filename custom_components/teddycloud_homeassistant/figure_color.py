@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Dominant artwork color for the currently placed figurine."""
 
 import asyncio
@@ -118,18 +120,27 @@ class FigureColorSensor(SensorEntity):
             self._task = self.hass.async_create_task(self._extract(selection))
 
     async def _extract(self, selection):
-        try:
-            async with asyncio.timeout(12):
-                data, _ = await self._player.async_get_media_image()
-                color = await self.hass.async_add_executor_job(dominant_color, data)
-        except (OSError, ValueError, ImportError, TimeoutError, ClientError):
-            return
-        if selection == self._selection:
-            self._attr_native_value = color
-            self.async_write_ha_state()
+        for delay in (0, 5, 20, 60):
+            if delay:
+                await asyncio.sleep(delay)
+            if selection != self._selection:
+                return
+            try:
+                async with asyncio.timeout(12):
+                    data, _ = await self._player.async_get_media_image()
+                    color = await self.hass.async_add_executor_job(dominant_color, data)
+            except (OSError, ValueError, ImportError, TimeoutError, ClientError):
+                continue
+            if color and selection == self._selection:
+                self._attr_native_value = color
+                self.async_write_ha_state()
+                return
 
     async def async_will_remove_from_hass(self):
         self._player.on_figure_artwork_changed = None
+        self._selection = None
         if self._task:
             self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+            self._task = None
         await super().async_will_remove_from_hass()

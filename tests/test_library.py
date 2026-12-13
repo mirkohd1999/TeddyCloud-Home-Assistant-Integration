@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Tonie library persistence and safety tests without Home Assistant installed."""
 import asyncio
 import base64
@@ -73,6 +75,71 @@ class TestLibrary(unittest.TestCase):
         item = library_module.TonieLibrary(self.hass, images)
         await item.async_load()
         return item
+
+    def test_corrupt_storage_fields_and_confirmed_cover_update(self):
+        async def run():
+            FakeStore.saved[library_module.STORE_KEY] = {
+                "entries": {"123": {"title": 4, "custom": [], "times_seen": "bad"}},
+                "hidden": None,
+            }
+            lib = await self.load()
+            await lib.async_seen("box", "123")
+            await lib.async_mqtt_metadata("123", title="Story", image="https://example.test/old.png")
+            await lib.async_mqtt_metadata("123", title="Story", image="https://example.test/new.png", fresh_placement=True)
+            self.assertEqual(lib.detected_metadata("123")["image"], "https://example.test/new.png")
+            await lib.async_mqtt_metadata("123", title="Other", image="https://example.test/wrong.png", fresh_placement=True)
+            self.assertEqual(lib.detected_metadata("123")["image"], "https://example.test/new.png")
+        asyncio.run(run())
+
+    def test_shared_title_or_cover_preserves_distinct_ids(self):
+        async def run():
+            lib = await self.load()
+            for aid, title, image in (
+                ("1", "Same", "https://example.test/a.png"),
+                ("2", "Same", "https://example.test/b.png"),
+                ("3", "Other", "https://example.test/a.png"),
+            ):
+                await lib.async_seen("box", aid)
+                await lib.async_mqtt_metadata(aid, title=title, image=image)
+                self.assertEqual(lib.detected_metadata(aid)["title"], title)
+                self.assertEqual(lib.detected_metadata(aid)["image"], image)
+            self.assertEqual(len(lib.public_entries()), 3)
+        asyncio.run(run())
+
+    def test_failed_image_replacement_preserves_old_file(self):
+        async def run():
+            lib = await self.load()
+            def png(fill):
+                raw = b"\x89PNG\r\n\x1a\n" + bytes([fill]) * 32 + bytes.fromhex("0000000049454e44ae426082")
+                return raw, "data:image/png;base64," + base64.b64encode(raw).decode()
+            original, first = png(1)
+            _, replacement = png(2)
+            item = await lib.async_edit("123", image_data=first)
+            old_url = item["image"]
+            old_ref = library_module.image_reference(old_url)
+            async def fail(value):
+                raise OSError("disk full")
+            lib._store.async_save = fail
+            with self.assertRaises(OSError):
+                await lib.async_edit("123", image_data=replacement)
+            self.assertEqual(lib.public_entries()[0]["image"], old_url)
+            self.assertEqual((await lib._images.async_read(*old_ref))[0], original)
+        asyncio.run(run())
+
+    def test_failed_save_restores_metadata(self):
+        async def run():
+            lib = await self.load()
+            await lib.async_seen("box", "123", title="Original")
+            async def fail(value):
+                raise OSError("disk full")
+            lib._store.async_save = fail
+            with self.assertRaises(OSError):
+                await lib.async_edit("123", title="Changed")
+            self.assertEqual(lib.public_entries()[0]["title"], "Original")
+            with self.assertRaises(OSError):
+                await lib.async_delete("123")
+            self.assertEqual(lib.public_entries()[0]["title"], "Original")
+        asyncio.run(run())
 
     def test_collect_edit_delete_and_rediscover(self):
         async def run():

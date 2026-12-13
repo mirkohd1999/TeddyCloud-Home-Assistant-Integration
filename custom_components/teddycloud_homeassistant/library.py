@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Persistent Tonie collection shared by all boxes and signed-in HA users.
 
 A figure is collected only after a fresh ContentAudioId transition. Deleting
@@ -7,6 +9,8 @@ placing the figure again after removal will collect it again.
 import asyncio
 import base64
 import binascii
+from copy import deepcopy
+from uuid import uuid4
 from datetime import datetime, timezone
 import re
 
@@ -80,17 +84,40 @@ class TonieLibrary:
         # A box is considered active until ContentAudioId is cleared or changes.
         self._last_ids = {}
         self._removed = False
+        self._committed = ({}, set(), {})
 
     async def async_load(self):
         data = await self._store.async_load() or {}
+        if not isinstance(data, dict):
+            data = {}
         entries = data.get("entries", {})
-        self._hidden = {key for key in data.get("hidden", []) if valid_audio_id(key)}
+        hidden = data.get("hidden", [])
+        self._hidden = {key for key in hidden if valid_audio_id(key)} if isinstance(hidden, list) else set()
         if isinstance(entries, dict):
             self._entries = {
                 key: value for key, value in entries.items()
                 if valid_audio_id(key) and isinstance(value, dict)
             }
 
+        for item in self._entries.values():
+            for field in ("title", "image"):
+                if not isinstance(item.get(field), str):
+                    item[field] = ""
+            for field in ("custom", "box_last_seen"):
+                if not isinstance(item.get(field), dict):
+                    item[field] = {}
+            for field in ("catalog_audio_ids", "confirmed_audio_ids"):
+                value = item.get(field)
+                item[field] = [aid for aid in value if valid_audio_id(aid)] if isinstance(value, list) else []
+            item['box_last_seen'] = {key: value for key, value in item['box_last_seen'].items() if isinstance(key, str) and isinstance(value, dict) and isinstance(value.get('at'), str)}
+            for field in ('title', 'image', 'color'):
+                if field in item['custom'] and not isinstance(item['custom'][field], str):
+                    item['custom'].pop(field)
+            if not isinstance(item.get('last_seen'), str):
+                item['last_seen'] = None
+            if type(item.get("times_seen")) is not int or item["times_seen"] < 0:
+                item["times_seen"] = 0
+        self._committed = (deepcopy(self._entries), set(self._hidden), dict(self._last_ids))
         if self._images:
             changed = False
             for item in self._entries.values():
@@ -101,7 +128,17 @@ class TonieLibrary:
                         record["image"] = new
                         changed = True
             if changed:
-                await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+                await self._save_locked()
+
+    async def _save_locked(self):
+        """Keep the last durable metadata if a store write fails."""
+        snapshot = (deepcopy(self._entries), set(self._hidden), dict(self._last_ids))
+        try:
+            await self._store.async_save({"entries": snapshot[0], "hidden": sorted(snapshot[1])})
+        except Exception:
+            self._entries, self._hidden, self._last_ids = deepcopy(self._committed)
+            raise
+        self._committed = snapshot
 
     def entries(self):
         return sorted(
@@ -135,8 +172,8 @@ class TonieLibrary:
                 return 'online_catalog' if item.get('metadata_source') == 'catalog' else 'teddycloud_cover'
         return None
 
-    async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None):
-        """Uncorrelated MQTT may fill missing fields, never overwrite known ones."""
+    async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None, fresh_placement=False):
+        """Fill missing fields; refresh covers only on a fresh matching placement."""
         async with self._lock:
             if self._removed or (is_current is not None and not is_current()):
                 return
@@ -148,17 +185,21 @@ class TonieLibrary:
             aliases = set(self._group_ids(audio_id))
             # Replays of another figure's title/image must not create lookalikes.
             for other_id, other in self._entries.items():
-                if other_id not in aliases and (
-                    (title and other.get('title') == title) or (image and other.get('image') == image)
-                ):
+                if other_id in aliases:
+                    continue
+                same_title = bool(title and other.get('title') == title)
+                same_image = bool(image and other.get('image') == image)
+                if (same_title and (not image or same_image or not other.get('image'))
+                        or same_image and (not title or same_title or not other.get('title'))):
                     return
             dirty = False
             for key, value in (('title', title), ('image', image)):
-                if value and not item.get(key):
+                confirmed_update = (key == 'image' and fresh_placement and (title == item.get('title') or (not title and not item.get('title'))))
+                if value and value != item.get(key) and (not item.get(key) or confirmed_update):
                     item[key] = value
                     dirty = True
             if dirty:
-                await self._store.async_save({'entries': self._entries, 'hidden': sorted(self._hidden)})
+                await self._save_locked()
         if dirty:
             self._notify(audio_id)
 
@@ -200,7 +241,7 @@ class TonieLibrary:
                 old.setdefault("box_last_seen", {})[box_id] = {
                     "at": old["last_seen"], "color": box_color or DEFAULT_COLOR,
                 }
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            await self._save_locked()
         self._notify(audio_id)
 
     def needs_observation(self, box_id, audio_id):
@@ -234,7 +275,7 @@ class TonieLibrary:
                     dirty = True
             if not dirty:
                 return
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            await self._save_locked()
         self._notify(audio_id)
 
     async def async_edit(self, audio_id, title=None, image=None, duration_seconds=None, image_data=None, color=None):
@@ -263,11 +304,16 @@ class TonieLibrary:
             if self._removed:
                 raise ValueError("Tonie-Bibliothek nicht bereit")
             uploaded_url = None
+            upload_key = None
+            previous_image = image_reference(self._entries.get(audio_id, {}).get('custom', {}).get('image'))
             if upload:
                 if self._images is None:
                     raise ValueError("Bildspeicher nicht bereit")
                 body, suffix = upload
-                uploaded_url = await self._images.async_write("library", audio_id, suffix, body)
+                upload_key = audio_id
+                if self._images.lookup("library", audio_id) or previous_image:
+                    upload_key = "restore_" + uuid4().hex
+                uploaded_url = await self._images.async_write("library", upload_key, suffix, body)
             item = self._entries.get(audio_id)
             if item is None:
                 item = {
@@ -291,7 +337,21 @@ class TonieLibrary:
             for alias in self._group_ids(audio_id):
                 if alias != audio_id:
                     self._entries[alias].setdefault("custom", {}).update(custom)
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            try:
+                await self._save_locked()
+            except Exception:
+                if upload_key:
+                    await self._images.async_delete("library", upload_key)
+                raise
+            if uploaded_url and previous_image and previous_image[0] == "library":
+                references = {image_reference(record.get("image")) for entry in self._entries.values()
+                              for record in (entry, entry.get("custom", {}))}
+                old_key = previous_image[1].rsplit(".", 1)[0]
+                if previous_image not in references and (old_key == audio_id or old_key.startswith("restore_")):
+                    try:
+                        await self._images.async_delete("library", old_key)
+                    except OSError:
+                        pass  # The committed replacement remains valid.
         for alias in self._group_ids(audio_id):
             self._notify(alias)
         return self._public_entry(audio_id)
@@ -319,7 +379,7 @@ class TonieLibrary:
             if audio_id != target_id and target_id not in self._group_ids(audio_id):
                 links = self._entries[audio_id].setdefault("confirmed_audio_ids", [])
                 links.append(target_id)
-                await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+                await self._save_locked()
         self._notify(audio_id)
         self._notify(target_id)
         return self._public_entry(target_id)
@@ -415,8 +475,11 @@ class TonieLibrary:
             self._hidden.add(audio_id)
             # Delete only an upload belonging to this exact entry, never an
             # arbitrary /local URL or another figure's manually linked image.
+            await self._save_locked()
             reference = image_reference(old.get("custom", {}).get("image", ""))
-            if self._images and reference and reference[0] == "library" and reference[1] in {
+            remaining_refs = {image_reference(record.get("image")) for item in self._entries.values()
+                              for record in (item, item.get("custom", {}))}
+            if self._images and reference and reference not in remaining_refs and reference[0] == "library" and reference[1] in {
                 f"{audio_id}{suffix}" for suffix in IMAGE_TYPES.values()
             }:
                 await self._images.async_delete("library", audio_id)
@@ -428,7 +491,6 @@ class TonieLibrary:
                     imported = image_reference(record.get('image'))
                     if imported and imported[0] == 'library' and imported[1].startswith('restore_') and imported not in references:
                         await self._images.async_delete('library', imported[1].rsplit('.', 1)[0])
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
         self._notify(audio_id)
 
     async def async_remove(self):

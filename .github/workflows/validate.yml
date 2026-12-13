@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 name: Validate HACS integration
 
 on:
@@ -59,7 +61,10 @@ jobs:
       - name: Install test dependencies
         run: python3 -m pip install "aiohttp>=3.10,<4" "Pillow>=10,<14"
       - name: Ear-button MQTT payload tests
-        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+        run: |
+          for attempt in 1 2 3; do
+            python3 -m unittest discover -s tests -p 'test_*.py' -v || exit 1
+          done
       - name: Lovelace JavaScript syntax
         run: |
           node --check custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js
@@ -96,12 +101,50 @@ jobs:
                   keys |= leaf_keys(value, key) if isinstance(value, dict) else {key}
               return keys
 
-          de = json.loads((root / "translations/de.json").read_text())
-          en = json.loads((root / "translations/en.json").read_text())
+          languages = {"de", "en", "fr", "es", "it", "nl", "pl", "pt", "cs", "da", "sv", "nb", "fi", "tr"}
           strings = json.loads((root / "strings.json").read_text())
-          assert leaf_keys(de) == leaf_keys(en) == leaf_keys(strings)
+          expected = leaf_keys(strings)
+          files = {path.stem: path for path in (root / "translations").glob("*.json")}
+          assert languages <= files.keys(), f"Missing languages: {languages - files.keys()}"
+          for language, path in files.items():
+              keys = leaf_keys(json.loads(path.read_text()))
+              assert keys == expected, f"{language}: missing {expected - keys}, extra {keys - expected}"
 
           for path in Path("custom_components").rglob("*.json"):
               json.loads(path.read_text())
           print("HACS package metadata and UI translations validated.")
           PY
+
+  repeated-regression:
+    name: Regression batch ${{ matrix.batch }}
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/reload-cover-translations'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python3 -m pip install "aiohttp>=3.10,<4" "Pillow>=10,<14" "playwright>=1.50,<2"
+          python3 -m playwright install --with-deps chromium
+      - name: Execute 25 complete local regression suites
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 25); do
+            echo "Batch ${{ matrix.batch }} attempt $attempt"
+            python3 -m compileall -q custom_components/teddycloud_homeassistant
+            python3 -m unittest discover -s tests -p 'test_*.py'
+            node --check custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js
+            node --check www/teddycloud-homeassistant-card.js
+            cmp custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js www/teddycloud-homeassistant-card.js
+            for test in tests/test_*.cjs; do node "$test"; done
+            python3 tests/browser_backup.py
+            echo "Completed batch ${{ matrix.batch }} attempt $attempt"
+          done

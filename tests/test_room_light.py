@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Room-light following uses registered sensor states without changing sensors."""
 import ast
 import asyncio
@@ -82,6 +84,32 @@ class RoomLightTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls[0], ('light','turn_on',{'entity_id':'light.color','rgb_color':[207,51,38]}))
         self.assertNotIn('brightness',self.calls[0][2])
         self.controller.async_stop()
+
+    async def test_finished_task_does_not_swallow_next_update(self):
+        self.controller.async_schedule()
+        await asyncio.sleep(0)
+        self.calls.clear()
+        self.controller.async_schedule()
+        await asyncio.sleep(0)
+        self.assertEqual(len(self.calls), 3)
+        self.controller.async_stop()
+
+    async def test_estimated_end_turns_light_off_without_physical_removal(self):
+        self.state('binary_sensor.bedroom_tonie_present','on', estimated_playback_ended=True)
+        await self.controller.async_sync()
+        self.assertEqual([s for _,s,_ in self.calls], ['turn_off']*3)
+
+    async def test_shared_lamp_keeps_active_peer_color(self):
+        self.hass.data = {'teddycloud_homeassistant': {}}
+        peer = type(self.controller)(self.hass, SimpleNamespace(entry_id='other', options={'room_lights':['light.color']}))
+        peer.enabled = True
+        self.hass.data['teddycloud_homeassistant']['other'] = SimpleNamespace(_room_light_controller=peer)
+        self.state('binary_sensor.other_tonie_present','on')
+        self.state('sensor.other_tonie_color','#010203',rgb_color=[1,2,3])
+        self.state('binary_sensor.bedroom_tonie_present','off')
+        await self.controller.async_sync()
+        self.assertEqual(self.calls[0], ('light','turn_on',{'entity_id':'light.color','rgb_color':[1,2,3]}))
+        self.assertEqual(self.calls[1][1], 'turn_off')
 
     async def test_unknown_presence_does_not_control_lights(self):
         for value in ('unknown','unavailable'):

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Box activity deadlines with bounded, estimated playback protection."""
 from datetime import datetime
 import math
@@ -9,7 +11,7 @@ PLAYBACK_BUFFER = 120
 def timeout_minutes(value):
     try:
         return min(120, max(1, int(value)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 5
 
 
@@ -39,6 +41,13 @@ class Availability:
         self.playback_started = None
         self._pending_start = None
         self.duration = None
+
+    def reset_connection(self):
+        self.last_message = None
+        self.last_seen = None
+        self._seen_at = None
+        self.stopped_at = None
+        self.stop_playback()
 
     def received(self, retained=False, last_seen=None):
         if retained:

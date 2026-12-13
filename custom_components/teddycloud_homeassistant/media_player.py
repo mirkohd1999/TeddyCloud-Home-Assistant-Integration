@@ -4,6 +4,7 @@
 import json
 import asyncio
 import logging
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 from homeassistant.components.media_player import MediaPlayerEntity, MediaPlayerEntityFeature, MediaPlayerState
@@ -36,7 +37,16 @@ def resolved_picture(value, server_url):
     try:
         original = urlsplit(value)
         if original.scheme not in ('http', 'https'):
-            return value if value.startswith(('/local/', '/api/teddycloud_homeassistant/images/')) else None
+            if value.startswith(('/local/', '/api/teddycloud_homeassistant/images/')):
+                return value
+            if original.scheme or original.netloc or not original.path or '\\' in value:
+                return None
+            host = urlsplit(server_url.strip().rstrip('/'))
+            if host.scheme not in ('http', 'https') or not host.hostname:
+                return None
+            return urlunsplit((host.scheme, host.netloc, '/' + original.path.lstrip('/'), original.query, ''))
+        if not original.hostname or original.username is not None or original.password is not None or '\\' in value:
+            return None
         if original.hostname not in ('localhost', '127.0.0.1', '::1'):
             return value
         host = urlsplit(server_url.strip().rstrip('/'))
@@ -78,9 +88,15 @@ class BoxPlayer(MediaPlayerEntity):
         self._figure_generation = 0
         self._pending_metadata = {}
         self._pending_metadata_at = None
+        self._placement_at = None
+        self._pending_after_id = False
+        self._cover_refresh_allowed = False
         self._metadata_cancel = None
         self._metadata_task = None
         self._observation_task = None
+        self._pending_tasks = set()
+        self._unloading = False
+        self._broker_connected = True
 
     @property
     def device_info(self):
@@ -97,11 +113,27 @@ class BoxPlayer(MediaPlayerEntity):
 
     @property
     def available(self):
-        return self._availability.online
+        return self._broker_connected and self._availability.online
+
+    @callback
+    def mqtt_connection_changed(self, connected):
+        if self._unloading or self._broker_connected == connected:
+            return
+        self._broker_connected = connected
+        if not connected:
+            self._availability.reset_connection()
+            self._clear_figure_metadata()
+            self._values.clear()
+            self._figure_present = None
+            self._started = None
+            self._was_playing = False
+            self._placement_at = None
+            self._cover_refresh_allowed = False
+        self._refresh_availability()
 
     @callback
     def note_message(self, retained=False):
-        if retained:
+        if retained or self._unloading or not self._broker_connected:
             return
         self._availability.received(last_seen=self._values.get('LastSeen'))
         self._last_message_at = datetime.now(timezone.utc).isoformat()
@@ -112,6 +144,8 @@ class BoxPlayer(MediaPlayerEntity):
 
     @callback
     def _refresh_availability(self):
+        if self._unloading:
+            return
         self._availability.duration = self.media_duration
         if self.on_figure_presence_changed:
             self.on_figure_presence_changed()
@@ -137,6 +171,12 @@ class BoxPlayer(MediaPlayerEntity):
         # Preserve the last Playback value so repeated ON cannot restart protection.
         self._refresh_availability()
 
+    def _track_task(self, coro):
+        task = self.hass.async_create_task(coro)
+        self._pending_tasks.add(task)
+        task.add_done_callback(self._pending_tasks.discard)
+        return task
+
     def _queue_observation(self, audio_id, retained=False):
         previous = self._observation_task
         library = self._library
@@ -154,7 +194,7 @@ class BoxPlayer(MediaPlayerEntity):
                 )
             else:
                 library.box_cleared(self.entry.entry_id)
-        self._observation_task = self.hass.async_create_task(record())
+        self._observation_task = self._track_task(record())
         return self._observation_task
 
     def _clear_figure_metadata(self, keep_pending=False):
@@ -169,6 +209,7 @@ class BoxPlayer(MediaPlayerEntity):
         if self._metadata_cancel:
             self._metadata_cancel()
             self._metadata_cancel = None
+        self._pending_after_id = False
         if not keep_pending:
             self._pending_metadata = {}
             self._pending_metadata_at = None
@@ -185,10 +226,12 @@ class BoxPlayer(MediaPlayerEntity):
         audio_id = self._values.get('ContentAudioId')
         if (not audio_id or not self._library or self._figure_present is False
                 or self._pending_metadata_at is None
-                or self._availability.clock() - self._pending_metadata_at > 2):
+                or self._availability.clock() - self._pending_metadata_at > 8):
             return
         generation = self._figure_generation
         pending = dict(self._pending_metadata)
+        fresh_placement = (self._cover_refresh_allowed and self._pending_after_id and self._placement_at is not None
+                           and 0 <= self._availability.clock() - self._placement_at <= 8)
         observation = self._observation_task
         def is_current():
             return generation == self._figure_generation and self._values.get('ContentAudioId') == audio_id
@@ -199,13 +242,24 @@ class BoxPlayer(MediaPlayerEntity):
                 audio_id, title=pending.get('ContentTitle'),
                 image=resolved_picture(pending.get('ContentPicture'), self.entry.options.get('teddycloud_url', '')),
                 is_current=is_current,
+                fresh_placement=fresh_placement,
             )
             if is_current():
                 self._refresh_availability()
-        self._metadata_task = self.hass.async_create_task(apply())
+        self._metadata_task = self._track_task(apply())
 
     def receive(self, field, payload, retained=False):
+        if self._unloading or not self._broker_connected:
+            return
+        if isinstance(payload, (str, bytes, bytearray, memoryview)) and len(payload) > 8192:
+            return
         text = mqtt_text(payload)
+        if field == 'ContentAudioId' and text and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', text):
+            return
+        if field == 'ContentTitle' and len(text) > 200:
+            return
+        if field == 'ContentPicture' and len(text) > 2048:
+            return
         previous = self._values.get(field)
         observation = None
         # Title/picture topics carry no Audio-ID. Buffer a short fresh batch;
@@ -218,6 +272,7 @@ class BoxPlayer(MediaPlayerEntity):
                     self._pending_metadata = {}
                 if field == 'ContentTitle' and self._pending_metadata.get(field) not in (None, text):
                     self._pending_metadata = {}
+                self._pending_after_id = bool(self._values.get('ContentAudioId'))
                 self._pending_metadata[field] = text
                 self._pending_metadata_at = now
                 self._schedule_metadata()
@@ -229,6 +284,8 @@ class BoxPlayer(MediaPlayerEntity):
             self._catalog_status = 'waiting_for_audio_id'
             self._figure_removed_at = datetime.now(timezone.utc)
         elif field == 'ContentAudioId' and text != previous:
+            self._placement_at = None if retained else self._availability.clock()
+            self._cover_refresh_allowed = bool(not retained and self._library and self._library.detected_metadata(text).get('image'))
             fresh_pending = self._pending_metadata_at is not None and self._availability.clock() - self._pending_metadata_at <= 2
             if previous:
                 old_title = self._known_media_title()
@@ -280,11 +337,15 @@ class BoxPlayer(MediaPlayerEntity):
                     if self._pending_metadata:
                         self._schedule_metadata()
             if field == 'ContentAudioId' and previous != text and text:
-                self._lookup_task = self.hass.async_create_task(self._lookup_image(text, observation))
+                self._lookup_task = self._track_task(self._lookup_image(text, observation))
             self.async_write_ha_state()
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        from homeassistant.components.mqtt import is_connected
+        from homeassistant.components.mqtt.const import MQTT_CONNECTION_STATE
+        self._broker_connected = is_connected(self.hass)
+        self.async_on_remove(async_dispatcher_connect(self.hass, MQTT_CONNECTION_STATE, self.mqtt_connection_changed))
         self._library = self.hass.data.get(DOMAIN, {}).get('library')
         if self._library:
             @callback
@@ -298,10 +359,11 @@ class BoxPlayer(MediaPlayerEntity):
         if audio_id:
             self._online_audio_id = audio_id
             if not self._lookup_task or self._lookup_task.done():
-                self._lookup_task = self.hass.async_create_task(self._lookup_image(audio_id))
+                self._lookup_task = self._track_task(self._lookup_image(audio_id))
 
     async def async_will_remove_from_hass(self):
         """Stop pending catalog requests when the entity is unloaded."""
+        self._unloading = True
         if self._offline_cancel:
             self._offline_cancel()
             self._offline_cancel = None
@@ -309,10 +371,12 @@ class BoxPlayer(MediaPlayerEntity):
             self._metadata_cancel()
             self._metadata_cancel = None
         self._figure_generation += 1
-        if self._metadata_task and not self._metadata_task.done():
-            self._metadata_task.cancel()
-        if self._lookup_task and not self._lookup_task.done():
-            self._lookup_task.cancel()
+        tasks = tuple(self._pending_tasks)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        self._pending_tasks.clear()
         await super().async_will_remove_from_hass()
 
     async def _lookup_image(self, audio_id, observation=None):
@@ -356,7 +420,7 @@ class BoxPlayer(MediaPlayerEntity):
             if self._online_audio_id != audio_id or generation != self._figure_generation:
                 return
             self._refresh_availability()
-            if not cached and result and result.get('figure') and self._archive and self.entry.options.get('online_images', True):
+            if result and result.get('figure') and self._archive and self.entry.options.get('online_images', True):
                 cached = await self._archive.store(audio_id, result['figure'])
             if self._online_audio_id == audio_id and generation == self._figure_generation and self.hass is not None:
                 self._online_result = result
@@ -465,8 +529,13 @@ class BoxPlayer(MediaPlayerEntity):
             (self._values.get('ContentPicture'), 'teddycloud_cover'),
             (self.entry.options.get(CONF_FALLBACK_COVER, ''), 'fallback'),
         )
-        url, source = next(((url, source) for url, source in candidates if url), (None, 'fallback'))
-        result = resolved_picture(url, server_url)
+        result, source = None, 'fallback'
+        for url, candidate_source in candidates:
+            if url:
+                result = resolved_picture(url, server_url)
+                if result:
+                    source = candidate_source
+                    break
         if self.figure_present and (
             (result and urlsplit(result).path.endswith("/img_unknown.png"))
             or (not result and (self._known_media_title() or "").strip().casefold()
@@ -486,7 +555,8 @@ class BoxPlayer(MediaPlayerEntity):
         if reference and images:
             result = await images.async_read(*reference)
             return result if result else (None, None)
-        return await super().async_get_media_image()
+        from .safe_image_fetch import fetch_image
+        return await fetch_image(self.media_image_url, self.entry.options.get('teddycloud_url', ''))
 
     @property
     def extra_state_attributes(self):

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Read-only Toniebox volume and physical ear-button MQTT sensors."""
 
 from homeassistant.core import callback
@@ -74,8 +76,20 @@ class VolumeSensor(SensorEntity):
             model="MQTT box monitor",
         )
 
+    @property
+    def available(self):
+        return mqtt.is_connected(self.hass) if self.hass else False
+
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        # MQTT emits this callback on connect and disconnect.
+        @callback
+        def connection_changed(connected):
+            if not connected:
+                self._attr_native_value = None
+            self.async_write_ha_state()
+
+        self.async_on_remove(mqtt.async_subscribe_connection_status(self.hass, connection_changed))
 
         @callback
         def received(message):

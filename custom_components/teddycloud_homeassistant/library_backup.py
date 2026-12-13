@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Portable, bounded library archives with preview and atomic store publication."""
 import asyncio
 from copy import deepcopy
@@ -303,6 +305,7 @@ class LibraryBackup:
                     await library._store.async_save({'entries':merged, 'hidden':sorted(new_hidden)})
                     library._entries = merged
                     library._hidden = new_hidden
+                    library._committed = (deepcopy(merged), set(new_hidden), dict(library._last_ids))
                     self._previews.pop(token, None)
                     library._notify(None)
                 save = asyncio.ensure_future(publish())

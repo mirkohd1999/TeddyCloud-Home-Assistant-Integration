@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+// SPDX-License-Identifier: GPL-2.0-only
 /* Exercise real admin backup controls, session checks and import confirmation. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const downloads=[],urls=[],revoked=[];

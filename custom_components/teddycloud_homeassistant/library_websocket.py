@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Authenticated WebSocket commands for a shared Tonie library.
 
 Only admins may add or edit entries; all signed-in users may read and delete.
@@ -56,8 +58,14 @@ async def ws_library_refresh(hass, connection, msg):
     if library is None or catalog is None:
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
-    await catalog.refresh(force=True)
-    await library.async_refresh_catalog(catalog)
+    lock = getattr(library, '_manual_refresh_lock', None)
+    if lock is None:
+        import asyncio
+        lock = library._manual_refresh_lock = asyncio.Lock()
+    if not lock.locked():
+        async with lock:
+            await catalog.refresh(force=True)
+            await library.async_refresh_catalog(catalog)
     connection.send_result(msg["id"], library_payload(hass, library))
 
 
@@ -96,6 +104,9 @@ async def ws_library_save(hass, connection, msg):
             image_data=msg.get("image_data"),
             **({"color": msg["color"]} if "color" in msg else {}),
         )
+    except OSError:
+        connection.send_error(msg['id'], 'storage_error', 'Storage operation failed')
+        return
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
@@ -113,7 +124,11 @@ async def ws_library_delete(hass, connection, msg):
     if library is None:
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
-    await library.async_delete(msg["audio_id"])
+    try:
+        await library.async_delete(msg["audio_id"])
+    except OSError:
+        connection.send_error(msg['id'], 'storage_error', 'Storage operation failed')
+        return
     connection.send_result(msg["id"], {"deleted": True})
 
 
@@ -129,17 +144,42 @@ def ws_library_subscribe(hass, connection, msg):
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
 
+    import asyncio
+    pending = None
+    last_payload = None
+    closed = False
+
+    @callback
+    def flush():
+        nonlocal pending, last_payload
+        pending = None
+        if closed:
+            return
+        payload = library_payload(hass, library)
+        if payload != last_payload:
+            last_payload = payload
+            connection.send_message(websocket_api.event_message(msg["id"], payload))
+
     @callback
     def updated(_audio_id):
-        connection.send_message(websocket_api.event_message(
-            msg["id"], library_payload(hass, library)
-        ))
+        nonlocal pending
+        if not closed and pending is None:
+            pending = asyncio.get_running_loop().call_later(0.1, flush)
 
-    connection.subscriptions[msg["id"]] = async_dispatcher_connect(
-        hass, SIGNAL_CHANGED, updated
-    )
+    unsubscribe = async_dispatcher_connect(hass, SIGNAL_CHANGED, updated)
+
+    @callback
+    def cleanup():
+        nonlocal closed, pending
+        closed = True
+        unsubscribe()
+        if pending is not None:
+            pending.cancel()
+            pending = None
+
+    connection.subscriptions[msg["id"]] = cleanup
     connection.send_result(msg["id"])
-    updated(None)
+    flush()
 
 
 @callback

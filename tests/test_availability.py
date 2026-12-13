@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Offline deadline and media-player integration without a running HA instance."""
 import ast
 import asyncio
@@ -5,6 +7,7 @@ from datetime import datetime, timezone
 import importlib.util
 import json
 import logging
+import re
 from urllib.parse import urlsplit, urlunsplit
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,6 +20,30 @@ spec.loader.exec_module(availability)
 
 
 class TestAvailability(unittest.TestCase):
+    def test_invalid_mqtt_does_not_change_player(self):
+        player, _, _ = self.make_player()
+        for value in ('../bad', 'x' * 81, 'a/b', 'a#b', 'x' * 9000):
+            player.receive('ContentAudioId', value)
+            self.assertNotIn('ContentAudioId', player._values)
+        player.receive('ContentTitle', 'x' * 201)
+        player.receive('ContentPicture', 'x' * 2049)
+        self.assertFalse(player._pending_metadata)
+
+    def test_broker_disconnect_requires_fresh_activity(self):
+        player, _, _ = self.make_player()
+        player.receive('Playback', 'ON')
+        self.assertTrue(player.available)
+        player.mqtt_connection_changed(False)
+        self.assertFalse(player.available)
+        self.assertFalse(player._was_playing)
+        player.receive('Playback', 'ON')
+        self.assertFalse(player.available)
+        player.mqtt_connection_changed(True)
+        player.receive('Playback', 'ON', retained=True)
+        self.assertFalse(player.available)
+        player.receive('Playback', 'ON')
+        self.assertTrue(player.available)
+
     def test_deadline_retained_and_recovery(self):
         now = [0]
         state = availability.Availability(clock=lambda: now[0])
@@ -51,7 +78,7 @@ class TestAvailability(unittest.TestCase):
             return lambda: timer.update(cancelled=True)
         source = ast.parse((ROOT / 'media_player.py').read_text())
         nodes = [n for n in source.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
-        ns = {'_LOGGER':logging.getLogger(__name__), 'MediaPlayerEntity':Entity, 'MediaPlayerEntityFeature':int,
+        ns = {'re':re, '_LOGGER':logging.getLogger(__name__), 'MediaPlayerEntity':Entity, 'MediaPlayerEntityFeature':int,
               'callback':lambda fn: fn, 'Availability':availability.Availability,
               'async_call_later':schedule, 'datetime':datetime, 'timezone':timezone,
               'CONF_FALLBACK_COVER':'fallback_cover', 'urlsplit':urlsplit, 'urlunsplit':urlunsplit, 'asyncio':asyncio, 'json':json, 'CONF_CATALOG':'catalog', 'CONF_BOX_NAME':'box_name', 'CONF_BOX_COLOR':'box_color', 'DEFAULT_COLOR':'#8f77c7',

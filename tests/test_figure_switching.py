@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """MQTT ordering regressions using the real player and real library."""
 import asyncio
 from types import SimpleNamespace
@@ -72,6 +74,44 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.titles(), {'111':'Rocky','222':'Tonie 222'})
         self.assertFalse(self.lib.detected_metadata('222')['image'])
         self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+
+    async def test_delayed_timer_keeps_current_batch(self):
+        await self.send(('ContentAudioId', '222'), ('ContentTitle', 'Delayed'), flush=False)
+        self.now[0] += 4
+        self.player._flush_metadata(None)
+        await self.settle()
+        self.assertEqual(self.lib.detected_metadata('222')['title'], 'Delayed')
+
+    async def test_titleless_cover_refresh_after_replacement(self):
+        await self.send(('ContentAudioId', '222'), ('ContentPicture', 'https://example.test/old.png'))
+        await self.send(('TagValid', '-1'))
+        await self.send(('ContentAudioId', '222'), ('ContentPicture', 'https://example.test/new.png'))
+        self.assertEqual(self.player.media_image_url, 'https://example.test/new.png')
+
+    async def test_relative_cover_urls(self):
+        self.player.entry.options['teddycloud_url'] = 'http://teddy.test:8080'
+        for index, picture in enumerate(('/covers/a.png?x=1', 'covers/b.png', 'http://localhost:80/covers/c.png')):
+            await self.send(('TagValid', '-1'), ('ContentAudioId', str(800 + index)),
+                            ('ContentPicture', picture))
+            expected = ('http://teddy.test:8080/covers/a.png?x=1',
+                        'http://teddy.test:8080/covers/b.png',
+                        'http://teddy.test:8080/covers/c.png')[index]
+            self.assertEqual(self.player.media_image_url, expected)
+
+    async def test_unload_drains_all_tracked_tasks(self):
+        started = asyncio.Event()
+        async def pending():
+            started.set()
+            await asyncio.sleep(3600)
+        first = self.player._track_task(pending())
+        second = self.player._track_task(pending())
+        await started.wait()
+        await self.player.async_will_remove_from_hass()
+        self.assertTrue(first.done())
+        self.assertTrue(second.done())
+        self.assertFalse(self.player._pending_tasks)
+        self.player.receive('ContentAudioId', '999')
+        self.assertNotEqual(self.player._values.get('ContentAudioId'), '999')
 
     async def test_custom_tonie_cover_without_title(self):
         cover = 'https://example.test/cover.png'

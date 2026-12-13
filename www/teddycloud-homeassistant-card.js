@@ -1,4 +1,6 @@
-const TEDDY_CARD_VERSION = '0.7.0';
+// SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+// SPDX-License-Identifier: GPL-2.0-only
+const TEDDY_CARD_VERSION = '0.7.1';
 const TEDDY_UNKNOWN_ART = '/teddycloud-homeassistant/unknown-tonie.png';
 function teddyLanguage(hass) {
   const language = (hass?.locale?.language || hass?.language || 'de').toLowerCase().split(/[-_]/)[0];
@@ -2553,6 +2555,7 @@ class TeddyImageSigner {
           this.changed();
           return;
         }
+        if (this.failures.size >= 1024) this.failures.delete(this.failures.keys().next().value);
         this.failures.set(path, Date.now());
         this.cache.delete(path);
         this.changed();
@@ -2591,6 +2594,7 @@ class TeddyImageSigner {
     let item = this.cache.get(path);
     if (item?.until && item.until <= Date.now()) { this.cache.delete(path); item = null; }
     if (item) return item.signed || '';
+    if (this.cache.size >= 2048) return '';
     item = {};
     this.cache.set(path, item);
     Promise.resolve().then(() => hass.callWS({type:'auth/sign_path', path, expires:300})).then(result => {
@@ -2613,10 +2617,23 @@ class TeddyImageSigner {
     this.owner.shadowRoot?.removeEventListener?.('error', this.onError, true);
     if (this.timer) clearTimeout(this.timer);
     this.cache.clear();
+    this.failures.clear();
   }
 }
+function teddySafeImageURL(value) {
+  if (typeof value !== 'string' || /[\\\u0000-\u0020\u007f]/.test(value)) return '';
+  if (value.startsWith('/local/') || value.startsWith('/teddycloud-homeassistant/')) {
+    if (/(?:^|\/)(?:\.{1,2}|%2e[^/]*)(?:\/|$)/i.test(value) || /%(?:2f|5c|00|25)/i.test(value)) return '';
+    return value;
+  }
+  if (!/^https?:\/\//i.test(value)) return '';
+  try {
+    const parsed = new URL(value);
+    return parsed.hostname && !parsed.username && !parsed.password && ['http:', 'https:'].includes(parsed.protocol) ? value : '';
+  } catch (_) { return ''; }
+}
 function teddyImageURL(owner, url) {
-  if (!teddyPrivateImagePath(url)) return typeof url === 'string' && url.startsWith('/api/teddycloud_homeassistant/images/') ? '' : url;
+  if (!teddyPrivateImagePath(url)) return teddySafeImageURL(url);
   const generation = owner._imageGeneration || owner._hass?.states?.[owner.config?.entity]?.attributes?.image_generation;
   if (owner._imageSigner && owner._imageSigner.generation !== generation) teddyDisposeImages(owner);
   owner._imageSigner ||= new TeddyImageSigner(owner);
@@ -2683,16 +2700,18 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     this.render();
   }
   set hass(hass) {
+    const previous = this._hass;
     this._hass = hass;
-    this.render();
+    if (!previous || previous.states !== hass?.states || previous.connection !== hass?.connection || previous.user?.id !== hass?.user?.id || teddyLanguage(previous) !== teddyLanguage(hass)) this.render();
   }
   connectedCallback() {
+    clearInterval(this._timer);
     this._timer = setInterval(() => {
       const e = this._hass?.states?.[this.config?.entity];
       if (e?.state === "playing" && Number(e.attributes?.media_duration) > 0) this.render();
     }, 1000);
   }
-  disconnectedCallback() { clearInterval(this._timer); teddyDisposeImages(this); }
+  disconnectedCallback() { clearInterval(this._timer); this._timer = null; teddyDisposeImages(this); }
   static getConfigElement() {
     return document.createElement('teddycloud-homeassistant-card-editor');
   }
@@ -3431,7 +3450,12 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
   set hass(hass) {
     const wasAdmin = this._isAdmin;
     const changedConnection = this._hass?.connection !== hass?.connection || this._hass?.user?.id !== hass?.user?.id;
-    if (changedConnection) { teddyDisposeImages(this); this._backupPreview = null; this._backupFile = null; }
+    if (changedConnection) {
+      this._stopPreview(false);
+      teddyDisposeImages(this); this._backupPreview = null; this._backupFile = null;
+      if (this._unsubscribe) { this._unsubscribe(); this._unsubscribe = null; }
+      this._entries = null;
+    }
     const oldLanguage = teddyLanguage(this._hass);
     this._hass = hass;
     if (!this._isAdmin) { this._edit = null; this._upload = null; this._backupPreview = null; this._backupFile = null; }
@@ -3579,17 +3603,21 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._subscribePromise || this._unsubscribe) return;
     const connection = this._hass.connection;
+    const userId = this._hass.user?.id;
+    if (!connection?.subscribeMessage || !this._connected) return;
     // A single authenticated WebSocket subscription shares updates between
     // family members, even if they cannot edit the Home Assistant dashboard.
     this._subscribePromise = connection.subscribeMessage(
-      data => this._acceptLibraryData(data),
+      data => { if (this._connected && this._hass?.connection === connection && this._hass?.user?.id === userId) this._acceptLibraryData(data); },
       {type:'teddycloud_homeassistant/library/subscribe'}
     ).then(unsubscribe => {
       this._subscribePromise = null;
-      if (this._connected) this._unsubscribe = unsubscribe;
-      else unsubscribe();
+      if (this._connected && this._hass?.connection === connection && this._hass?.user?.id === userId) this._unsubscribe = unsubscribe;
+      else { unsubscribe(); if (this._connected) this._subscribe(); }
     }).catch(error => {
       this._subscribePromise = null;
+      if (!this._connected) return;
+      if (this._hass?.connection !== connection || this._hass?.user?.id !== userId) { this._subscribe(); return; }
       this._error = this._t("Bibliothek nicht erreichbar. Ist die Integration aktualisiert und Home Assistant neu gestartet? ") +
         String(error?.message || error);
       this.render();
@@ -3617,11 +3645,11 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
     if (typeof url !== 'string') return '';
     const value = url.trim();
     if (teddyPrivateImagePath(value)) return teddyImageURL(this, value);
-    return value.startsWith('/local/') || /^https?:\/\/[^/\s]+/i.test(value) ? value : '';
+    return teddySafeImageURL(value);
   }
   _image(url, className='cover') {
     const safeURL = this._safeImage(url) || TEDDY_UNKNOWN_ART;
-    return `<img class="${className}" src="${this._escape(safeURL)}" alt="${this._t("Tonie-Bild")}" loading="lazy" onerror="this.onerror=null;this.src='${TEDDY_UNKNOWN_ART}'">`;
+    return `<img class="${this._escape(className)}" src="${this._escape(safeURL)}" alt="${this._t("Tonie-Bild")}" loading="lazy" onerror="this.onerror=null;this.src='${TEDDY_UNKNOWN_ART}'">`;
   }
   async _refreshPreviews() {
     if (!this._hass || this._refreshingPreviews) return;
