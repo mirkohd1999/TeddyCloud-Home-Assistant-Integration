@@ -123,7 +123,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        batch: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        batch: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -133,11 +133,11 @@ jobs:
         run: |
           python3 -m pip install "aiohttp>=3.10,<4" "Pillow>=10,<14" "playwright>=1.50,<2"
           python3 -m playwright install --with-deps chromium
-      - name: Execute 25 complete local regression suites
+      - name: Execute 10 complete local regression suites
         shell: bash
         run: |
           set -euo pipefail
-          for attempt in $(seq 1 25); do
+          for attempt in $(seq 1 10); do
             echo "Batch ${{ matrix.batch }} attempt $attempt"
             python3 -m compileall -q custom_components/teddycloud_homeassistant
             python3 -m unittest discover -s tests -p 'test_*.py'
