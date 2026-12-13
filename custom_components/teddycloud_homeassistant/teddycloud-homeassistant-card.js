@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
 // SPDX-License-Identifier: GPL-2.0-only
-const TEDDY_CARD_VERSION = '0.7.3';
+const TEDDY_CARD_VERSION = '0.7.2';
 const TEDDY_UNKNOWN_ART = '/teddycloud-homeassistant/unknown-tonie.png';
 function teddyLanguage(hass) {
   const language = (hass?.locale?.language || hass?.language || 'de').toLowerCase().split(/[-_]/)[0];

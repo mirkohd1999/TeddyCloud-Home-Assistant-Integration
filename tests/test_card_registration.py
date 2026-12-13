@@ -42,6 +42,9 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
         self.resources.async_load = AsyncMock(side_effect=load)
         self.resources.async_update_item = AsyncMock(side_effect=update)
         self.resources.async_create_item = AsyncMock(side_effect=create)
+        async def delete(ident):
+            self.items[:] = [item for item in self.items if item['id'] != ident]
+        self.resources.async_delete_item = AsyncMock(side_effect=delete)
         self.lovelace = SimpleNamespace(resources=self.resources, resource_mode='storage')
         async def executor(func, *args): return await asyncio.to_thread(func, *args)
         self.url = f"{self.ns['CARD_URL']}&build={sha256((source.parent / 'teddycloud-homeassistant-card.js').read_bytes()).hexdigest()[:12]}"
@@ -63,11 +66,13 @@ class TestCardRegistration(unittest.IsolatedAsyncioTestCase):
         urls = ['/teddycloud-homeassistant/card.js',
                 '/teddycloud-homeassistant/card-v057.js?v=0.5.7',
                 '/teddycloud-homeassistant/card-v058.js?v=0.5.8&refresh=2',
-                '/teddycloud-homeassistant/card-v049.js?manual=1']
+                'teddycloud-homeassistant/card-v049.js?manual=1']
         self.items[:] = [dict(id=str(i),url=url,res_type='js') for i,url in enumerate(urls)]
         foreign = {'id':'other','url':'/hacsfiles/Bubble-Card/bubble-card.js','res_type':'module'}
         self.items.append(dict(foreign))
         await self.register()
+        self.assertEqual(len(self.items), 2)
+        self.assertEqual(self.resources.async_delete_item.await_count, 3)
         for item in self.items[:-1]:
             self.assertEqual(item['url'], self.url)
             self.assertEqual(item['res_type'], 'module')

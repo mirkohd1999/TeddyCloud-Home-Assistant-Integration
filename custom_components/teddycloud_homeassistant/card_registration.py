@@ -33,8 +33,7 @@ OLDER_V0610_PATH = "/teddycloud-homeassistant/card-v0610.js"
 OLDER_V0611_PATH = "/teddycloud-homeassistant/card-v0611.js"
 OLDER_V070_PATH = "/teddycloud-homeassistant/card-v070.js"
 OLDER_V071_PATH = "/teddycloud-homeassistant/card-v071.js"
-OLDER_V072_PATH = "/teddycloud-homeassistant/card-v072.js"
-CARD_VERSION = "0.7.3"
+CARD_VERSION = "0.7.2"
 CARD_PATH = f"/teddycloud-homeassistant/card-v{CARD_VERSION.replace('.', '')}.js"
 CARD_URL = f"{CARD_PATH}?v={CARD_VERSION}"
 BRANDING_STORE = "teddycloud_homeassistant.owned_resources"
@@ -53,7 +52,7 @@ def registered_card_url(hass):
 def is_card_resource(url):
     """Recognize only this integration-owned route, regardless of old query strings."""
     return isinstance(url, str) and re.fullmatch(
-        r"/teddycloud-homeassistant/card(?:-v[0-9]+)?\.js",
+        r"/?teddycloud-homeassistant/card(?:-v[0-9]+)?\.js",
         url.split("?", 1)[0].split("#", 1)[0],
     ) is not None
 
@@ -87,7 +86,7 @@ async def _async_register_card_locked(hass):
         # new custom elements. Keep legacy paths available for existing cards.
         for path in (
             LEGACY_CARD_PATH, OLDER_CARD_PATH, OLDER_V035_PATH, OLDER_V036_PATH, OLDER_V037_PATH, OLDER_V038_PATH, OLDER_V040_PATH,
-            PREVIOUS_CARD_PATH, OLDER_V054_PATH, OLDER_V056_PATH, OLDER_V057_PATH, OLDER_V058_PATH, OLDER_V059_PATH, OLDER_V0510_PATH, "/teddycloud-homeassistant/card-v062.js", "/teddycloud-homeassistant/card-v063.js", "/teddycloud-homeassistant/card-v064.js", "/teddycloud-homeassistant/card-v065.js", "/teddycloud-homeassistant/card-v066.js", "/teddycloud-homeassistant/card-v067.js", "/teddycloud-homeassistant/card-v068.js", OLDER_V060_PATH, "/teddycloud-homeassistant/card-v061.js", OLDER_V069_PATH, OLDER_V0610_PATH, OLDER_V0611_PATH, OLDER_V070_PATH, OLDER_V071_PATH, OLDER_V072_PATH, CARD_PATH,
+            PREVIOUS_CARD_PATH, OLDER_V054_PATH, OLDER_V056_PATH, OLDER_V057_PATH, OLDER_V058_PATH, OLDER_V059_PATH, OLDER_V0510_PATH, "/teddycloud-homeassistant/card-v062.js", "/teddycloud-homeassistant/card-v063.js", "/teddycloud-homeassistant/card-v064.js", "/teddycloud-homeassistant/card-v065.js", "/teddycloud-homeassistant/card-v066.js", "/teddycloud-homeassistant/card-v067.js", "/teddycloud-homeassistant/card-v068.js", OLDER_V060_PATH, "/teddycloud-homeassistant/card-v061.js", OLDER_V069_PATH, OLDER_V0610_PATH, OLDER_V0611_PATH, OLDER_V070_PATH, OLDER_V071_PATH, CARD_PATH,
         ):
             try:
                 await hass.http.async_register_static_paths(
@@ -128,11 +127,15 @@ async def _async_register_card_locked(hass):
             if is_card_resource(item.get("url"))
         ]
         if existing:
+            # Keep one canonical resource and remove only duplicate TeddyCloud routes.
+            keeper = next((item for item in existing if item.get("url") == card_url), existing[0])
+            if keeper.get("url") != card_url or keeper.get("res_type") != "module":
+                await resources.async_update_item(
+                    keeper["id"], {"url": card_url, "res_type": "module"}
+                )
             for item in existing:
-                if item.get("url") != card_url or item.get("res_type") != "module":
-                    await resources.async_update_item(
-                        item["id"], {"url": card_url, "res_type": "module"}
-                    )
+                if item["id"] != keeper["id"]:
+                    await resources.async_delete_item(item["id"])
         else:
             created = await resources.async_create_item({"url": card_url, "res_type": "module"})
             if created and created.get("id"):
