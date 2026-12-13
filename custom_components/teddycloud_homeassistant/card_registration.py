@@ -32,7 +32,7 @@ OLDER_V069_PATH = "/teddycloud-homeassistant/card-v069.js"
 OLDER_V0610_PATH = "/teddycloud-homeassistant/card-v0610.js"
 OLDER_V0611_PATH = "/teddycloud-homeassistant/card-v0611.js"
 CARD_PATH = "/teddycloud-homeassistant/card-v070.js"
-CARD_VERSION = "0.7.0"
+CARD_VERSION = "0.7.1"
 CARD_URL = f"{CARD_PATH}?v={CARD_VERSION}"
 BRANDING_STORE = "teddycloud_homeassistant.owned_resources"
 

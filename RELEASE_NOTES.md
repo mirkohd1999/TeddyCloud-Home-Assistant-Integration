@@ -1,11 +1,14 @@
-# v0.7.0
+# v0.7.1
 
-## Mehrsprachigkeit und Lizenz
+## Fehlerbehebungen und Stabilität
 
-- Einrichtung und Einstellungen sowie die bekannten Dashboard-Übersetzungsschlüssel unterstützen jetzt 14 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Niederländisch, Polnisch, Portugiesisch, Tschechisch, Dänisch, Schwedisch, Norwegisch (Bokmål), Finnisch und Türkisch.
-- Die Dashboard-Karten nutzen die Sprache des Home-Assistant-Profils. Bei nicht unterstützten Sprachen wird Englisch verwendet.
-- Übersetzungen für Tonie-Bibliothek, Hörproben, Karteneditoren, Lichtsteuerung sowie Sicherung und Wiederherstellung wurden ergänzt. Bereits vorhandene Entitätsnamen und eigene Titel bleiben unverändert.
-- Lizenz: GNU General Public License v2.0 only (GPL-2.0-only), Copyright © 2026 mirkohd1999. Frühere MIT-Lizenzrechte bleiben bestehen.
-- Das HACS-ZIP enthält die Lizenz und Lizenzhinweise. Ältere Dashboard-Ressourcen bleiben kompatibel.
+- Verbesserte Erkennung von Custom-Tonies ohne Titel sowie Verarbeitung verspäteter MQTT-Metadaten und relativer Cover-URLs.
+- Robustere Bilddownloads, private Bildspeicherung, 2-GiB-Limit für das automatische Bildarchiv und Schutz vorhandener Bilder bei Fehlern.
+- Verbesserte Wiederherstellung der Tonie-Bibliothek bei Speicherfehlern und Backup-Importen.
+- Zusätzliche URL-, Eingabe- und Bildformatprüfungen sowie begrenzte Hintergrundaufgaben und Caches.
+- Verbesserte MQTT-Verbindungsüberwachung und Verfügbarkeit von Lautstärke- und LED-Entitäten.
+- Koordinierte gemeinsame Raumbeleuchtung; physische Figurenanwesenheit und geschätztes Wiedergabeende werden getrennt behandelt. Das Attribut `estimated_playback_ended` kennzeichnet das geschätzte Ende; bisherige Automationen, die auf das automatische Ausschalten des Anwesenheitssensors angewiesen waren, müssen gegebenenfalls angepasst werden.
+- Gebündelte Bibliotheksaktualisierungen und verbesserte Dashboard-Stabilität.
+- Der funktionale Entwicklungsstand bestand 500 wiederholte automatisierte Regressionstestdurchläufe. Ein Hardware-Praxistest ist dadurch nicht ersetzt.
 
-Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
+Übersetzungen und README bleiben unverändert. Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
