@@ -498,8 +498,13 @@ class BoxPlayer(MediaPlayerEntity):
             (self._values.get('ContentPicture'), 'teddycloud_cover'),
             (self.entry.options.get(CONF_FALLBACK_COVER, ''), 'fallback'),
         )
-        url, source = next(((url, source) for url, source in candidates if url), (None, 'fallback'))
-        result = resolved_picture(url, server_url)
+        result, source = None, 'fallback'
+        for url, candidate_source in candidates:
+            if url:
+                result = resolved_picture(url, server_url)
+                if result:
+                    source = candidate_source
+                    break
         if self.figure_present and (
             (result and urlsplit(result).path.endswith("/img_unknown.png"))
             or (not result and (self._known_media_title() or "").strip().casefold()

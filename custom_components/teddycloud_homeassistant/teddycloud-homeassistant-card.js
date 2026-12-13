@@ -2689,12 +2689,13 @@ class TeddyCloudNowPlayingCard extends HTMLElement {
     this.render();
   }
   connectedCallback() {
+    clearInterval(this._timer);
     this._timer = setInterval(() => {
       const e = this._hass?.states?.[this.config?.entity];
       if (e?.state === "playing" && Number(e.attributes?.media_duration) > 0) this.render();
     }, 1000);
   }
-  disconnectedCallback() { clearInterval(this._timer); teddyDisposeImages(this); }
+  disconnectedCallback() { clearInterval(this._timer); this._timer = null; teddyDisposeImages(this); }
   static getConfigElement() {
     return document.createElement('teddycloud-homeassistant-card-editor');
   }
@@ -3433,7 +3434,11 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
   set hass(hass) {
     const wasAdmin = this._isAdmin;
     const changedConnection = this._hass?.connection !== hass?.connection || this._hass?.user?.id !== hass?.user?.id;
-    if (changedConnection) { teddyDisposeImages(this); this._backupPreview = null; this._backupFile = null; }
+    if (changedConnection) {
+      teddyDisposeImages(this); this._backupPreview = null; this._backupFile = null;
+      if (this._unsubscribe) { this._unsubscribe(); this._unsubscribe = null; }
+      this._entries = null;
+    }
     const oldLanguage = teddyLanguage(this._hass);
     this._hass = hass;
     if (!this._isAdmin) { this._edit = null; this._upload = null; this._backupPreview = null; this._backupFile = null; }
@@ -3581,17 +3586,21 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
   _subscribe() {
     if (!this._hass || this._subscribePromise || this._unsubscribe) return;
     const connection = this._hass.connection;
+    const userId = this._hass.user?.id;
+    if (!connection?.subscribeMessage || !this._connected) return;
     // A single authenticated WebSocket subscription shares updates between
     // family members, even if they cannot edit the Home Assistant dashboard.
     this._subscribePromise = connection.subscribeMessage(
-      data => this._acceptLibraryData(data),
+      data => { if (this._connected && this._hass?.connection === connection && this._hass?.user?.id === userId) this._acceptLibraryData(data); },
       {type:'teddycloud_homeassistant/library/subscribe'}
     ).then(unsubscribe => {
       this._subscribePromise = null;
-      if (this._connected) this._unsubscribe = unsubscribe;
-      else unsubscribe();
+      if (this._connected && this._hass?.connection === connection && this._hass?.user?.id === userId) this._unsubscribe = unsubscribe;
+      else { unsubscribe(); if (this._connected) this._subscribe(); }
     }).catch(error => {
       this._subscribePromise = null;
+      if (!this._connected) return;
+      if (this._hass?.connection !== connection || this._hass?.user?.id !== userId) { this._subscribe(); return; }
       this._error = this._t("Bibliothek nicht erreichbar. Ist die Integration aktualisiert und Home Assistant neu gestartet? ") +
         String(error?.message || error);
       this.render();

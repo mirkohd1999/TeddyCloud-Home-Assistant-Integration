@@ -78,7 +78,7 @@ class OnlineCatalog:
                     chunks.append(chunk)
                 content = b"".join(chunks)
         try:
-            return json.loads(content)
+            return await asyncio.to_thread(json.loads, content)
         except json.JSONDecodeError as exc:
             _LOGGER.warning(
                 "Tonie catalog JSON incomplete (%s bytes, error at %s); attempting HTTP Range recovery",
@@ -122,7 +122,7 @@ class OnlineCatalog:
                         raise ValueError("Truncated HTTP range")
                     parts.append(chunk)
                     offset = finish + 1
-        return json.loads(b"".join(parts))
+        return await asyncio.to_thread(json.loads, b"".join(parts))
 
     async def find(self, audio_id):
         """Lookup by exact ContentAudioId; do not infer from the title."""
