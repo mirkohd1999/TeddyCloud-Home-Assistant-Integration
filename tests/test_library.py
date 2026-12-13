@@ -106,6 +106,21 @@ class TestLibrary(unittest.TestCase):
             self.assertEqual(len(lib.public_entries()), 3)
         asyncio.run(run())
 
+    def test_failed_save_restores_metadata(self):
+        async def run():
+            lib = await self.load()
+            await lib.async_seen("box", "123", title="Original")
+            async def fail(value):
+                raise OSError("disk full")
+            lib._store.async_save = fail
+            with self.assertRaises(OSError):
+                await lib.async_edit("123", title="Changed")
+            self.assertEqual(lib.public_entries()[0]["title"], "Original")
+            with self.assertRaises(OSError):
+                await lib.async_delete("123")
+            self.assertEqual(lib.public_entries()[0]["title"], "Original")
+        asyncio.run(run())
+
     def test_collect_edit_delete_and_rediscover(self):
         async def run():
             lib = await self.load()

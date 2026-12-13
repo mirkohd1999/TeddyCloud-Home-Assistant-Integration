@@ -150,6 +150,7 @@ class OnlineCatalog:
                         if not isinstance(data, list):
                             raise ValueError("Catalog must contain a list")
                         new_items = {}
+                        conflicting_ids = set()
                         if kind == "v2":
                             for article in data:
                                 if not isinstance(article, dict):
@@ -178,6 +179,8 @@ class OnlineCatalog:
                                             previous = new_items.get(aid)
                                             new_items[aid] = {"preview_supported": True, "preview_url": preview_url(entry.get("sample")), "catalog_language": str(entry.get("language") or "").lower().split("-")[0], "figure": pic, "catalog_title": title, "duration_seconds": length, "audio_ids": sorted({str(i.get("audio-id")) for i in ids if isinstance(i, dict) and str(i.get("audio-id", "")).isdecimal()})}
                                             current = new_items[aid]
+                                            if previous and (previous.get("catalog_title", "").casefold() != title.casefold() or previous.get("catalog_language") != current["catalog_language"]):
+                                                conflicting_ids.add(aid)
                                             # Regional records can share the same exact recording ID.
                                             # Keep an available sample only for the same story/language;
                                             # never transfer one across conflicting catalog titles.
@@ -208,6 +211,10 @@ class OnlineCatalog:
                                             "duration_seconds": None,
                                             "audio_ids": [str(i) for i in audio_ids if str(i).isdecimal()],
                                         }
+                        for aid in conflicting_ids:
+                            new_items[aid].update(audio_ids=[aid], preview_url=None, figure=None, catalog_title="", duration_seconds=None)
+                        for aid, item in new_items.items():
+                            item["audio_ids"] = [alias for alias in item["audio_ids"] if alias not in conflicting_ids] or [aid]
                         if not new_items:
                             raise ValueError("Catalog contains no audio IDs")
                         self.loaded_format = kind

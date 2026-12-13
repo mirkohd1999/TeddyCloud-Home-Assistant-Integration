@@ -9,6 +9,7 @@ placing the figure again after removal will collect it again.
 import asyncio
 import base64
 import binascii
+from copy import deepcopy
 from datetime import datetime, timezone
 import re
 
@@ -82,6 +83,7 @@ class TonieLibrary:
         # A box is considered active until ContentAudioId is cleared or changes.
         self._last_ids = {}
         self._removed = False
+        self._committed = ({}, set(), {})
 
     async def async_load(self):
         data = await self._store.async_load() or {}
@@ -108,6 +110,7 @@ class TonieLibrary:
                 item[field] = [aid for aid in value if valid_audio_id(aid)] if isinstance(value, list) else []
             if type(item.get("times_seen")) is not int or item["times_seen"] < 0:
                 item["times_seen"] = 0
+        self._committed = (deepcopy(self._entries), set(self._hidden), dict(self._last_ids))
         if self._images:
             changed = False
             for item in self._entries.values():
@@ -118,7 +121,17 @@ class TonieLibrary:
                         record["image"] = new
                         changed = True
             if changed:
-                await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+                await self._save_locked()
+
+    async def _save_locked(self):
+        """Keep the last durable metadata if a store write fails."""
+        snapshot = (deepcopy(self._entries), set(self._hidden), dict(self._last_ids))
+        try:
+            await self._store.async_save({"entries": snapshot[0], "hidden": sorted(snapshot[1])})
+        except Exception:
+            self._entries, self._hidden, self._last_ids = deepcopy(self._committed)
+            raise
+        self._committed = snapshot
 
     def entries(self):
         return sorted(
@@ -179,7 +192,7 @@ class TonieLibrary:
                     item[key] = value
                     dirty = True
             if dirty:
-                await self._store.async_save({'entries': self._entries, 'hidden': sorted(self._hidden)})
+                await self._save_locked()
         if dirty:
             self._notify(audio_id)
 
@@ -221,7 +234,7 @@ class TonieLibrary:
                 old.setdefault("box_last_seen", {})[box_id] = {
                     "at": old["last_seen"], "color": box_color or DEFAULT_COLOR,
                 }
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            await self._save_locked()
         self._notify(audio_id)
 
     def needs_observation(self, box_id, audio_id):
@@ -255,7 +268,7 @@ class TonieLibrary:
                     dirty = True
             if not dirty:
                 return
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            await self._save_locked()
         self._notify(audio_id)
 
     async def async_edit(self, audio_id, title=None, image=None, duration_seconds=None, image_data=None, color=None):
@@ -312,7 +325,7 @@ class TonieLibrary:
             for alias in self._group_ids(audio_id):
                 if alias != audio_id:
                     self._entries[alias].setdefault("custom", {}).update(custom)
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+            await self._save_locked()
         for alias in self._group_ids(audio_id):
             self._notify(alias)
         return self._public_entry(audio_id)
@@ -340,7 +353,7 @@ class TonieLibrary:
             if audio_id != target_id and target_id not in self._group_ids(audio_id):
                 links = self._entries[audio_id].setdefault("confirmed_audio_ids", [])
                 links.append(target_id)
-                await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
+                await self._save_locked()
         self._notify(audio_id)
         self._notify(target_id)
         return self._public_entry(target_id)
@@ -436,8 +449,11 @@ class TonieLibrary:
             self._hidden.add(audio_id)
             # Delete only an upload belonging to this exact entry, never an
             # arbitrary /local URL or another figure's manually linked image.
+            await self._save_locked()
             reference = image_reference(old.get("custom", {}).get("image", ""))
-            if self._images and reference and reference[0] == "library" and reference[1] in {
+            remaining_refs = {image_reference(record.get("image")) for item in self._entries.values()
+                              for record in (item, item.get("custom", {}))}
+            if self._images and reference and reference not in remaining_refs and reference[0] == "library" and reference[1] in {
                 f"{audio_id}{suffix}" for suffix in IMAGE_TYPES.values()
             }:
                 await self._images.async_delete("library", audio_id)
@@ -449,7 +465,6 @@ class TonieLibrary:
                     imported = image_reference(record.get('image'))
                     if imported and imported[0] == 'library' and imported[1].startswith('restore_') and imported not in references:
                         await self._images.async_delete('library', imported[1].rsplit('.', 1)[0])
-            await self._store.async_save({"entries": self._entries, "hidden": sorted(self._hidden)})
         self._notify(audio_id)
 
     async def async_remove(self):
