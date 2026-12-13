@@ -13,6 +13,7 @@ from types import SimpleNamespace, ModuleType
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch, AsyncMock
 
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def load_archive():
     path = ROOT / 'custom_components/teddycloud_homeassistant/artwork_archive.py'
     nodes = [n for n in ast.parse(path.read_text()).body if isinstance(n, ast.ClassDef)]
-    ns = {'asyncio':asyncio, 'urlsplit':__import__('urllib.parse',fromlist=['urlsplit']).urlsplit,
+    ns = {'asyncio':asyncio, 'time':time, 'urlsplit':__import__('urllib.parse',fromlist=['urlsplit']).urlsplit,
           '_LOGGER':logging.getLogger(__name__), 'MAX_IMAGE_BYTES':3*1024*1024,
           'ALLOWED_TYPES':{'image/png':'.png','image/jpeg':'.jpg','image/webp':'.webp'}}
     exec(compile(ast.Module(body=nodes,type_ignores=[]), str(path), 'exec'), ns)
@@ -91,6 +92,8 @@ class TestPrivateImages(unittest.IsolatedAsyncioTestCase):
                 return function(path,*args,**kwargs)
             return call
         archive = load_archive()(self.hass,self.images)
+        archive._download = AsyncMock(return_value=None)  # Simulate unavailable remote artwork, no network in unit test.
+        self.hass.async_create_task = asyncio.create_task
         player,_,_ = test_availability.TestAvailability().make_player()
         player._archive = archive
         player._values['ContentAudioId'] = 'old'
@@ -107,6 +110,7 @@ class TestPrivateImages(unittest.IsolatedAsyncioTestCase):
             self.hass.data['teddycloud_homeassistant'] = {'images':self.images}
             player.hass = self.hass
             await player._lookup_image('123')
+            archive._download.assert_awaited_once_with('123', 'https://example.test/123.png')
             self.assertEqual(await player.async_get_media_image(),(PNG,'image/png'))
             for _ in range(10):
                 self.assertTrue(archive.lookup('123').startswith(IMAGE_PREFIX))
@@ -126,11 +130,16 @@ class TestPrivateImages(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(item['image'].startswith(IMAGE_PREFIX+'library/123.png'))
         self.assertFalse((self.root/'www').exists())
         jpg = 'data:image/jpeg;base64,'+base64.b64encode(JPG).decode()
-        await lib.async_edit('123',image_data=jpg)
+        replacement = await lib.async_edit('123',image_data=jpg)
+        ref = image_reference(replacement['image'])
+        self.assertIsNotNone(ref)
+        self.assertEqual(ref[0], 'library')
+        self.assertTrue(ref[1].endswith('.jpg'))
         self.assertIsNone(await self.images.async_read('library','123.png'))
-        self.assertEqual((await self.images.async_read('library','123.jpg'))[0],JPG)
+        self.assertEqual((await self.images.async_read(*ref))[0],JPG)
+        self.assertEqual(lib.public_entries()[0]['image'], replacement['image'])
         await lib.async_delete('123')
-        self.assertIsNone(await self.images.async_read('library','123.jpg'))
+        self.assertIsNone(await self.images.async_read(*ref))
 
     async def test_bad_names_symlinks_and_corrupt_images_are_not_served(self):
         await self.images.async_initialize()
