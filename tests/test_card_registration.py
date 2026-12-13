@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Card resources follow the installed file and migrate only our own routes."""
 import ast
 import asyncio

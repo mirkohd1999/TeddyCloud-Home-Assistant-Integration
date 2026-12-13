@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 mirkohd1999 (https://github.com/mirkohd1999)
+# SPDX-License-Identifier: GPL-2.0-only
 """Tests for TeddyCloud physical ear press payloads (no HA runtime required)."""
 import importlib.util
 from pathlib import Path
