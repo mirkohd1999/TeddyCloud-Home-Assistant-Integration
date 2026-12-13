@@ -4,6 +4,7 @@
 import json
 import asyncio
 import logging
+import re
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, urlunsplit
 from homeassistant.components.media_player import MediaPlayerEntity, MediaPlayerEntityFeature, MediaPlayerState
@@ -44,6 +45,8 @@ def resolved_picture(value, server_url):
             if host.scheme not in ('http', 'https') or not host.hostname:
                 return None
             return urlunsplit((host.scheme, host.netloc, '/' + original.path.lstrip('/'), original.query, ''))
+        if not original.hostname or original.username is not None or original.password is not None or '\\' in value:
+            return None
         if original.hostname not in ('localhost', '127.0.0.1', '::1'):
             return value
         host = urlsplit(server_url.strip().rstrip('/'))
@@ -224,7 +227,15 @@ class BoxPlayer(MediaPlayerEntity):
     def receive(self, field, payload, retained=False):
         if self._unloading:
             return
+        if isinstance(payload, (str, bytes, bytearray, memoryview)) and len(payload) > 8192:
+            return
         text = mqtt_text(payload)
+        if field == 'ContentAudioId' and text and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', text):
+            return
+        if field == 'ContentTitle' and len(text) > 200:
+            return
+        if field == 'ContentPicture' and len(text) > 2048:
+            return
         previous = self._values.get(field)
         observation = None
         # Title/picture topics carry no Audio-ID. Buffer a short fresh batch;

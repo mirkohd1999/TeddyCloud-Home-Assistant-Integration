@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Serve and register the bundled Lovelace card once per Home Assistant runtime."""
 import logging
+import asyncio
 import re
 from hashlib import sha256
 from pathlib import Path
@@ -60,6 +61,12 @@ async def async_register_card(hass):
     Never create an item before the resource storage collection has loaded:
     on some Home Assistant versions that could replace existing resources.
     """
+    lock = hass.data.setdefault('teddycloud_homeassistant_card_lock', asyncio.Lock())
+    async with lock:
+        await _async_register_card_locked(hass)
+
+
+async def _async_register_card_locked(hass):
     card_file = Path(__file__).parent / "teddycloud-homeassistant-card.js"
     build = await hass.async_add_executor_job(card_build, card_file)
     card_url = f"{CARD_URL}&build={build}"

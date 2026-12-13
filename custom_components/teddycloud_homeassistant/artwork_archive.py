@@ -36,7 +36,12 @@ class ArtworkArchive:
             return None
         if self.lookup(key):
             return self.lookup(key)
-        parts = urlsplit(url)
+        try:
+            parts = urlsplit(url)
+            if parts.username is not None or parts.password is not None:
+                return None
+        except ValueError:
+            return None
         if parts.scheme != "https" or not parts.hostname:
             return None
         # Avoid parallel duplicate downloads for multiple boxes.

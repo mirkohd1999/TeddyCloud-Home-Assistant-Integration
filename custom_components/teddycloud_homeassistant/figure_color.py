@@ -132,6 +132,9 @@ class FigureColorSensor(SensorEntity):
 
     async def async_will_remove_from_hass(self):
         self._player.on_figure_artwork_changed = None
+        self._selection = None
         if self._task:
             self._task.cancel()
+            await asyncio.gather(self._task, return_exceptions=True)
+            self._task = None
         await super().async_will_remove_from_hass()

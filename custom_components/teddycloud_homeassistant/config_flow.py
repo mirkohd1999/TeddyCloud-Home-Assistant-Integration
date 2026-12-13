@@ -40,7 +40,7 @@ def valid_catalog(value):
         for key, item in data.items():
             if not isinstance(key, str) or not isinstance(item, dict):
                 raise ValueError("Expected audio-ID => object")
-            if "duration_seconds" in item and (not isinstance(item["duration_seconds"], (int, float)) or item["duration_seconds"] <= 0):
+            if "duration_seconds" in item and (type(item["duration_seconds"]) not in (int, float) or not 0 < item["duration_seconds"] <= 86400):
                 raise ValueError("duration_seconds must be positive")
         return value or "{}"
     except (ValueError, TypeError) as err:
@@ -63,6 +63,8 @@ class TeddyCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is None:
             return self.async_show_form(step_id="discover", data_schema=vol.Schema({vol.Optional("search_prefix", default=""): str}))
         self._search_prefix = user_input.get("search_prefix", "").strip().strip("/")
+        if any(ch in self._search_prefix for ch in ("+", "#", "\x00", "|")):
+            return self.async_abort(reason="invalid_box")
         self._scan_task = self.hass.async_create_task(self._scan_mqtt())
         self._discovered = None
         return await self.async_step_scan()
@@ -92,6 +94,8 @@ class TeddyCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             # Return immediately for the first confirmed box status.
             try:
                 await asyncio.wait_for(found.wait(), timeout=25)
+                # Give other boxes time to deliver their retained status.
+                await asyncio.sleep(3)
             except asyncio.TimeoutError:
                 pass
         finally:
@@ -139,7 +143,8 @@ class TeddyCloudConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def _create_box(self, prefix, box, name, color=DEFAULT_COLOR):
         prefix, box, name = prefix.strip("/"), box.strip("/"), name.strip()
-        if not prefix or not box or not name or "/" in box:
+        if (not prefix or not box or not name or "/" in box
+                or any(ch in prefix + box for ch in ("+", "#", "\x00", "|"))):
             return self.async_abort(reason="invalid_box")
         key = f"{prefix}/{box}"
         await self.async_set_unique_id(key)
