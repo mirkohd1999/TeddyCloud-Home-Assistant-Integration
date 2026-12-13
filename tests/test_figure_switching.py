@@ -73,6 +73,31 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.lib.detected_metadata('222')['image'])
         self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
 
+    async def test_relative_cover_urls(self):
+        self.player.entry.options['teddycloud_url'] = 'http://teddy.test:8080'
+        for index, picture in enumerate(('/covers/a.png?x=1', 'covers/b.png', 'http://localhost:80/covers/c.png')):
+            await self.send(('TagValid', '-1'), ('ContentAudioId', str(800 + index)),
+                            ('ContentPicture', picture))
+            expected = ('http://teddy.test:8080/covers/a.png?x=1',
+                        'http://teddy.test:8080/covers/b.png',
+                        'http://teddy.test:8080/covers/c.png')[index]
+            self.assertEqual(self.player.media_image_url, expected)
+
+    async def test_unload_drains_all_tracked_tasks(self):
+        started = asyncio.Event()
+        async def pending():
+            started.set()
+            await asyncio.sleep(3600)
+        first = self.player._track_task(pending())
+        second = self.player._track_task(pending())
+        await started.wait()
+        await self.player.async_will_remove_from_hass()
+        self.assertTrue(first.done())
+        self.assertTrue(second.done())
+        self.assertFalse(self.player._pending_tasks)
+        self.player.receive('ContentAudioId', '999')
+        self.assertNotEqual(self.player._values.get('ContentAudioId'), '999')
+
     async def test_custom_tonie_cover_without_title(self):
         cover = 'https://example.test/cover.png'
         self.player.entry.options['fallback_cover'] = 'https://example.test/img_custom.png'
