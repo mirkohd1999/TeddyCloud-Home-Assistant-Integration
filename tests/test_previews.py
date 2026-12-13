@@ -164,20 +164,26 @@ class TestPreviews(unittest.IsolatedAsyncioTestCase):
     async def test_shared_refresh_survives_other_box_and_stops_on_last_unload(self):
         path = ROOT / 'custom_components/teddycloud_homeassistant/__init__.py'
         node = next(n for n in ast.parse(path.read_text()).body
-                    if isinstance(n, ast.FunctionDef) and n.name == '_stop_library_catalog_if_unused')
-        namespace = {}
+                    if isinstance(n, ast.AsyncFunctionDef) and n.name == '_stop_library_catalog_if_unused')
+        namespace = {'asyncio': asyncio}
         exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), 'exec'), namespace)
         cancelled = []
         catalog = object()
-        task = SimpleNamespace(cancel=lambda: cancelled.append(True))
+        async def running():
+            try:
+                await asyncio.sleep(3600)
+            finally:
+                cancelled.append(True)
+        task = asyncio.create_task(running())
+        await asyncio.sleep(0)
         data = {'online_catalog':catalog, 'library_catalog_task':task,
                 'remaining_box':SimpleNamespace(_online_catalog=catalog)}
         stop = namespace['_stop_library_catalog_if_unused']
-        stop(data)
+        await stop(data)
         self.assertEqual(cancelled, [])
         self.assertIs(data['library_catalog_task'], task)
         del data['remaining_box']
-        stop(data)
-        stop(data)
+        await stop(data)
+        await stop(data)
         self.assertEqual(cancelled, [True])
         self.assertNotIn('library_catalog_task', data)
