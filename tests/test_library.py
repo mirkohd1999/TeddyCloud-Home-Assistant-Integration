@@ -106,6 +106,26 @@ class TestLibrary(unittest.TestCase):
             self.assertEqual(len(lib.public_entries()), 3)
         asyncio.run(run())
 
+    def test_failed_image_replacement_preserves_old_file(self):
+        async def run():
+            lib = await self.load()
+            def png(fill):
+                raw = b"\x89PNG\r\n\x1a\n" + bytes([fill]) * 32 + bytes.fromhex("0000000049454e44ae426082")
+                return raw, "data:image/png;base64," + base64.b64encode(raw).decode()
+            original, first = png(1)
+            _, replacement = png(2)
+            item = await lib.async_edit("123", image_data=first)
+            old_url = item["image"]
+            old_ref = library_module.image_reference(old_url)
+            async def fail(value):
+                raise OSError("disk full")
+            lib._store.async_save = fail
+            with self.assertRaises(OSError):
+                await lib.async_edit("123", image_data=replacement)
+            self.assertEqual(lib.public_entries()[0]["image"], old_url)
+            self.assertEqual((await lib._images.async_read(*old_ref))[0], original)
+        asyncio.run(run())
+
     def test_failed_save_restores_metadata(self):
         async def run():
             lib = await self.load()

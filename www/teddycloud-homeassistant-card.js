@@ -2623,12 +2623,14 @@ class TeddyImageSigner {
 function teddySafeImageURL(value) {
   if (typeof value !== 'string' || /[\\\u0000-\u0020\u007f]/.test(value)) return '';
   if (value.startsWith('/local/') || value.startsWith('/teddycloud-homeassistant/')) {
-    if (/(?:^|\/)(?:\.{1,2}|%2e[^/]*)(?:\/|$)/i.test(value)) return '';
+    if (/(?:^|\/)(?:\.{1,2}|%2e[^/]*)(?:\/|$)/i.test(value) || /%(?:2f|5c|00|25)/i.test(value)) return '';
     return value;
   }
   if (!/^https?:\/\//i.test(value)) return '';
-  const authority = value.split('/')[2];
-  return authority && !authority.includes('@') ? value : '';
+  try {
+    const parsed = new URL(value);
+    return parsed.hostname && !parsed.username && !parsed.password && ['http:', 'https:'].includes(parsed.protocol) ? value : '';
+  } catch (_) { return ''; }
 }
 function teddyImageURL(owner, url) {
   if (!teddyPrivateImagePath(url)) return teddySafeImageURL(url);
@@ -3647,7 +3649,7 @@ class TeddyCloudTonieLibraryCard extends HTMLElement {
   }
   _image(url, className='cover') {
     const safeURL = this._safeImage(url) || TEDDY_UNKNOWN_ART;
-    return `<img class="${className}" src="${this._escape(safeURL)}" alt="${this._t("Tonie-Bild")}" loading="lazy" onerror="this.onerror=null;this.src='${TEDDY_UNKNOWN_ART}'">`;
+    return `<img class="${this._escape(className)}" src="${this._escape(safeURL)}" alt="${this._t("Tonie-Bild")}" loading="lazy" onerror="this.onerror=null;this.src='${TEDDY_UNKNOWN_ART}'">`;
   }
   async _refreshPreviews() {
     if (!this._hass || this._refreshingPreviews) return;

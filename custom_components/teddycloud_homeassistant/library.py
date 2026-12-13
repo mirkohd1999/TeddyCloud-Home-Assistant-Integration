@@ -10,6 +10,7 @@ import asyncio
 import base64
 import binascii
 from copy import deepcopy
+from uuid import uuid4
 from datetime import datetime, timezone
 import re
 
@@ -297,11 +298,16 @@ class TonieLibrary:
             if self._removed:
                 raise ValueError("Tonie-Bibliothek nicht bereit")
             uploaded_url = None
+            upload_key = None
+            previous_image = image_reference(self._entries.get(audio_id, {}).get('custom', {}).get('image'))
             if upload:
                 if self._images is None:
                     raise ValueError("Bildspeicher nicht bereit")
                 body, suffix = upload
-                uploaded_url = await self._images.async_write("library", audio_id, suffix, body)
+                upload_key = audio_id
+                if self._images.lookup("library", audio_id) or previous_image:
+                    upload_key = "restore_" + uuid4().hex
+                uploaded_url = await self._images.async_write("library", upload_key, suffix, body)
             item = self._entries.get(audio_id)
             if item is None:
                 item = {
@@ -325,7 +331,21 @@ class TonieLibrary:
             for alias in self._group_ids(audio_id):
                 if alias != audio_id:
                     self._entries[alias].setdefault("custom", {}).update(custom)
-            await self._save_locked()
+            try:
+                await self._save_locked()
+            except Exception:
+                if upload_key:
+                    await self._images.async_delete("library", upload_key)
+                raise
+            if uploaded_url and previous_image and previous_image[0] == "library":
+                references = {image_reference(record.get("image")) for entry in self._entries.values()
+                              for record in (entry, entry.get("custom", {}))}
+                old_key = previous_image[1].rsplit(".", 1)[0]
+                if previous_image not in references and (old_key == audio_id or old_key.startswith("restore_")):
+                    try:
+                        await self._images.async_delete("library", old_key)
+                    except OSError:
+                        pass  # The committed replacement remains valid.
         for alias in self._group_ids(audio_id):
             self._notify(alias)
         return self._public_entry(audio_id)
