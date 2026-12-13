@@ -17,7 +17,7 @@ permissions:
 jobs:
   browser-checks:
     name: Mobile and desktop backup controls
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +34,7 @@ jobs:
 
   hacs:
     name: HACS validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Validate for HACS
@@ -44,7 +44,7 @@ jobs:
 
   hassfest:
     name: Home Assistant hassfest
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Validate Home Assistant manifest and integration
@@ -52,7 +52,7 @@ jobs:
 
   package-checks:
     name: Syntax and packaging checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -120,7 +120,7 @@ jobs:
   repeated-regression:
     name: Regression batch ${{ matrix.batch }}
     if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072' || github.head_ref == 'fix/dashboard-layout-v073')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       max-parallel: 5
@@ -148,5 +148,6 @@ jobs:
             cmp custom_components/teddycloud_homeassistant/teddycloud-homeassistant-card.js www/teddycloud-homeassistant-card.js
             for test in tests/test_*.cjs; do node "$test"; done
             python3 tests/browser_backup.py
+            python3 tests/browser_design.py
             echo "Completed batch ${{ matrix.batch }} attempt $attempt"
           done
