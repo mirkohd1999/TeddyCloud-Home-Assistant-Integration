@@ -31,7 +31,15 @@ class ToniePresentSensor(BinarySensorEntity):
 
     @property
     def is_on(self):
-        return False if self._expired else self._player.figure_present
+        return self._player.figure_present
+
+    @property
+    def available(self):
+        return self._player.available
+
+    @property
+    def extra_state_attributes(self):
+        return {'estimated_playback_ended': self._expired}
 
     @callback
     def _refresh(self):

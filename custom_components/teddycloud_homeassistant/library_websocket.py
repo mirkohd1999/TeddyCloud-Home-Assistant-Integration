@@ -144,17 +144,42 @@ def ws_library_subscribe(hass, connection, msg):
         connection.send_error(msg["id"], "not_ready", "Tonie-Bibliothek nicht bereit")
         return
 
+    import asyncio
+    pending = None
+    last_payload = None
+    closed = False
+
+    @callback
+    def flush():
+        nonlocal pending, last_payload
+        pending = None
+        if closed:
+            return
+        payload = library_payload(hass, library)
+        if payload != last_payload:
+            last_payload = payload
+            connection.send_message(websocket_api.event_message(msg["id"], payload))
+
     @callback
     def updated(_audio_id):
-        connection.send_message(websocket_api.event_message(
-            msg["id"], library_payload(hass, library)
-        ))
+        nonlocal pending
+        if not closed and pending is None:
+            pending = asyncio.get_running_loop().call_later(0.1, flush)
 
-    connection.subscriptions[msg["id"]] = async_dispatcher_connect(
-        hass, SIGNAL_CHANGED, updated
-    )
+    unsubscribe = async_dispatcher_connect(hass, SIGNAL_CHANGED, updated)
+
+    @callback
+    def cleanup():
+        nonlocal closed, pending
+        closed = True
+        unsubscribe()
+        if pending is not None:
+            pending.cancel()
+            pending = None
+
+    connection.subscriptions[msg["id"]] = cleanup
     connection.send_result(msg["id"])
-    updated(None)
+    flush()
 
 
 @callback
