@@ -31,6 +31,17 @@ jobs:
         run: |
           python3 tests/browser_backup.py
           python3 tests/browser_design.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-card-browser-screenshots
+          path: |
+            design-*.png
+            library-*.png
+            player-*.png
+            room-*.png
+            editor-*.png
+            backup-*.png
 
   hacs:
     name: HACS validation

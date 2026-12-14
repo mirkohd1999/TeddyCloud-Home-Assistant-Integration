@@ -43,6 +43,25 @@ async def run():
                 assert await page.locator('input[data-control=speaker_entity]').evaluate("(e)=>e.style.getPropertyValue('--tc-color')") == '#e53935'
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 await page.screenshot(path=f'design-{width}-{dark}.png',full_page=True)
+                if width == 768:
+                    await page.locator('teddycloud-tonie-library-card').screenshot(path=f'library-{dark}.png')
+                    for mode in ('all','player','settings','compact','artwork','status','tiles','custom'):
+                        await page.evaluate("""mode => {
+                          const card=document.querySelector('teddycloud-homeassistant-card');
+                          card.setConfig({entity:'media_player.test',mode,sections:['artwork','title','playback','charger','volume','speaker','headphone','led'],layout:'grid'});
+                        }""",mode)
+                        await page.locator('teddycloud-homeassistant-card').screenshot(path=f'player-{mode}-{dark}.png')
+                    await page.evaluate("""() => {
+                      const player=document.querySelector('teddycloud-homeassistant-card');
+                      const room=document.createElement('teddycloud-room-light-card');
+                      room.setConfig({entity:'media_player.test'});room.hass=player._hass;
+                      document.body.append(room);
+                      const editor=document.createElement('teddycloud-homeassistant-card-editor');
+                      editor.setConfig({entity:'media_player.test',mode:'custom'});editor.hass=player._hass;
+                      document.body.append(editor);
+                    }""")
+                    await page.locator('teddycloud-room-light-card').screenshot(path=f'room-{dark}.png')
+                    await page.locator('teddycloud-homeassistant-card-editor').screenshot(path=f'editor-{dark}.png')
                 assert not errors, errors
                 await page.close()
         await browser.close()
