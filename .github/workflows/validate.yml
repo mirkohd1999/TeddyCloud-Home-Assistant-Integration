@@ -119,7 +119,7 @@ jobs:
 
   repeated-regression:
     name: Regression batch ${{ matrix.batch }}
-    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072' || github.head_ref == 'fix/dashboard-layout-v073')
+    if: github.event_name == 'pull_request' && (github.head_ref == 'fix/reload-cover-translations' || github.head_ref == 'feature/dashboard-redesign-v072' || github.head_ref == 'fix/dashboard-layout-v073' || github.head_ref == 'fix/preserve-known-tonie-metadata')
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

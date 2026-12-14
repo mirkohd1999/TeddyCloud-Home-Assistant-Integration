@@ -13,6 +13,7 @@ from copy import deepcopy
 from uuid import uuid4
 from datetime import datetime, timezone
 import re
+from urllib.parse import urlsplit
 
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -41,6 +42,25 @@ def is_system_sound_entry(item):
     """
     title = item.get("title")
     return isinstance(title, str) and bool(SYSTEM_SOUND_TITLE_RE.match(title.strip()))
+
+
+def known_title(value):
+    """Exclude machine-generated unknown labels from detected metadata."""
+    return isinstance(value, str) and value.strip().casefold() not in {
+        "", "unknown", "unknown tonie", "unbekannt", "unbekannter tonie",
+    }
+
+
+def known_image(value):
+    """Placeholder artwork must not mask real metadata."""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        return urlsplit(value).path.rsplit("/", 1)[-1].casefold() not in {
+            "img_unknown.png", "unknown-tonie.png",
+        }
+    except ValueError:
+        return False
 
 
 def valid_audio_id(value):
@@ -160,7 +180,7 @@ class TonieLibrary:
         candidates = [audio_id, *self._group_ids(audio_id)]
         return {
             field: next((self._entries.get(key, {}).get(field) for key in candidates
-                         if self._entries.get(key, {}).get(field)), None)
+                         if (known_title if field == "title" else known_image if field == "image" else bool)(self._entries.get(key, {}).get(field))), None)
             for field in ("title", "image", "duration_seconds")
         }
 
@@ -168,19 +188,21 @@ class TonieLibrary:
         """Return the source of the detected image, including linked aliases."""
         for key in [audio_id, *self._group_ids(audio_id)]:
             item = self._entries.get(key, {})
-            if item.get('image'):
+            if known_image(item.get('image')):
                 return 'online_catalog' if item.get('metadata_source') == 'catalog' else 'teddycloud_cover'
         return None
 
     async def async_mqtt_metadata(self, audio_id, title=None, image=None, is_current=None, fresh_placement=False):
         """Fill missing fields; refresh covers only on a fresh matching placement."""
+        title = title if known_title(title) else None
+        image = image if known_image(image) else None
         async with self._lock:
             if self._removed or (is_current is not None and not is_current()):
                 return
             item = self._entries.get(audio_id)
-            if item is None or item.get('metadata_source') == 'catalog' or (not title and not image):
+            if item is None or (not title and not image):
                 return
-            if title and item.get('title') and item['title'] != title:
+            if title and known_title(item.get('title')) and item['title'] != title:
                 return
             aliases = set(self._group_ids(audio_id))
             # Replays of another figure's title/image must not create lookalikes.
@@ -189,13 +211,19 @@ class TonieLibrary:
                     continue
                 same_title = bool(title and other.get('title') == title)
                 same_image = bool(image and other.get('image') == image)
-                if (same_title and (not image or same_image or not other.get('image'))
-                        or same_image and (not title or same_title or not other.get('title'))):
+                # A matching single field is not identity. Reject a complete
+                # replay of another figure, but allow a confirmed current title
+                # to acquire its own cover even if the cover is shared.
+                if same_title and same_image and not known_title(item.get('title')):
+                    return
+                if same_image and not title and not known_title(item.get('title')):
+                    return
+                if same_title and not image and not known_title(item.get('title')):
                     return
             dirty = False
             for key, value in (('title', title), ('image', image)):
                 confirmed_update = (key == 'image' and fresh_placement and (title == item.get('title') or (not title and not item.get('title'))))
-                if value and value != item.get(key) and (not item.get(key) or confirmed_update):
+                if value and value != item.get(key) and (not (known_title if key == 'title' else known_image)(item.get(key)) or (confirmed_update and item.get('metadata_source') != 'catalog')):
                     item[key] = value
                     dirty = True
             if dirty:
@@ -210,6 +238,8 @@ class TonieLibrary:
         """Collect on a NEW placement; ordinary status replays don't resurrect deletions."""
         if not valid_audio_id(audio_id):
             return
+        title = title if known_title(title) else None
+        image = image if known_image(image) else None
         async with self._lock:
             if self._removed:
                 return
@@ -229,9 +259,9 @@ class TonieLibrary:
                        "first_seen": datetime.now(timezone.utc).isoformat(), "custom": {}}
                 self._entries[audio_id] = old
             else:
-                if title and not old.get("title"):
+                if title and not known_title(old.get("title")):
                     old["title"] = title
-                if image and not old.get("image"):
+                if image and not known_image(old.get("image")):
                     old["image"] = image
                 if duration and not old.get("duration_seconds"):
                     old["duration_seconds"] = duration
@@ -259,8 +289,11 @@ class TonieLibrary:
             item = self._entries.get(audio_id)
             if item is None:
                 return
-            dirty = item.get('metadata_source') != 'catalog'
-            item['metadata_source'] = 'catalog'
+            title = title if known_title(title) else None
+            image = image if known_image(image) else None
+            dirty = bool(title or image) and item.get('metadata_source') != 'catalog'
+            if title or image:
+                item['metadata_source'] = 'catalog'
             if preview_supported and item.get('preview_url') != preview_url:
                 item['preview_url'] = preview_url
                 dirty = True
@@ -361,8 +394,8 @@ class TonieLibrary:
         custom = entry.get("custom", {})
         return {
             "audio_id": audio_id,
-            "title": custom.get("title") or entry.get("title") or f"Tonie {audio_id}",
-            "image": custom.get("image") or entry.get("image") or "",
+            "title": custom.get("title") or (entry.get("title") if known_title(entry.get("title")) else None) or f"Tonie {audio_id}",
+            "image": custom.get("image") or (entry.get("image") if known_image(entry.get("image")) else ""),
             "duration_seconds": custom.get("duration_seconds") or entry.get("duration_seconds"),
             "preview_url": entry.get("preview_url"),
             "first_seen": entry.get("first_seen"),
@@ -438,7 +471,7 @@ class TonieLibrary:
             custom = {}
             for key in visible:
                 other = self._public_entry(key)
-                if not self._entries[visible[0]].get("title") and self._entries[key].get("title"):
+                if not known_title(self._entries[visible[0]].get("title")) and known_title(self._entries[key].get("title")):
                     item["title"] = self._entries[key]["title"]
                 for field in ("image", "duration_seconds", "preview_url"):
                     if not item.get(field) and other.get(field):
