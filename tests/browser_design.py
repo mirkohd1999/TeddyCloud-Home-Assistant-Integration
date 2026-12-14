@@ -35,6 +35,10 @@ async def run():
                 assert await page.locator('.icon-actions [data-action=delete]').count() == 2
                 assert await page.locator('.icon-actions [data-action=preview]').count() == 1
                 assert await page.locator('.icon-actions').first.evaluate("(e)=>getComputedStyle(e).borderTopWidth") == '1px'
+                assert await page.locator('.icon-actions').first.evaluate("(e)=>getComputedStyle(e).borderRadius") == '0px'
+                assert await page.locator('.tonie-body').first.evaluate("(e)=>getComputedStyle(e).borderRadius") == '0px'
+                assert await page.locator('.tonie').first.evaluate("(e)=>getComputedStyle(e).borderRadius") == '12px'
+                assert await page.locator('.icon-actions').first.evaluate("(e)=>new Set([...e.querySelectorAll('button')].map(b=>Math.round(b.getBoundingClientRect().top))).size") == 1
                 assert await page.locator('.icon-actions button').first.evaluate("(e)=>getComputedStyle(e).fontSize") == '0px'
                 assert await page.locator('input[data-control=speaker_entity]').evaluate("(e)=>e.style.getPropertyValue('--tc-color')") == '#e53935'
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth')
