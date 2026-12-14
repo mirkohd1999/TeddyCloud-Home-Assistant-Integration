@@ -29,6 +29,23 @@ def mqtt_text(payload):
     return str(payload).strip()
 
 
+def usable_title(value):
+    return isinstance(value, str) and value.strip().casefold() not in {
+        "", "unknown", "unknown tonie", "unbekannt", "unbekannter tonie",
+    }
+
+
+def usable_picture(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        return urlsplit(value).path.rsplit("/", 1)[-1].casefold() not in {
+            "img_unknown.png", "unknown-tonie.png",
+        }
+    except ValueError:
+        return False
+
+
 def resolved_picture(value, server_url):
     """Replace TeddyCloud's container-local `localhost` with a LAN-reachable host."""
     value = mqtt_text(value) if value is not None else ''
@@ -266,7 +283,14 @@ class BoxPlayer(MediaPlayerEntity):
         # never assign these directly to the previously active library entry.
         if field in ('ContentTitle', 'ContentPicture'):
             self.note_message(retained)
-            if not retained and text:
+            if retained:
+                # Retained MQTT topics are independent and have no audio ID.
+                # Reuse durable ID-linked metadata rather than relabelling a
+                # different figure from a stale replay.
+                if self._library and self._values.get('ContentAudioId'):
+                    self._refresh_availability()
+                return
+            if text and (usable_title(text) if field == 'ContentTitle' else usable_picture(text)):
                 now = self._availability.clock()
                 if self._pending_metadata_at is None or now - self._pending_metadata_at > 2:
                     self._pending_metadata = {}
@@ -350,7 +374,7 @@ class BoxPlayer(MediaPlayerEntity):
         if self._library:
             @callback
             def library_changed(audio_id):
-                if audio_id is None or self._values.get('ContentAudioId') == audio_id:
+                if audio_id is None or self._values.get('ContentAudioId') == audio_id or self._values.get('ContentAudioId') in self._library._group_ids(audio_id):
                     self._refresh_availability()
 
             self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_CHANGED, library_changed))
@@ -452,7 +476,17 @@ class BoxPlayer(MediaPlayerEntity):
 
     def _known_media_title(self):
         library_title = self._library.custom_metadata(self._values.get('ContentAudioId')) if self._library else {}
-        return library_title.get('title') or self._metadata().get('title') or ((self._online_result or {}).get('catalog_title') if self._online_audio_id == self._values.get('ContentAudioId') else None) or (self._library.detected_metadata(self._values.get('ContentAudioId')).get('title') if self._library else None) or self._values.get('ContentTitle')
+        detected = self._library.detected_metadata(self._values.get('ContentAudioId')) if self._library else {}
+        # Explicit user titles are authoritative, even if they happen to
+        # equal the translated fallback label. Filter only automatic sources.
+        manual_title = library_title.get('title') or self._metadata().get('title')
+        if isinstance(manual_title, str) and manual_title.strip():
+            return manual_title
+        candidates = (
+            detected.get('title'),
+            (self._online_result or {}).get('catalog_title') if self._online_audio_id == self._values.get('ContentAudioId') else None,
+        )
+        return next((value for value in candidates if usable_title(value)), None) or self._values.get('ContentTitle') or None
 
     @property
     def media_title(self):
@@ -514,7 +548,7 @@ class BoxPlayer(MediaPlayerEntity):
         images = getattr(self._archive, 'images', None)
         manual = self._library.custom_metadata(audio_id) if self._library else {}
         valid = resolved_picture(manual.get('image'), server_url)
-        if valid:
+        if usable_picture(valid):
             return (images.private_url(valid) if images else valid), 'manual_figure'
         custom = self._metadata()
         detected = self._library.detected_metadata(audio_id) if self._library else {}
@@ -533,13 +567,12 @@ class BoxPlayer(MediaPlayerEntity):
         for url, candidate_source in candidates:
             if url:
                 result = resolved_picture(url, server_url)
-                if result:
+                if usable_picture(result):
                     source = candidate_source
                     break
+                result = None
         if self.figure_present and (
-            (result and urlsplit(result).path.endswith("/img_unknown.png"))
-            or (not result and (self._known_media_title() or "").strip().casefold()
-                in {"", "unknown", "unbekannt", "unbekannter tonie"})
+            not result and not usable_title(self._known_media_title())
         ):
             return "/teddycloud-homeassistant/unknown-tonie.png", 'fallback'
         return (images.private_url(result) if images else result), (source if result else 'fallback')

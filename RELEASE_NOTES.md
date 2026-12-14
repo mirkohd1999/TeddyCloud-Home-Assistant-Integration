@@ -1,10 +1,12 @@
-# v0.7.2
+# v0.7.3
 
-- Korrigierter Kartenaufbau mit kompakten Statuskacheln und neutralen Hintergründen.
-- Bibliothek mit kompakten Symbolaktionen und zusammengefassten Informationen.
-- Boxabhängige Reglerfarben, vorhandene Bilder und Bibliotheksfunktionen bleiben erhalten.
+## Verbesserungen und Fehlerbehebungen
 
-Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
+- Gespeicherte Tonie-Titel und Cover werden vor unbekannten Platzhalterdaten geschützt.
+- Verbesserte Zuordnung bereits bekannter Tonies und Priorisierung benutzerdefinierter Metadaten.
+- Einheitliches Kartendesign mit neutralen Hintergründen, dezenten Rundungen und integrierten Symbolaktionen in der Bibliothek.
+- Überarbeitete Toniebox-Karten, Raumlicht-Karte, Karteneditor und Bibliotheksformulare.
+- Bestehende Kartenkonfigurationen, Originalbilder, Bibliotheksdaten und alle 14 Sprachen bleiben erhalten.
+- Automatische Aktualisierung der Dashboard-Ressourcen im Storage-Modus.
 
-- Automatische Migration alter Ressourcen und Entfernung doppelter TeddyCloud-Ressourcen im Storage-Modus.
-- Bei einer bereits installierten früheren Ausgabe von 0.7.2 in HACS erneut herunterladen, Home Assistant neu starten und das Dashboard neu laden.
+**Hinweis:** Nach dem Update Home Assistant neu starten und das Dashboard neu laden.

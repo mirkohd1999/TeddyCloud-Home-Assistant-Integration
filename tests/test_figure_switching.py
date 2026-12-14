@@ -325,6 +325,42 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         await self.settle()
         self.assertEqual(reloaded._entries['111']['times_seen'],before+1)
 
+    async def test_explicit_unknown_label_is_not_automatic_fallback(self):
+        await self.rocky()
+        await self.lib.async_edit('111', title='Unbekannter Tonie')
+        self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+        self.assertFalse(self.player.extra_state_attributes['media_title_is_fallback'])
+        await self.send(('ContentTitle', 'Unknown Tonie'))
+        self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+        self.assertFalse(self.player.extra_state_attributes['media_title_is_fallback'])
+
+    async def test_known_metadata_survives_unknown_catalog_and_mqtt(self):
+        await self.rocky()
+        self.catalog['111'] = {'catalog_title': 'Unbekannter Tonie',
+                               'figure': 'https://example.test/img_unknown.png'}
+        await self.send(('TagValid', '-1'), ('ContentAudioId', '111'),
+                        ('ContentTitle', 'Unknown Tonie'),
+                        ('ContentPicture', 'https://example.test/img_unknown.png'))
+        self.assertEqual(self.player.media_title, 'Rocky')
+        self.assertEqual(self.player.media_image_url, 'https://example.test/rocky.png')
+        self.assertEqual(self.titles()['111'], 'Rocky')
+
+    async def test_placeholder_catalog_does_not_block_custom_cover(self):
+        self.catalog['222'] = {'catalog_title': 'Unknown',
+                               'figure': 'https://example.test/img_unknown.png'}
+        await self.send(('ContentAudioId', '222'), ('ContentTitle', 'Custom Story'),
+                        ('ContentPicture', 'https://example.test/custom.png'))
+        self.assertEqual(self.player.media_title, 'Custom Story')
+        self.assertEqual(self.player.media_image_url, 'https://example.test/custom.png')
+
+    async def test_shared_cover_with_confirmed_current_title(self):
+        await self.rocky()
+        await self.send(('TagValid', '-1'), ('ContentAudioId', '222'),
+                        ('ContentTitle', 'Other story'))
+        await self.send(('ContentPicture', 'https://example.test/rocky.png'))
+        self.assertEqual(self.player.media_title, 'Other story')
+        self.assertEqual(self.player.media_image_url, 'https://example.test/rocky.png')
+
     async def test_failed_observation_does_not_block_future_figure(self):
         real=self.lib.async_seen
         async def seen(box,aid,**kwargs):
