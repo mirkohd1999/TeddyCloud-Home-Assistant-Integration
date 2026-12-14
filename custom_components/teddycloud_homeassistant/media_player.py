@@ -477,13 +477,16 @@ class BoxPlayer(MediaPlayerEntity):
     def _known_media_title(self):
         library_title = self._library.custom_metadata(self._values.get('ContentAudioId')) if self._library else {}
         detected = self._library.detected_metadata(self._values.get('ContentAudioId')) if self._library else {}
+        # Explicit user titles are authoritative, even if they happen to
+        # equal the translated fallback label. Filter only automatic sources.
+        manual_title = library_title.get('title') or self._metadata().get('title')
+        if isinstance(manual_title, str) and manual_title.strip():
+            return manual_title
         candidates = (
-            library_title.get('title'), self._metadata().get('title'),
             detected.get('title'),
             (self._online_result or {}).get('catalog_title') if self._online_audio_id == self._values.get('ContentAudioId') else None,
-            self._values.get('ContentTitle'),
         )
-        return next((value for value in candidates if usable_title(value)), None)
+        return next((value for value in candidates if usable_title(value)), None) or self._values.get('ContentTitle') or None
 
     @property
     def media_title(self):

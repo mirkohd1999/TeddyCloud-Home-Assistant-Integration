@@ -325,6 +325,15 @@ class TestFigureSwitching(unittest.IsolatedAsyncioTestCase):
         await self.settle()
         self.assertEqual(reloaded._entries['111']['times_seen'],before+1)
 
+    async def test_explicit_unknown_label_is_not_automatic_fallback(self):
+        await self.rocky()
+        await self.lib.async_edit('111', title='Unbekannter Tonie')
+        self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+        self.assertFalse(self.player.extra_state_attributes['media_title_is_fallback'])
+        await self.send(('ContentTitle', 'Unknown Tonie'))
+        self.assertEqual(self.player.media_title, 'Unbekannter Tonie')
+        self.assertFalse(self.player.extra_state_attributes['media_title_is_fallback'])
+
     async def test_known_metadata_survives_unknown_catalog_and_mqtt(self):
         await self.rocky()
         self.catalog['111'] = {'catalog_title': 'Unbekannter Tonie',
