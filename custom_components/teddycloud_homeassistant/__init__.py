@@ -17,6 +17,7 @@ from .image_view import register_image_view
 from .library_websocket import register_library_websockets
 from .room_light import RoomLightController
 from .backup_view import register_backup_view
+from .dashboard_panel import get_dashboard_controller, register_dashboard_websocket
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +42,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     register_image_view(hass)
     register_backup_view(hass)
     register_library_websockets(hass)
+    register_dashboard_websocket(hass)
     from .media_player import BoxPlayer
     catalog = data.setdefault("online_catalog", OnlineCatalog(hass))
     if "library_catalog_task" not in data or data["library_catalog_task"].done():
@@ -76,6 +78,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     player._room_light_controller.async_start()
     player.async_write_ha_state()
     entry.async_on_unload(entry.add_update_listener(_update_options))
+    try:
+        await get_dashboard_controller(hass).async_entry_added(entry.entry_id)
+    except Exception:
+        _LOGGER.exception("TeddyCloud Beta dashboard could not be initialized")
     return True
 
 async def _refresh_library_catalog(library, catalog):
@@ -118,6 +124,10 @@ async def async_unload_entry(hass, entry):
             await asyncio.gather(*tasks, return_exceptions=True)
         hass.data[DOMAIN].pop(entry.entry_id, None)
         await _stop_library_catalog_if_unused(hass.data[DOMAIN])
+        try:
+            await get_dashboard_controller(hass).async_entry_removed(entry.entry_id)
+        except Exception:
+            _LOGGER.exception("TeddyCloud Beta dashboard could not be unloaded")
     return unloaded
 
 

@@ -9,7 +9,8 @@
     "mqtt",
     "frontend",
     "http",
-    "lovelace"
+    "lovelace",
+    "panel_custom"
   ],
   "documentation": "https://github.com/mirkohd1999/TeddyCloud-Home-Assistant-Integration",
   "integration_type": "hub",

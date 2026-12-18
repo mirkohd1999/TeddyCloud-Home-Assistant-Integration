@@ -61,7 +61,8 @@
         "title": "Options TeddyCloud",
         "menu_options": {
           "settings": "Paramètres de la Toniebox et de l’éclairage",
-          "connection": "Vérifier la connexion"
+          "connection": "Vérifier la connexion",
+          "dashboard": "Tableau de bord (bêta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Vérification de la connexion",
         "description": "**MQTT :** {mqtt}\n\n**Box :** {box} · Dernier message récent il y a {box_age} s\n\n**Catalogue :** {catalog} · Dernier téléchargement réussi il y a {catalog_age} s\n\n**Image actuelle :** {image}\n\n✓ Disponible · ✕ Indisponible · ? État non confirmé / image externe non vérifiée\n\nSi MQTT est indisponible, vérifiez l’intégration MQTT. Si MQTT est connecté mais que l’état de la box n’est pas récent, réveillez-la ou posez une figurine. Une box en veille n’est pas une erreur du broker. En cas de problème de catalogue, vérifiez Internet. Ce contrôle lit les états et images en cache sans réveiller ni commander la box. Les informations détaillées anonymisées sont disponibles via Télécharger les diagnostics."
+      },
+      "dashboard": {
+        "title": "Tableau de bord (bêta)",
+        "description": "Le tableau de bord expérimental est désactivé par défaut. Ce réglage concerne toutes les Toniebox. Seuls les administrateurs peuvent ouvrir les réglages de la Toniebox et de la lumière.",
+        "data": {
+          "enabled": "Activer le tableau de bord bêta",
+          "visibility": "Visibilité"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Catalogue JSON invalide"
+      "invalid_catalog": "Catalogue JSON invalide",
+      "dashboard_error": "Impossible de configurer le tableau de bord bêta."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Administrateurs uniquement",
+        "all": "Administrateurs et utilisateurs"
+      }
     }
   }
 }

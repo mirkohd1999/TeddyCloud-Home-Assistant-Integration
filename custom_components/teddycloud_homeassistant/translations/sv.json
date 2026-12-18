@@ -61,7 +61,8 @@
         "title": "TeddyCloud-inställningar",
         "menu_options": {
           "settings": "Inställningar för Toniebox och belysning",
-          "connection": "Kontrollera anslutning"
+          "connection": "Kontrollera anslutning",
+          "dashboard": "Instrumentpanel (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Anslutningskontroll",
         "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Senaste färska meddelande för {box_age} s sedan\n\n**Katalog:** {catalog} · Senaste lyckade hämtning för {catalog_age} s sedan\n\n**Aktuell bild:** {image}\n\n✓ Tillgänglig · ✕ Otillgänglig · ? Obekräftad status / extern bild ej kontrollerad\n\nKontrollera MQTT-integrationen om MQTT är otillgängligt. Om MQTT är anslutet men boxen saknar färsk status, väck boxen eller ställ en figur på den. En sovande box är inte ett brokerfel. Kontrollera internet vid katalogproblem. Kontrollen läser status och sparade bilder; den väcker eller styr inte boxen. Detaljer utan känsliga uppgifter finns under Hämta diagnostik."
+      },
+      "dashboard": {
+        "title": "Instrumentpanel (beta)",
+        "description": "Den experimentella instrumentpanelen är inaktiverad som standard. Inställningen gäller alla Tonieboxar. Endast administratörer kan öppna inställningarna för Toniebox och belysning.",
+        "data": {
+          "enabled": "Aktivera betainstrumentpanel",
+          "visibility": "Synlighet"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Ogiltig JSON-katalog"
+      "invalid_catalog": "Ogiltig JSON-katalog",
+      "dashboard_error": "Betainstrumentpanelen kunde inte konfigureras."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Endast administratörer",
+        "all": "Administratörer och användare"
+      }
     }
   }
 }

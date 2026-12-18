@@ -61,7 +61,8 @@
         "title": "TeddyCloud options",
         "menu_options": {
           "settings": "Toniebox and light settings",
-          "connection": "Check connection"
+          "connection": "Check connection",
+          "dashboard": "Dashboard (Beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Connection check",
         "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Last fresh message: {box_age} s ago\n\n**Catalog:** {catalog} · Last successful download: {catalog_age} s ago\n\n**Current image:** {image}\n\n✓ Available · ✕ Unavailable · ? No confirmed status / external image not checked\n\nIf MQTT is unavailable, check the MQTT integration. If MQTT is connected but the box has no fresh status, wake the box or place a figurine. A sleeping box is not a broker error. For catalog problems, check Internet access. This check reads current status and cached images; it does not wake or control the box. Detailed, redacted information is available via Download diagnostics."
+      },
+      "dashboard": {
+        "title": "Dashboard (Beta)",
+        "description": "The experimental dashboard is disabled by default. This setting applies to all Tonieboxes. Only administrators can open Toniebox and room light settings in the dashboard.",
+        "data": {
+          "enabled": "Enable Beta dashboard",
+          "visibility": "Visibility"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Invalid JSON catalog"
+      "invalid_catalog": "Invalid JSON catalog",
+      "dashboard_error": "The Beta dashboard could not be configured."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Administrators only",
+        "all": "Administrators and users"
+      }
     }
   }
 }

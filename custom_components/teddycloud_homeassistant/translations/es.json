@@ -61,7 +61,8 @@
         "title": "Opciones de TeddyCloud",
         "menu_options": {
           "settings": "Ajustes de Toniebox e iluminación",
-          "connection": "Comprobar conexión"
+          "connection": "Comprobar conexión",
+          "dashboard": "Panel (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Comprobación de conexión",
         "description": "**MQTT:** {mqtt}\n\n**Caja:** {box} · Último mensaje reciente hace {box_age} s\n\n**Catálogo:** {catalog} · Última descarga correcta hace {catalog_age} s\n\n**Imagen actual:** {image}\n\n✓ Disponible · ✕ No disponible · ? Estado sin confirmar / imagen externa no comprobada\n\nSi MQTT no está disponible, comprueba su integración. Si MQTT está conectado pero no hay estado reciente, activa la caja o coloca una figura. Una caja en reposo no es un error del bróker. Si hay problemas de catálogo, comprueba Internet. Esta comprobación lee estados e imágenes en caché; no activa ni controla la caja. Puedes descargar información detallada sin datos sensibles mediante Descargar diagnóstico."
+      },
+      "dashboard": {
+        "title": "Panel (beta)",
+        "description": "El panel experimental está desactivado de forma predeterminada. Se aplica a todas las Toniebox. Solo los administradores pueden abrir los ajustes de la Toniebox y de la luz.",
+        "data": {
+          "enabled": "Activar el panel beta",
+          "visibility": "Visibilidad"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Catálogo JSON no válido"
+      "invalid_catalog": "Catálogo JSON no válido",
+      "dashboard_error": "No se pudo configurar el panel beta."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Solo administradores",
+        "all": "Administradores y usuarios"
+      }
     }
   }
 }

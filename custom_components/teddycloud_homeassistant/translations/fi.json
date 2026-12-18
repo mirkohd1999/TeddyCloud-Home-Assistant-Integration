@@ -61,7 +61,8 @@
         "title": "TeddyCloud-asetukset",
         "menu_options": {
           "settings": "Tonieboxin ja valaistuksen asetukset",
-          "connection": "Tarkista yhteys"
+          "connection": "Tarkista yhteys",
+          "dashboard": "Kojelauta (beeta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Yhteyden tarkistus",
         "description": "**MQTT:** {mqtt}\n\n**Laite:** {box} · Viimeisin tuore viesti {box_age} s sitten\n\n**Luettelo:** {catalog} · Viimeisin onnistunut lataus {catalog_age} s sitten\n\n**Nykyinen kuva:** {image}\n\n✓ Käytettävissä · ✕ Ei käytettävissä · ? Vahvistamaton tila / ulkoista kuvaa ei tarkistettu\n\nTarkista MQTT-integraatio, jos MQTT ei ole käytettävissä. Jos MQTT on yhdistetty mutta laitteelta ei ole tuoretta tilatietoa, herätä laite tai aseta hahmo. Lepotilassa oleva laite ei tarkoita välittäjän virhettä. Tarkista internetyhteys luettelo-ongelmissa. Tarkistus lukee tilat ja tallennetut kuvat; se ei herätä eikä ohjaa laitetta. Tarkat tiedot ilman arkaluonteisia tietoja ovat saatavilla kohdasta Lataa diagnostiikka."
+      },
+      "dashboard": {
+        "title": "Kojelauta (beeta)",
+        "description": "Kokeellinen kojelauta on oletuksena pois käytöstä. Asetus koskee kaikkia Tonieboxeja. Vain ylläpitäjät voivat avata Tonieboxin ja valaistuksen asetukset.",
+        "data": {
+          "enabled": "Ota beetakojelauta käyttöön",
+          "visibility": "Näkyvyys"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Virheellinen JSON-luettelo"
+      "invalid_catalog": "Virheellinen JSON-luettelo",
+      "dashboard_error": "Beetakojelautaa ei voitu määrittää."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Vain ylläpitäjät",
+        "all": "Ylläpitäjät ja käyttäjät"
+      }
     }
   }
 }

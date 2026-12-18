@@ -61,7 +61,8 @@
         "title": "TeddyCloud seçenekleri",
         "menu_options": {
           "settings": "Toniebox ve aydınlatma ayarları",
-          "connection": "Bağlantıyı kontrol et"
+          "connection": "Bağlantıyı kontrol et",
+          "dashboard": "Pano (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Bağlantı kontrolü",
         "description": "**MQTT:** {mqtt}\n\n**Kutu:** {box} · Son güncel mesaj {box_age} sn önce\n\n**Katalog:** {catalog} · Son başarılı indirme {catalog_age} sn önce\n\n**Mevcut görsel:** {image}\n\n✓ Kullanılabilir · ✕ Kullanılamıyor · ? Doğrulanmamış durum / harici görsel kontrol edilmedi\n\nMQTT kullanılamıyorsa MQTT entegrasyonunu kontrol edin. MQTT bağlı ancak kutunun güncel durumu yoksa kutuyu uyandırın veya bir figür yerleştirin. Uyuyan kutu broker hatası değildir. Katalog sorunlarında internet erişimini kontrol edin. Bu kontrol durumları ve önbellekteki görselleri okur; kutuyu uyandırmaz veya kontrol etmez. Hassas bilgi içermeyen ayrıntılar Tanılama verilerini indir seçeneğinde bulunur."
+      },
+      "dashboard": {
+        "title": "Pano (beta)",
+        "description": "Deneysel pano varsayılan olarak devre dışıdır. Ayar tüm Toniebox cihazları için geçerlidir. Toniebox ve ışık ayarlarını yalnızca yöneticiler açabilir.",
+        "data": {
+          "enabled": "Beta panoyu etkinleştir",
+          "visibility": "Görünürlük"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Geçersiz JSON kataloğu"
+      "invalid_catalog": "Geçersiz JSON kataloğu",
+      "dashboard_error": "Beta pano yapılandırılamadı."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Yalnızca yöneticiler",
+        "all": "Yöneticiler ve kullanıcılar"
+      }
     }
   }
 }

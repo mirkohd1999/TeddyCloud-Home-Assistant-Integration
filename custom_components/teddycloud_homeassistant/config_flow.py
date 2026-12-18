@@ -4,12 +4,16 @@
 import json
 import asyncio
 import re
+import logging
 from homeassistant.components import mqtt
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 from .health import async_connection_report
+from .dashboard_panel import get_dashboard_controller, DEFAULT_SETTINGS, VISIBILITIES
+
+_LOGGER = logging.getLogger(__name__)
 from .const import (
     DOMAIN, CONF_PREFIX, CONF_BOX_ID, CONF_BOX_NAME, CONF_BOX_COLOR,
     CONF_CATALOG, CONF_FALLBACK_COVER, DEFAULT_PREFIX, DEFAULT_COLOR,
@@ -175,7 +179,29 @@ class TeddyCloudOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         if user_input is not None:
             return await self.async_step_settings(user_input)
-        return self.async_show_menu(step_id="init", menu_options=["settings", "connection"])
+        return self.async_show_menu(step_id="init", menu_options=["settings", "connection", "dashboard"])
+
+    async def async_step_dashboard(self, user_input=None):
+        """Global, opt-in Beta dashboard configuration (HA options are admin-only)."""
+        controller = get_dashboard_controller(self.hass)
+        errors = {}
+        try:
+            if user_input is not None:
+                await controller.async_set_settings(user_input["enabled"], user_input["visibility"])
+                # Preserve all per-box options; the dashboard is shared across hubs.
+                return self.async_create_entry(title="", data=dict(self.config_entry.options))
+            current = await controller.async_get_settings()
+        except Exception:
+            _LOGGER.exception("Could not configure TeddyCloud Beta dashboard")
+            errors["base"] = "dashboard_error"
+            current = dict(controller.settings or DEFAULT_SETTINGS)
+        return self.async_show_form(step_id="dashboard", data_schema=vol.Schema({
+            vol.Required("enabled", default=current["enabled"]): bool,
+            vol.Required("visibility", default=current["visibility"]): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(VISIBILITIES), mode=selector.SelectSelectorMode.DROPDOWN,
+                                              translation_key="dashboard_visibility")
+            ),
+        }), errors=errors)
 
     async def async_step_connection(self, user_input=None):
         if user_input is not None:

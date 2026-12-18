@@ -61,7 +61,8 @@
         "title": "Opzioni TeddyCloud",
         "menu_options": {
           "settings": "Impostazioni Toniebox e luci",
-          "connection": "Verifica connessione"
+          "connection": "Verifica connessione",
+          "dashboard": "Dashboard (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Verifica della connessione",
         "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Ultimo messaggio recente {box_age} s fa\n\n**Catalogo:** {catalog} · Ultimo download riuscito {catalog_age} s fa\n\n**Immagine attuale:** {image}\n\n✓ Disponibile · ✕ Non disponibile · ? Stato non confermato / immagine esterna non verificata\n\nSe MQTT non è disponibile, controlla l’integrazione MQTT. Se MQTT è connesso ma manca uno stato recente, riattiva la box o posiziona una statuina. Una box in standby non è un errore del broker. Per problemi di catalogo verifica Internet. Il controllo legge stati e immagini in cache senza riattivare o controllare la box. Le informazioni dettagliate senza dati sensibili sono disponibili tramite Scarica diagnostica."
+      },
+      "dashboard": {
+        "title": "Dashboard (beta)",
+        "description": "La dashboard sperimentale è disattivata per impostazione predefinita. Questa impostazione vale per tutte le Toniebox. Solo gli amministratori possono aprire le impostazioni di Toniebox e luce.",
+        "data": {
+          "enabled": "Attiva dashboard beta",
+          "visibility": "Visibilità"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Catalogo JSON non valido"
+      "invalid_catalog": "Catalogo JSON non valido",
+      "dashboard_error": "Impossibile configurare la dashboard beta."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Solo amministratori",
+        "all": "Amministratori e utenti"
+      }
     }
   }
 }

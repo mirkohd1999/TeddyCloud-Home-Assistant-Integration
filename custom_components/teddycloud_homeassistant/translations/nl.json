@@ -61,7 +61,8 @@
         "title": "TeddyCloud-opties",
         "menu_options": {
           "settings": "Instellingen voor Toniebox en verlichting",
-          "connection": "Verbinding controleren"
+          "connection": "Verbinding controleren",
+          "dashboard": "Dashboard (bèta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Verbindingscontrole",
         "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Laatste recente bericht {box_age} s geleden\n\n**Catalogus:** {catalog} · Laatste geslaagde download {catalog_age} s geleden\n\n**Huidige afbeelding:** {image}\n\n✓ Beschikbaar · ✕ Niet beschikbaar · ? Status onbevestigd / externe afbeelding niet gecontroleerd\n\nControleer de MQTT-integratie als MQTT niet beschikbaar is. Als MQTT verbonden is maar de box geen recente status heeft, activeer de box of plaats een figuurtje. Een slapende box is geen brokerfout. Controleer internet bij catalogusproblemen. Deze controle leest statussen en opgeslagen afbeeldingen; de box wordt niet geactiveerd of bediend. Gedetailleerde informatie zonder gevoelige gegevens is beschikbaar via Diagnostiek downloaden."
+      },
+      "dashboard": {
+        "title": "Dashboard (bèta)",
+        "description": "Het experimentele dashboard is standaard uitgeschakeld. Deze instelling geldt voor alle Tonieboxen. Alleen beheerders kunnen de instellingen voor Toniebox en verlichting openen.",
+        "data": {
+          "enabled": "Bètadashboard inschakelen",
+          "visibility": "Zichtbaarheid"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Ongeldige JSON-catalogus"
+      "invalid_catalog": "Ongeldige JSON-catalogus",
+      "dashboard_error": "Het bètadashboard kon niet worden ingesteld."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Alleen beheerders",
+        "all": "Beheerders en gebruikers"
+      }
     }
   }
 }
