@@ -66,6 +66,6 @@ class TestHealth(unittest.IsolatedAsyncioTestCase):
         cls=next(n for n in definitions('config_flow.py') if isinstance(n,ast.ClassDef) and n.name=='TeddyCloudOptionsFlow')
         exec(compile(ast.Module(body=[cls],type_ignores=[]),'config_flow.py','exec'),ns)
         flow=ns['TeddyCloudOptionsFlow']();flow.hass=self.hass;flow.config_entry=self.entry
-        menu=await flow.async_step_init();self.assertEqual(menu['menu_options'],['settings','connection'])
+        menu=await flow.async_step_init();self.assertEqual(menu['menu_options'],['settings','connection','dashboard'])
         form=await flow.async_step_connection();self.assertEqual(form['step_id'],'connection');self.assertEqual(form['description_placeholders']['mqtt'],'✓')
         self.assertEqual((await flow.async_step_connection({}))['step_id'],'init')

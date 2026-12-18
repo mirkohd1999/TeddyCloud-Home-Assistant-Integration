@@ -9,6 +9,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN
 from .card_registration import is_card_resource, BRANDING_STORE
+from .dashboard_panel import get_dashboard_controller
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,6 +19,11 @@ async def async_remove_owned_data(hass, removed_entry_id):
                  if entry.entry_id != removed_entry_id]
     if remaining:
         return
+
+    try:
+        await get_dashboard_controller(hass).async_remove()
+    except Exception:
+        _LOGGER.exception("Could not remove TeddyCloud Beta dashboard")
 
     data = hass.data.get(DOMAIN, {})
     task = data.pop("library_catalog_task", None)

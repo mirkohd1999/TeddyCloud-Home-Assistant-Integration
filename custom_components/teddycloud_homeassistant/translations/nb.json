@@ -61,7 +61,8 @@
         "title": "TeddyCloud-innstillinger",
         "menu_options": {
           "settings": "Innstillinger for Toniebox og lys",
-          "connection": "Kontroller tilkobling"
+          "connection": "Kontroller tilkobling",
+          "dashboard": "Kontrollpanel (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Tilkoblingskontroll",
         "description": "**MQTT:** {mqtt}\n\n**Boks:** {box} · Siste ferske melding for {box_age} s siden\n\n**Katalog:** {catalog} · Siste vellykkede nedlasting for {catalog_age} s siden\n\n**Gjeldende bilde:** {image}\n\n✓ Tilgjengelig · ✕ Utilgjengelig · ? Ubekreftet status / eksternt bilde ikke kontrollert\n\nKontroller MQTT-integrasjonen hvis MQTT er utilgjengelig. Hvis MQTT er tilkoblet, men boksen mangler fersk status, vekker du boksen eller setter på en figur. En sovende boks betyr ikke brokerfeil. Kontroller internettilgangen ved katalogproblemer. Kontrollen leser status og lagrede bilder; den vekker eller styrer ikke boksen. Detaljer uten sensitive opplysninger finnes under Last ned diagnostikk."
+      },
+      "dashboard": {
+        "title": "Kontrollpanel (beta)",
+        "description": "Det eksperimentelle kontrollpanelet er deaktivert som standard. Innstillingen gjelder alle Tonieboxer. Bare administratorer kan åpne innstillingene for Toniebox og belysning.",
+        "data": {
+          "enabled": "Aktiver betakontrollpanel",
+          "visibility": "Synlighet"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Ugyldig JSON-katalog"
+      "invalid_catalog": "Ugyldig JSON-katalog",
+      "dashboard_error": "Betakontrollpanelet kunne ikke konfigureres."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Bare administratorer",
+        "all": "Administratorer og brukere"
+      }
     }
   }
 }

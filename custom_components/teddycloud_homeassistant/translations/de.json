@@ -61,7 +61,8 @@
         "title": "TeddyCloud-Einstellungen",
         "menu_options": {
           "settings": "Toniebox und Licht einstellen",
-          "connection": "Verbindung prüfen"
+          "connection": "Verbindung prüfen",
+          "dashboard": "Dashboard (Beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Verbindungscheck",
         "description": "**MQTT:** {mqtt}\n\n**Box:** {box} · Letzte frische Meldung vor {box_age} s\n\n**Katalog:** {catalog} · Letzter erfolgreicher Abruf vor {catalog_age} s\n\n**Aktuelles Bild:** {image}\n\n✓ Verfügbar · ✕ Nicht verfügbar · ? Kein bestätigter Status / externes Bild nicht geprüft\n\nBei einem MQTT-Fehler die MQTT-Integration prüfen. Bei verbundenem MQTT ohne frischen Boxstatus die Box einschalten oder eine Figur aufstellen. Eine schlafende Box ist kein Brokerfehler. Bei Katalogproblemen den Internetzugang prüfen. Die Prüfung liest aktuelle Zustände und gespeicherte Bilder; sie weckt oder steuert die Box nicht. Details ohne sensible Angaben findest du unter Diagnose herunterladen."
+      },
+      "dashboard": {
+        "title": "Dashboard (Beta)",
+        "description": "Das experimentelle Dashboard ist standardmäßig deaktiviert. Die Einstellung gilt für alle Tonieboxen. Nur Administratoren dürfen die Toniebox- und Raumlicht-Einstellungen im Dashboard öffnen.",
+        "data": {
+          "enabled": "Beta-Dashboard aktivieren",
+          "visibility": "Sichtbarkeit"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Ungültiger JSON-Katalog"
+      "invalid_catalog": "Ungültiger JSON-Katalog",
+      "dashboard_error": "Das Beta-Dashboard konnte nicht konfiguriert werden."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Nur Administratoren",
+        "all": "Administratoren und Benutzer"
+      }
     }
   }
 }

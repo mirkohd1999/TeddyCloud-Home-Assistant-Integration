@@ -47,12 +47,13 @@ class TestPrivateCleanup(unittest.IsolatedAsyncioTestCase):
             'teddycloud_homeassistant_card_url':'old',
         })
         test_library.FakeStore.saved['teddycloud_homeassistant.owned_resources']={'resource_id':'ours'}
+        self.dashboard = SimpleNamespace(async_remove=AsyncMock())
         source = ROOT/'custom_components/teddycloud_homeassistant/cleanup.py'
         node = next(n for n in ast.parse(source.read_text()).body if isinstance(n,ast.AsyncFunctionDef))
         ns = {'__name__':'library_unit_pkg.cleanup_contract','__package__':'library_unit_pkg',
               'DOMAIN':'teddycloud_homeassistant','LOVELACE_DATA':'lovelace',
               'BRANDING_STORE':'teddycloud_homeassistant.owned_resources',
-              'Store':test_library.FakeStore,'asyncio':asyncio,'_LOGGER':logging.getLogger(__name__),
+              'get_dashboard_controller':lambda hass:self.dashboard,'Store':test_library.FakeStore,'asyncio':asyncio,'_LOGGER':logging.getLogger(__name__),
               'is_card_resource':lambda url:bool(re.fullmatch(r'/teddycloud-homeassistant/card(?:-v[0-9]+)?\.js',url.split('?')[0]))}
         exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),'exec'),ns)
         self.cleanup = ns['async_remove_owned_data']
@@ -74,6 +75,7 @@ class TestPrivateCleanup(unittest.IsolatedAsyncioTestCase):
         (self.images.root/'library/999.png').symlink_to(self.other)
         await self.cleanup(self.hass,'old')
         with self.assertRaises(asyncio.CancelledError):await caller
+        self.dashboard.async_remove.assert_awaited_once()
         self.assertTrue(background.cancelled())
         self.assertFalse(self.images.root.parent.exists())
         self.assertEqual(self.other.read_bytes(),PNG)
@@ -93,6 +95,7 @@ class TestPrivateCleanup(unittest.IsolatedAsyncioTestCase):
         await self.prepare()
         self.entries.append(SimpleNamespace(entry_id='other'))
         await self.cleanup(self.hass,'old')
+        self.dashboard.async_remove.assert_not_awaited()
         self.assertEqual(len(self.items),3)
         self.assertTrue(self.images.lookup('library','123'))
         self.assertEqual(len(self.lib.public_entries()),1)
@@ -102,6 +105,7 @@ class TestPrivateCleanup(unittest.IsolatedAsyncioTestCase):
         await self.prepare()
         self.hass.data.pop('teddycloud_homeassistant')
         await self.cleanup(self.hass,'old')
+        self.dashboard.async_remove.assert_awaited_once()
         self.assertFalse(self.images.root.parent.exists())
         self.assertNotIn(test_library.library_module.STORE_KEY,test_library.FakeStore.saved)
         self.assertEqual(self.other.read_bytes(),PNG)

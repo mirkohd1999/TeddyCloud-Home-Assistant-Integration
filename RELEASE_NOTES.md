@@ -1,12 +1,12 @@
-# v0.7.3
+# v0.7.4
 
-## Verbesserungen und Fehlerbehebungen
+## Optionales TeddyCloud-Dashboard (Beta)
 
-- Gespeicherte Tonie-Titel und Cover werden vor unbekannten Platzhalterdaten geschützt.
-- Verbesserte Zuordnung bereits bekannter Tonies und Priorisierung benutzerdefinierter Metadaten.
-- Einheitliches Kartendesign mit neutralen Hintergründen, dezenten Rundungen und integrierten Symbolaktionen in der Bibliothek.
-- Überarbeitete Toniebox-Karten, Raumlicht-Karte, Karteneditor und Bibliotheksformulare.
-- Bestehende Kartenkonfigurationen, Originalbilder, Bibliotheksdaten und alle 14 Sprachen bleiben erhalten.
-- Automatische Aktualisierung der Dashboard-Ressourcen im Storage-Modus.
+- Neues integriertes Dashboard mit Player, Bibliothek, Übersicht und Einstellungen.
+- Standardmäßig deaktiviert – auch nach dem Update. Aktivierung unter Einstellungen → Geräte & Dienste → TeddyCloud → Konfigurieren → Dashboard (Beta).
+- Administratoren können die Sichtbarkeit auf Administratoren beschränken oder auch Benutzer zulassen.
+- Dashboard-Einstellungen für Toniebox und Raumlicht bleiben Administratoren vorbehalten.
+- Überarbeitetes Player-Layout mit großer Toniebox-Abbildung, Wiedergabezeit und einzelnen Statuskarten.
+- Das Dashboard kann jederzeit wieder deaktiviert werden. Bestehende Lovelace-Karten und Bibliotheksdaten bleiben erhalten.
 
-**Hinweis:** Nach dem Update Home Assistant neu starten und das Dashboard neu laden.
+**Hinweis:** Das Dashboard ist experimentell. Nach dem Update Home Assistant neu starten; das Dashboard erscheint erst nach manueller Aktivierung.

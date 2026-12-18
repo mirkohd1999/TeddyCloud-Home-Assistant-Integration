@@ -61,7 +61,8 @@
         "title": "Opções TeddyCloud",
         "menu_options": {
           "settings": "Definições da Toniebox e iluminação",
-          "connection": "Verificar ligação"
+          "connection": "Verificar ligação",
+          "dashboard": "Painel (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Verificação da ligação",
         "description": "**MQTT:** {mqtt}\n\n**Caixa:** {box} · Última mensagem recente há {box_age} s\n\n**Catálogo:** {catalog} · Última transferência bem-sucedida há {catalog_age} s\n\n**Imagem atual:** {image}\n\n✓ Disponível · ✕ Indisponível · ? Estado não confirmado / imagem externa não verificada\n\nSe MQTT estiver indisponível, verifique a integração MQTT. Se estiver ligado mas não houver estado recente da caixa, ative-a ou coloque uma figura. Uma caixa em repouso não é um erro do broker. Em caso de problemas de catálogo, verifique a Internet. Esta verificação lê estados e imagens em cache; não ativa nem controla a caixa. Informações detalhadas sem dados sensíveis estão disponíveis em Transferir diagnóstico."
+      },
+      "dashboard": {
+        "title": "Painel (beta)",
+        "description": "O painel experimental está desativado por predefinição. Esta definição aplica-se a todas as Toniebox. Apenas administradores podem abrir as definições da Toniebox e da iluminação.",
+        "data": {
+          "enabled": "Ativar painel beta",
+          "visibility": "Visibilidade"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Catálogo JSON inválido"
+      "invalid_catalog": "Catálogo JSON inválido",
+      "dashboard_error": "Não foi possível configurar o painel beta."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Apenas administradores",
+        "all": "Administradores e utilizadores"
+      }
     }
   }
 }

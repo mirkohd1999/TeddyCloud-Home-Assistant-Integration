@@ -61,7 +61,8 @@
         "title": "Opcje TeddyCloud",
         "menu_options": {
           "settings": "Ustawienia Toniebox i oświetlenia",
-          "connection": "Sprawdź połączenie"
+          "connection": "Sprawdź połączenie",
+          "dashboard": "Panel (beta)"
         }
       },
       "settings": {
@@ -81,10 +82,27 @@
       "connection": {
         "title": "Sprawdzanie połączenia",
         "description": "**MQTT:** {mqtt}\n\n**Urządzenie:** {box} · Ostatnia świeża wiadomość {box_age} s temu\n\n**Katalog:** {catalog} · Ostatnie udane pobranie {catalog_age} s temu\n\n**Aktualny obraz:** {image}\n\n✓ Dostępne · ✕ Niedostępne · ? Stan niepotwierdzony / obraz zewnętrzny niesprawdzony\n\nJeśli MQTT jest niedostępne, sprawdź integrację MQTT. Jeśli MQTT jest połączone, ale brak świeżego stanu urządzenia, wybudź je lub postaw figurkę. Uśpione urządzenie nie oznacza błędu brokera. Przy problemach z katalogiem sprawdź internet. Kontrola odczytuje stany i zapisane obrazy; nie wybudza ani nie steruje urządzeniem. Szczegóły bez danych wrażliwych są dostępne przez Pobierz diagnostykę."
+      },
+      "dashboard": {
+        "title": "Panel (beta)",
+        "description": "Eksperymentalny panel jest domyślnie wyłączony. Ustawienie dotyczy wszystkich Tonieboxów. Tylko administratorzy mogą otwierać ustawienia Tonieboxa i oświetlenia.",
+        "data": {
+          "enabled": "Włącz panel beta",
+          "visibility": "Widoczność"
+        }
       }
     },
     "error": {
-      "invalid_catalog": "Nieprawidłowy katalog JSON"
+      "invalid_catalog": "Nieprawidłowy katalog JSON",
+      "dashboard_error": "Nie można skonfigurować panelu beta."
+    }
+  },
+  "selector": {
+    "dashboard_visibility": {
+      "options": {
+        "admins": "Tylko administratorzy",
+        "all": "Administratorzy i użytkownicy"
+      }
     }
   }
 }
